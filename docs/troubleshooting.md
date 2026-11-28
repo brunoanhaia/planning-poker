@@ -67,5 +67,4 @@ Three host-side causes cover most "the app does not connect" reports:
 - **The origin must be allowlisted.** A browser always sends `Origin`; the handshake answers
   `403` for anything outside `ALLOWED_ORIGINS`. Behind Nginx, share the alias URL, not a
   per-deployment one.
-- **The token cookie needs HTTPS to be `Secure`.** On plain HTTP the kick bar degrades to the
-  token alone — the cookie would be dropped by the browser if it were marked `Secure`.
+- **The cookie is only `Secure` on TLS.** Served over plain HTTP, the browser identity cookie is issued without the attribute — it works, so the bar keeps all three checks, but the cookie travels unencrypted until the deployment sits behind TLS.

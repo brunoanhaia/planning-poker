@@ -15,7 +15,7 @@
 | Bulk import       | 50 stories per message       | `INVALID_PAYLOAD` / quota |
 | Custom deck       | 2–30 unique, non-empty cards | `FORBIDDEN` on the change |
 
-Overlong room and story titles are **refused by validation** with `INVALID_PAYLOAD` before the domain layer runs, so the domain truncation never sees an overlong value. A blank title is refused the same way. A custom deck with duplicates or empty cards is refused.
+Overlong room and story titles are **refused by validation** with `INVALID_PAYLOAD` before the domain layer runs — surrounding whitespace is trimmed first, so the 120-character limit applies to the trimmed title. A blank title is refused the same way. A custom deck with duplicates or empty cards is refused.
 
 ## Resource ceilings
 

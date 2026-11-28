@@ -10,11 +10,17 @@ on:
         paths:
             - 'requirements.md'
             - 'docs/requirements-trace.md'
+            - 'scripts/check-requirements-trace.mjs'
+            - 'package.json'
+            - '.github/workflows/requirements-trace.yml'
     push:
         branches: [main]
         paths:
             - 'requirements.md'
             - 'docs/requirements-trace.md'
+            - 'scripts/check-requirements-trace.mjs'
+            - 'package.json'
+            - '.github/workflows/requirements-trace.yml'
 
 permissions:
     contents: read

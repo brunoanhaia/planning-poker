@@ -2,10 +2,11 @@
 
 A real-time planning poker application designed for agile teams to estimate tasks. This project is structured as an npm workspaces monorepo containing a React frontend, a Node.js backend, and a shared types package.
 
-**Behavior documentation — features, roles, voting, limits, security, deployment — lives in the
-[project wiki](https://github.com/brunoanhaia/planning-poker/wiki), written from the code and
-stamped with the commit each page was verified against. This README is the landing page: the
-quick start and the map of where everything lives.**
+**Behavior documentation — features, roles, voting, limits, security, deployment — lives in
+[`docs/`](./docs), written from the code and stamped with the commit each page was verified
+against. Agents read it from the tree; humans read the same pages at the
+[docs site](https://brunoanhaia.github.io/planning-poker/). This README is the landing page:
+the quick start and the map of where everything lives.**
 
 ## Quick start
 
@@ -37,8 +38,7 @@ docker compose up --build   # client on :80, server on :5000 (loopback only)
 ```
 
 The decisions behind the stack — proxy trust, TLS, the hosted split — are documented on the
-wiki's [Deploy with Docker](https://github.com/brunoanhaia/planning-poker/wiki/Deploy-with-Docker)
-page; the environment variables are documented inline in [`.env.example`](./.env.example).
+[Deploy with Docker](https://brunoanhaia.github.io/planning-poker/deploy-with-docker) page; the environment variables are documented inline in [`.env.example`](./.env.example).
 
 ## Monorepo structure
 
