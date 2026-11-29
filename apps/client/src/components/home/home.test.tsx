@@ -91,6 +91,21 @@ describe('Home lobby steps', () => {
 
         expect(screen.getByRole('status')).toBeEmptyDOMElement();
     });
+
+    it('explains the three-step flow beside the form', () => {
+        vi.spyOn(SocketContextModule, 'useSocket').mockReturnValue(createMockSocketValue());
+
+        render(<Home />);
+
+        expect(screen.getByText('How it works')).toBeInTheDocument();
+        expect(screen.getByText('Create a room and share the link.')).toBeInTheDocument();
+        expect(
+            screen.getByText('Vote together; cards stay hidden until the reveal.')
+        ).toBeInTheDocument();
+        expect(
+            screen.getByText('Accept the score and move to the next story.')
+        ).toBeInTheDocument();
+    });
 });
 
 describe('Home remembered profile', () => {

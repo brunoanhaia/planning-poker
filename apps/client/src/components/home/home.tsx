@@ -1,5 +1,5 @@
 import { AVATAR_COLORS, AVATARS, DeckType } from '@planitpoker/shared';
-import { Alert, Card, Col, Flex, Row, Tabs, theme, Typography } from 'antd';
+import { Alert, Avatar, Card, Col, Flex, Row, Tabs, theme, Typography } from 'antd';
 import React, { useState } from 'react';
 
 import { useSocket } from '../../context/socket-context/use-socket';
@@ -23,6 +23,9 @@ const ROOM_CODE_LENGTH = 8;
 
 /** Cards the landing page shows beside its copy; the full deck stays in the form. */
 const SHOWCASE_CARDS = [3, 5, 8, 13, '?', '☕'] as const;
+
+/** The three-step flow beside the form, shown from `lg` upwards. */
+const HOW_IT_WORKS = ['home.how.one', 'home.how.two', 'home.how.three'] as const;
 
 /** Reads the remembered display name; an empty string means a first visit. */
 const readStoredName = (): string => localStorage.getItem(NAME_STORAGE_KEY) || '';
@@ -159,11 +162,35 @@ export const Home: React.FC = () => {
                             a phone. */}
                         <Row>
                             <Col lg={24} xs={0}>
-                                <Flex gap={12} vertical>
-                                    <Typography.Text type="secondary">
-                                        {t('deck.aria.cards')}
-                                    </Typography.Text>
-                                    <DeckPreview values={SHOWCASE_CARDS} variant="large" />
+                                <Flex gap={24} vertical>
+                                    <Flex gap={12} vertical>
+                                        <Typography.Text type="secondary">
+                                            {t('deck.aria.cards')}
+                                        </Typography.Text>
+                                        <DeckPreview values={SHOWCASE_CARDS} variant="large" />
+                                    </Flex>
+
+                                    <Flex gap={12} vertical>
+                                        <Typography.Text strong>
+                                            {t('home.how.title')}
+                                        </Typography.Text>
+                                        {HOW_IT_WORKS.map((key, index) => (
+                                            <Flex align="flex-start" gap={8} key={key}>
+                                                <Avatar
+                                                    aria-hidden
+                                                    size={24}
+                                                    style={{
+                                                        backgroundColor: token.colorPrimary,
+                                                        color: token.colorWhite,
+                                                        flex: '0 0 auto',
+                                                    }}
+                                                >
+                                                    {index + 1}
+                                                </Avatar>
+                                                <Typography.Text>{t(key)}</Typography.Text>
+                                            </Flex>
+                                        ))}
+                                    </Flex>
                                 </Flex>
                             </Col>
                         </Row>
