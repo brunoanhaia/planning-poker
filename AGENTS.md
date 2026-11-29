@@ -17,6 +17,7 @@ npm workspaces monorepo:
 - `apps/client` — React 19 + Vite + Ant Design 6, package name `@planitpoker/client`
 - `apps/server` — Node + Express + native `ws`, package name `@planitpoker/server`
 - `apps/e2e` — Playwright + Axe-core, package name `@planitpoker/e2e`
+- `apps/docs` — Astro/Starlight site that renders `docs/` for humans, package name `@planitpoker/docs`
 - `packages/shared` — TypeScript types, enums, constants, package name `@planitpoker/shared`
 
 All WebSocket message types and domain models live in `packages/shared/src/index.ts`. Treat it as the source of truth; do not redefine event payloads locally.
