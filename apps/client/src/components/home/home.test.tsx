@@ -1,11 +1,15 @@
 import { MAX_CUSTOM_DECK_SIZE, MAX_NAME_LENGTH } from '@planitpoker/shared';
 import { fireEvent, render, screen } from '@testing-library/react';
 import React from 'react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import * as SocketContextModule from '../../context/socket-context/use-socket';
 import { createMockSocketValue } from '../../tests/socket-context.mock';
 import { Home } from './home';
+
+beforeEach(() => {
+    window.localStorage.clear();
+});
 
 afterEach(() => {
     vi.restoreAllMocks();
@@ -86,5 +90,32 @@ describe('Home lobby steps', () => {
         render(<Home />);
 
         expect(screen.getByRole('status')).toBeEmptyDOMElement();
+    });
+});
+
+describe('Home remembered profile', () => {
+    it('opens the full picker on a first visit', () => {
+        vi.spyOn(SocketContextModule, 'useSocket').mockReturnValue(createMockSocketValue());
+
+        render(<Home />);
+
+        expect(screen.getByLabelText(/Your Display Name/)).toBeInTheDocument();
+        expect(screen.queryByRole('button', { name: 'Edit profile' })).not.toBeInTheDocument();
+    });
+
+    it('starts compact for a returning visitor and reopens on Edit', () => {
+        window.localStorage.setItem('planit_name', 'Alex');
+        vi.spyOn(SocketContextModule, 'useSocket').mockReturnValue(createMockSocketValue());
+
+        render(<Home />);
+
+        expect(screen.getByRole('group', { name: 'Playing as Alex' })).toBeInTheDocument();
+        expect(screen.queryByLabelText(/Your Display Name/)).not.toBeInTheDocument();
+
+        fireEvent.click(screen.getByRole('button', { name: 'Edit profile' }));
+        expect(screen.getByLabelText(/Your Display Name/)).toHaveValue('Alex');
+
+        fireEvent.click(screen.getByRole('button', { name: 'Done' }));
+        expect(screen.getByRole('group', { name: 'Playing as Alex' })).toBeInTheDocument();
     });
 });

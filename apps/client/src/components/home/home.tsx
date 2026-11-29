@@ -9,7 +9,9 @@ import { CreateSessionForm } from '../create-session-form/create-session-form';
 import { DeckPreview } from '../deck-preview/deck-preview';
 import { JoinSessionForm } from '../join-session-form/join-session-form';
 import { ParticipantProfile } from '../participant-profile/participant-profile';
+import { ProfileSummary } from '../profile-summary/profile-summary';
 import { SessionSwitchModal } from '../session-switch-modal/session-switch-modal';
+import { useIsNarrowLobby } from './home.hooks';
 
 /** Keys used to remember the participant profile between visits. */
 const NAME_STORAGE_KEY = 'planit_name';
@@ -21,6 +23,9 @@ const ROOM_CODE_LENGTH = 8;
 
 /** Cards the landing page shows beside its copy; the full deck stays in the form. */
 const SHOWCASE_CARDS = [3, 5, 8, 13, '?', '☕'] as const;
+
+/** Reads the remembered display name; an empty string means a first visit. */
+const readStoredName = (): string => localStorage.getItem(NAME_STORAGE_KEY) || '';
 
 /** Reads the room code from a `#ABC123` deep link, when one is present. */
 const readRoomCodeFromHash = (): string => {
@@ -38,11 +43,15 @@ export const Home: React.FC = () => {
     const { createRoom, joinRoom, error, clearError, pendingEntry, storedRoomStatus } = useSocket();
     const { t } = useTranslation();
     const { token } = theme.useToken();
+    const isNarrow = useIsNarrowLobby();
 
     const roomCodeFromHash = readRoomCodeFromHash();
     const [activeTab, setActiveTab] = useState(roomCodeFromHash ? 'join' : 'create');
     const [displayName, setDisplayName] = useState(
         () => localStorage.getItem(NAME_STORAGE_KEY) || ''
+    );
+    const [isProfileExpanded, setIsProfileExpanded] = useState(
+        () => readStoredName().trim().length === 0
     );
     const [avatar, setAvatar] = useState(
         () => localStorage.getItem(AVATAR_STORAGE_KEY) || AVATARS[0]
@@ -123,11 +132,23 @@ export const Home: React.FC = () => {
 
     return (
         <>
-            <Row align="middle" gutter={[32, 32]} justify="center">
+            <Row align="middle" gutter={[isNarrow ? 16 : 32, isNarrow ? 16 : 32]} justify="center">
                 <Col lg={12} xl={11} xs={24}>
                     <Flex gap={24} vertical>
                         <Flex gap={8} vertical>
-                            <Typography.Title level={1}>{t('app.title')}</Typography.Title>
+                            <Typography.Title
+                                level={1}
+                                style={
+                                    isNarrow
+                                        ? {
+                                              fontSize: token.fontSizeHeading3,
+                                              lineHeight: token.lineHeightHeading3,
+                                          }
+                                        : undefined
+                                }
+                            >
+                                {t('app.title')}
+                            </Typography.Title>
                             <Typography.Paragraph type="secondary">
                                 {t('app.subtitle')}
                             </Typography.Paragraph>
@@ -155,8 +176,8 @@ export const Home: React.FC = () => {
                             <Alert closable={{ onClose: clearError }} title={error} type="error" />
                         )}
 
-                        <Card>
-                            <Flex gap={16} vertical>
+                        <Card styles={isNarrow ? { body: { padding: 16 } } : undefined}>
+                            <Flex gap={isNarrow ? 12 : 16} vertical>
                                 {/* Level 2 keeps the outline descending under the page h1
                                 (Lighthouse heading-order); the size stays the compact
                                 heading-5 token so the step label is unchanged. */}
@@ -164,14 +185,28 @@ export const Home: React.FC = () => {
                                     {t('home.profile')}
                                 </Typography.Title>
 
-                                <ParticipantProfile
-                                    avatar={avatar}
-                                    color={color}
-                                    displayName={displayName}
-                                    onAvatarChange={setAvatar}
-                                    onColorChange={setColor}
-                                    onDisplayNameChange={setDisplayName}
-                                />
+                                {isProfileExpanded ? (
+                                    <ParticipantProfile
+                                        avatar={avatar}
+                                        color={color}
+                                        displayName={displayName}
+                                        onAvatarChange={setAvatar}
+                                        onColorChange={setColor}
+                                        onDisplayNameChange={setDisplayName}
+                                        onDone={() => {
+                                            setIsProfileExpanded(false);
+                                        }}
+                                    />
+                                ) : (
+                                    <ProfileSummary
+                                        avatar={avatar}
+                                        color={color}
+                                        displayName={displayName}
+                                        onEdit={() => {
+                                            setIsProfileExpanded(true);
+                                        }}
+                                    />
+                                )}
 
                                 <Flex gap={4} vertical>
                                     <Typography.Title level={2} style={stepTitleStyle}>

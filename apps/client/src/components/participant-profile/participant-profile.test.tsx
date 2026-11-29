@@ -49,4 +49,40 @@ describe('ParticipantProfile', () => {
 
         expect(props.onColorChange).toHaveBeenCalledWith('#f59e0b');
     });
+
+    it('closes the picker through Done once a name is set', () => {
+        const onDone = vi.fn();
+        render(
+            <ParticipantProfile
+                avatar="🚀"
+                color="#6366f1"
+                displayName="Alex"
+                onAvatarChange={vi.fn()}
+                onColorChange={vi.fn()}
+                onDisplayNameChange={vi.fn()}
+                onDone={onDone}
+            />
+        );
+
+        fireEvent.click(screen.getByRole('button', { name: 'Done' }));
+
+        expect(onDone).toHaveBeenCalledOnce();
+    });
+
+    it('keeps Done disabled while the name is empty', () => {
+        const onDone = vi.fn();
+        render(
+            <ParticipantProfile
+                avatar="🚀"
+                color="#6366f1"
+                displayName="  "
+                onAvatarChange={vi.fn()}
+                onColorChange={vi.fn()}
+                onDisplayNameChange={vi.fn()}
+                onDone={onDone}
+            />
+        );
+
+        expect(screen.getByRole('button', { name: 'Done' })).toBeDisabled();
+    });
 });
