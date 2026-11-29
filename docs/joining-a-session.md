@@ -1,24 +1,25 @@
 # Joining a Session
 
-> **Last verified:** 2026-11-26 against commit `a4330df`.
+> **Last verified:** 2026-11-28 against commit `26c9861`.
 
 ## Getting in
 
 - **The easy way** is the invite link — `https://the-host/#CODE` opens the landing screen
   with the join tab pre-filled and the code already typed in.
 - **The manual way** is the code itself: 8 characters, uppercase-enforced as you type,
-  case-insensitive on the wire. `0`/`O` and `1`/`I` never appear in a code, so a code read
+  case-insensitive on the wire. The field's example has the same eight characters, so it
+  cannot suggest a shorter code. `0`/`O` and `1`/`I` never appear in a code, so a code read
   aloud cannot be misheard into another character.
 
-Your display name, avatar and color are remembered from the last time, and a new joiner
-enters as a **voter**.
+Your display name, avatar and player colour are remembered from the last time, and a new
+joiner enters as a **voter**.
 
 ## What the room does with you
 
 - The server issues a **session token** bound to your participant, stored per tab and per
   room. Reopening the same room in the same browser rebinds the same participant — you keep
   your seat, your role and your revealed history instead of appearing twice in the roster.
-- **A remembered room is checked first.** Before offering to return to a room from a previous visit, the client asks the server whether it still exists — a check that seats nobody and changes nothing. A room the server has forgotten is dropped with its tokens, silently: no switch dialog for a session that is gone. If the check times out, the client keeps the session and falls back to the join path, which clears a room that disappeared meanwhile; a mistyped code for a different room never clears the stored session.
+- **A remembered room is checked first.** Before offering to return to a room from a previous visit, the client asks the server whether it still exists — a check that seats nobody and changes nothing. The lobby names the check while it runs and clears the note once the answer arrives. A room the server has forgotten is dropped with its tokens, silently: no switch dialog for a session that is gone. If the check times out, the client keeps the session and falls back to the join path, which clears a room that disappeared meanwhile; a mistyped code for a different room never clears the stored session.
 - **One browser holds one room session.** Creating or joining a different room while one is
   active opens a confirmation: go back to the existing room, or end it and continue with the
   new one.

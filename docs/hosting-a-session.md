@@ -1,14 +1,16 @@
 # Hosting a Session
 
-> **Last verified:** 2026-11-26 against commit `4dd98ef`.
+> **Last verified:** 2026-11-28 against commit `26c9861`.
 
 From an empty browser to a running estimation session, as the host experiences it.
 
 ## Creating the room
 
-The landing screen asks for two things, in this order:
+The landing screen numbers its two steps — **1. Your Profile** and **2. Create or Join a
+Room** — and asks for:
 
-1. **Your profile** — display name, avatar and color. The browser remembers them
+1. **Your profile** — display name, avatar and player colour. Every swatch is named in the
+   active language instead of exposing its hex value, and the browser remembers the choice
    (`localStorage`: `planit_name`, `planit_avatar`, `planit_color`), so your next room starts
    already filled in.
 2. **The room** — an optional title (up to 120 characters) and the estimation deck:
@@ -22,6 +24,9 @@ The landing screen asks for two things, in this order:
 | Custom              | 2–30 unique non-empty cards you define        |
 
 Clicking while the socket is still connecting is safe: the request is queued and runs exactly once when the socket opens — a second click while it is queued is ignored.
+
+When the browser remembers a room, the lobby says it is checking that session before enabling
+either action; the note clears as soon as the check settles.
 
 The room is created and you enter as **host and spectator** — you have every moderation
 power and no vote until you flip your own voter/spectator switch. Voting starts when the

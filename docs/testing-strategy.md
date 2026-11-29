@@ -1,6 +1,6 @@
 # Testing Strategy
 
-> **Last verified:** 2026-11-26 against commit `4dd98ef`.
+> **Last verified:** 2026-11-28 against commit `26c9861`.
 
 Three layers, each with a different job: unit tests own the logic, e2e owns the behavior a
 user can reach, chaos owns the faults no assertion covers.
@@ -39,6 +39,10 @@ viewports — 320 px to 4K — in both colour schemes**, asserting **zero** axe 
 interactive elements** and **zero horizontal overflow**. It is the safety net under every layout and
 colour decision: if a change regresses contrast or breaks the 320px experience, this spec
 fails. Any layout or colour change needs the full e2e suite.
+
+The contrast rules themselves are unit-tested in `app-theme.test.ts`: placeholder text stays
+at 4.5:1 and the border of inputs, selects and default buttons at 3:1, on both the layout and
+the elevated surface, in both schemes.
 
 ## Chaos — the faults no assertion owns
 

@@ -1,6 +1,6 @@
 # Decisions
 
-> **Last verified:** 2026-11-26 against commit `4dd98ef`.
+> **Last verified:** 2026-11-28 against commit `26c9861`.
 > Short records of the choices that shaped the system — each entry says what was chosen, why,
 > and what it costs. The code comments cited below are the primary sources.
 
@@ -71,7 +71,8 @@ acceptance.
 ## Ant Design only, with WCAG corrections
 
 **Decision:** the client is styled exclusively through Ant Design 6 components and tokens;
-the stock palette values that fail AA contrast are overridden once, centrally, in
+the stock values that fail AA contrast — including the control borders at 1.41:1 (light) and
+1.83:1 (dark) and the dark placeholder at 2.24:1 — are overridden once, centrally, in
 `theme/app-theme.ts`.
 **Why:** one theming seam, and contrast fixes that apply everywhere instead of per page.
 **Cost:** the e2e axe gate must stay green on every layout change — [Testing Strategy](./testing-strategy.md).

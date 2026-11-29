@@ -69,6 +69,9 @@ These are the contracts the new suites must assert.
   (`CHECK_ROOM`/`ROOM_STATUS`). A room the server lost is forgotten without a switch dialog,
   while a live room still asks before switching. An unknown check consumes the same
   per-address failed-join budget as a failed join; a barred address gets no existence answer.
+- The lobby numbers its two steps, shows a room-code example of the same length as the code,
+  names every player colour in the active language, and announces the stored-room preflight
+  while it runs.
 
 ### C5 — Responsive layout
 
@@ -85,6 +88,8 @@ These are the contracts the new suites must assert.
 ### C6 — Accessibility
 
 - WCAG 2.2 AA, axe `wcag2a`, `wcag2aa`, `wcag21a`, `wcag21aa`, `wcag22a`, `wcag22aa`.
+- Placeholder text clears 4.5:1 and the boundary of inputs, selects and default buttons
+  clears 3:1 on the layout and on the elevated surface, in both colour schemes.
 - Full keyboard journey: lobby → setup → voting → reveal → summary.
 - Focus is not lost when a row disappears, a dialog closes or a session ends.
 - Live regions announce connection changes, offline participants, timer expiry and errors.
@@ -300,6 +305,10 @@ Rules:
 - [x] C4 (stored-room preflight): `CHECK_ROOM`/`ROOM_STATUS` plus `stale-session.spec.ts` and
       provider unit tests; the `ROOM_NOT_FOUND` join fallback remains for a room that vanishes
       between the check and the join.
+- [x] C4/C6 (lobby clarity): the two steps are numbered, the join example has the room-code
+      length, colours have translated names and the preflight is announced. Control borders
+      clear 3:1 and placeholders 4.5:1 in both schemes; covered by `app-theme.test.ts`,
+      `home.test.tsx`, `participant-profile.test.tsx` and `join-session-form.test.tsx`.
 - [ ] C3: public-origin health contract and deployment smoke.
 - [ ] C4/C6: setup discovery, keyboard journeys and per-state axe.
 - [ ] C7: remaining dialog and snapshot regression matrix.
