@@ -41,6 +41,32 @@ const DESCRIPTION_TEXT_COLOR: Record<ColorMode, string> = {
 };
 
 /**
+ * Border colour for inputs, selects and default buttons.
+ *
+ * Ant Design derives those borders from `colorBorder`, whose stock values are
+ * `#424242` in the dark scheme (1.83:1 against the layout) and `#d9d9d9` in the
+ * light one (1.41:1 against white). WCAG 1.4.11 asks for 3:1 on the boundary of
+ * a user-interface control, so both schemes get a value that clears it on the
+ * layout and on the elevated surface.
+ */
+const BORDER_COLOR: Record<ColorMode, string> = {
+    dark: '#6b6b6b',
+    light: '#8c8c8c',
+};
+
+/**
+ * Hint text inside an empty input.
+ *
+ * Ant Design's dark placeholder (`rgba(255, 255, 255, 0.25)`) measures 2.24:1
+ * against the input surface, far below the 4.5:1 WCAG AA threshold for text.
+ * These opaque values clear it in both schemes without reading as entered text.
+ */
+const PLACEHOLDER_TEXT_COLOR: Record<ColorMode, string> = {
+    dark: '#8c8c8c',
+    light: '#6b6b6b',
+};
+
+/**
  * Error text and danger-button colour.
  *
  * Ant Design's stock `colorError`/`colorErrorText` measures 3.27:1 on white and
@@ -84,7 +110,10 @@ const DANGER_SOLID_TEXT_COLOR: Record<ColorMode, string> = {
  *   elevated surface;
  * - the selected tab label, which Ant Design paints in `colorPrimary`
  *   (3.55:1 on a dark card and 4.10:1 on white);
- * - white text on the light primary button, at 4.10:1.
+ * - white text on the light primary button, at 4.10:1;
+ * - the control border, at 1.83:1 in the dark scheme and 1.41:1 in the light
+ *   one;
+ * - placeholder text, at 2.24:1 in the dark scheme.
  *
  * The selected tab is therefore marked with full-strength text against
  * toned-down siblings, while the primary underline still carries the brand
@@ -105,6 +134,7 @@ export const getAppTheme = (mode: ColorMode): ThemeConfig => ({
         },
     },
     token: {
+        colorBorder: BORDER_COLOR[mode],
         colorError: ERROR_COLOR[mode],
         colorErrorActive: ERROR_ACTIVE_COLOR[mode],
         colorErrorHover: ERROR_HOVER_COLOR[mode],
@@ -113,6 +143,7 @@ export const getAppTheme = (mode: ColorMode): ThemeConfig => ({
         colorErrorTextHover: ERROR_HOVER_COLOR[mode],
         colorPrimary: PRIMARY_COLOR,
         colorTextDescription: DESCRIPTION_TEXT_COLOR[mode],
+        colorTextPlaceholder: PLACEHOLDER_TEXT_COLOR[mode],
     },
 });
 

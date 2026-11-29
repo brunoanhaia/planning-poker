@@ -55,6 +55,13 @@ export const Home: React.FC = () => {
     const hasDisplayName = displayName.trim().length > 0;
     const isCheckingStoredRoom = storedRoomStatus === 'checking';
 
+    /** Compact heading shared by the two numbered lobby steps. */
+    const stepTitleStyle = {
+        fontSize: token.fontSizeHeading5,
+        lineHeight: token.lineHeightHeading5,
+        marginBlock: 0,
+    } as const;
+
     const persistProfile = () => {
         localStorage.setItem(NAME_STORAGE_KEY, displayName);
         localStorage.setItem(AVATAR_STORAGE_KEY, avatar);
@@ -130,14 +137,7 @@ export const Home: React.FC = () => {
                             {/* Level 2 keeps the outline descending under the page h1
                                 (Lighthouse heading-order); the size stays the compact
                                 heading-5 token so the step label is unchanged. */}
-                            <Typography.Title
-                                level={2}
-                                style={{
-                                    fontSize: token.fontSizeHeading5,
-                                    lineHeight: token.lineHeightHeading5,
-                                    marginBlock: 0,
-                                }}
-                            >
+                            <Typography.Title level={2} style={stepTitleStyle}>
                                 {t('home.profile')}
                             </Typography.Title>
 
@@ -149,6 +149,21 @@ export const Home: React.FC = () => {
                                 onColorChange={setColor}
                                 onDisplayNameChange={setDisplayName}
                             />
+
+                            <Flex gap={4} vertical>
+                                <Typography.Title level={2} style={stepTitleStyle}>
+                                    {t('home.entry')}
+                                </Typography.Title>
+                                {isCheckingStoredRoom && (
+                                    <Typography.Text
+                                        aria-live="polite"
+                                        role="status"
+                                        type="secondary"
+                                    >
+                                        {t('home.entry.checking')}
+                                    </Typography.Text>
+                                )}
+                            </Flex>
 
                             <Tabs
                                 activeKey={activeTab}

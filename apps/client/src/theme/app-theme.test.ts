@@ -19,9 +19,12 @@ const contrast = (foreground: string, background: string): number => {
     return (lighter + 0.05) / (darker + 0.05);
 };
 
-const tokenOf = (mode: ColorMode, name: 'colorError' | 'colorErrorActive' | 'colorErrorHover') => {
-    const token = getAppTheme(mode).token;
-    const value = token?.[name];
+type ContrastToken =
+    'colorBorder' | 'colorError' | 'colorErrorActive' | 'colorErrorHover' | 'colorTextPlaceholder';
+
+const tokenOf = (mode: ColorMode, name: ContrastToken) => {
+    const token: Record<string, unknown> = getAppTheme(mode).token ?? {};
+    const value = token[name];
     if (typeof value !== 'string') {
         throw new Error(`missing ${name} token for ${mode}`);
     }
@@ -47,4 +50,26 @@ describe('danger palette contrast', () => {
             });
         }
     );
+});
+
+describe('form control contrast', () => {
+    it.each([
+        { background: '#141414', label: 'the dark layout', mode: 'dark' as const },
+        { background: '#1f1f1f', label: 'the dark card', mode: 'dark' as const },
+        { background: '#f5f5f5', label: 'the light layout', mode: 'light' as const },
+        { background: '#ffffff', label: 'the light card', mode: 'light' as const },
+    ])('keeps the control border at 3:1 on $label', ({ background, mode }) => {
+        expect(contrast(tokenOf(mode, 'colorBorder'), background)).toBeGreaterThanOrEqual(3);
+    });
+
+    it.each([
+        { background: '#f5f5f5', label: 'the light layout', mode: 'light' as const },
+        { background: '#ffffff', label: 'the light card', mode: 'light' as const },
+        { background: '#141414', label: 'the dark layout', mode: 'dark' as const },
+        { background: '#1f1f1f', label: 'the dark card', mode: 'dark' as const },
+    ])('keeps placeholder text at 4.5:1 on $label', ({ background, mode }) => {
+        expect(contrast(tokenOf(mode, 'colorTextPlaceholder'), background)).toBeGreaterThanOrEqual(
+            4.5
+        );
+    });
 });

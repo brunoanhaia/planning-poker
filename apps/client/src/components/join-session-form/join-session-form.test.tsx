@@ -3,7 +3,6 @@ import React from 'react';
 import { describe, expect, it, vi } from 'vitest';
 
 import { JoinSessionForm } from './join-session-form';
-
 /** Submits the join form the way a human does: type a code, press the button. */
 const submitJoin = (roomCode: string) => {
     fireEvent.change(screen.getByLabelText(/Room Code/i), { target: { value: roomCode } });
@@ -46,5 +45,17 @@ describe('JoinSessionForm', () => {
         fireEvent.click(screen.getByRole('button', { name: /Join Room/i }));
 
         expect(onSubmit).toHaveBeenCalledWith('ABCD1234');
+    });
+
+    it('shows an example as long as the room code and stops autocorrecting it', () => {
+        render(<JoinSessionForm initialRoomCode="" onSubmit={vi.fn()} />);
+
+        const input = screen.getByLabelText(/Room Code/i);
+        const example = input.getAttribute('placeholder')?.replace(/^e\.g\. /, '');
+
+        expect(example).toBe('GHZ7M9SM');
+        expect(example).toHaveLength(8);
+        expect(input).toHaveAttribute('autocapitalize', 'characters');
+        expect(input).toHaveAttribute('spellcheck', 'false');
     });
 });

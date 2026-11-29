@@ -1,8 +1,9 @@
 import { AVATAR_COLORS, AVATARS, MAX_NAME_LENGTH } from '@planitpoker/shared';
-import { Badge, Button, Flex, Input, Typography } from 'antd';
+import { Badge, Button, Flex, Input, theme, Tooltip, Typography } from 'antd';
 import React from 'react';
 
 import { useTranslation } from '../../i18n/use-translation';
+import { COLOR_NAME_KEYS } from './participant-profile.utils';
 
 export interface ParticipantProfileProps {
     avatar: string;
@@ -25,6 +26,19 @@ export const ParticipantProfile: React.FC<ParticipantProfileProps> = ({
     onDisplayNameChange,
 }) => {
     const { t } = useTranslation();
+    const { token } = theme.useToken();
+
+    /**
+     * Selection ring for a swatch.
+     *
+     * The dot keeps the swatch's own colour, which a primary fill would hide for
+     * the blue and indigo options. A flat ring separated from the button by the
+     * surface colour marks the choice without repainting it.
+     */
+    const selectedRing = (option: string) => ({
+        borderColor: option,
+        boxShadow: `0 0 0 2px ${token.colorBgContainer}, 0 0 0 4px ${option}`,
+    });
 
     return (
         <Flex gap={12} vertical>
@@ -60,18 +74,24 @@ export const ParticipantProfile: React.FC<ParticipantProfileProps> = ({
             <Flex gap={8} vertical>
                 <Typography.Text id="profile-color-label">{t('profile.color')}</Typography.Text>
                 <Flex aria-labelledby="profile-color-label" gap={8} role="group" wrap>
-                    {AVATAR_COLORS.map((option) => (
-                        <Button
-                            aria-label={t('profile.color.aria', { color: option })}
-                            aria-pressed={color === option}
-                            key={option}
-                            onClick={() => onColorChange(option)}
-                            shape="circle"
-                            type={color === option ? 'primary' : 'default'}
-                        >
-                            <Badge color={option} />
-                        </Button>
-                    ))}
+                    {AVATAR_COLORS.map((option) => {
+                        const optionName = t(COLOR_NAME_KEYS[option]);
+                        const isSelected = color === option;
+
+                        return (
+                            <Tooltip key={option} title={optionName}>
+                                <Button
+                                    aria-label={t('profile.color.aria', { color: optionName })}
+                                    aria-pressed={isSelected}
+                                    onClick={() => onColorChange(option)}
+                                    shape="circle"
+                                    style={isSelected ? selectedRing(option) : undefined}
+                                >
+                                    <Badge color={option} />
+                                </Button>
+                            </Tooltip>
+                        );
+                    })}
                 </Flex>
             </Flex>
         </Flex>

@@ -41,11 +41,13 @@ export const JoinSessionForm: React.FC<JoinSessionFormProps> = ({
                         {t('join.code', { length: ROOM_CODE_LENGTH })}
                     </label>
                     <Input
+                        autoCapitalize="characters"
                         autoComplete="off"
                         id="join-session-room-code"
                         maxLength={ROOM_CODE_LENGTH}
                         onChange={(event) => setRoomCode(event.target.value.toUpperCase())}
                         placeholder={t('join.placeholder')}
+                        spellCheck={false}
                         value={roomCode}
                     />
                 </div>

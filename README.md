@@ -30,7 +30,8 @@ The application uses a client-server model communicating over WebSockets for rea
 
 The client renders entirely with [Ant Design](https://ant.design) 6 components — no CSS files, CSS modules, or CSS-in-JS layers.
 
-- **Global theme**: `apps/client/src/theme/app-theme.ts` is the single `ConfigProvider` configuration. It switches the design-token algorithm per colour scheme and carries the only token overrides in the project, each a documented WCAG AA contrast correction.
+- **Global theme**: `apps/client/src/theme/app-theme.ts` is the single `ConfigProvider` configuration. It switches the design-token algorithm per colour scheme and carries the only token overrides in the project, each a documented WCAG AA contrast correction, including 3:1 control borders and 4.5:1 placeholder text.
+- **Lobby**: the first screen numbers its two steps, shows a join example with the same length as the room code, names every player colour in the active language and announces the stored-room preflight while it runs.
 - **Per-component tokens**: components consume the active theme through `theme.useToken()` rather than hard-coded colours.
 - **Component layout**: one component per folder, kebab-case, under `apps/client/src/components/`. Logic lives in colocated hooks or `.utils.ts` files; only the component itself lives in the `.tsx`.
 - **Accessibility**: `apps/e2e/tests/overlap-axe.spec.ts` scans the lobby, setup, room and revealed results on eight viewports from 320 px to 4K in both colour schemes, asserting zero axe violations, zero overlapping text or interactive elements, and zero horizontal overflow.

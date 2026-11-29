@@ -1,11 +1,15 @@
 import { MAX_CUSTOM_DECK_SIZE, MAX_NAME_LENGTH } from '@planitpoker/shared';
-import { fireEvent, render } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import React from 'react';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import * as SocketContextModule from '../../context/socket-context/use-socket';
 import { createMockSocketValue } from '../../tests/socket-context.mock';
 import { Home } from './home';
+
+afterEach(() => {
+    vi.restoreAllMocks();
+});
 
 describe('Home room creation', () => {
     it('validates custom cards and forwards them to room creation', async () => {
@@ -47,5 +51,40 @@ describe('Home room creation', () => {
             'custom',
             [0, 1, '?', '☕']
         );
+    });
+});
+
+describe('Home lobby steps', () => {
+    it('names both numbered steps', () => {
+        vi.spyOn(SocketContextModule, 'useSocket').mockReturnValue(createMockSocketValue());
+
+        render(<Home />);
+
+        expect(
+            screen.getByRole('heading', { level: 2, name: '1. Your Profile' })
+        ).toBeInTheDocument();
+        expect(
+            screen.getByRole('heading', { level: 2, name: '2. Create or Join a Room' })
+        ).toBeInTheDocument();
+    });
+
+    it('says what the stored-room preflight is checking', () => {
+        vi.spyOn(SocketContextModule, 'useSocket').mockReturnValue(
+            createMockSocketValue({ storedRoomStatus: 'checking' })
+        );
+
+        render(<Home />);
+
+        expect(screen.getByRole('status')).toHaveTextContent('Checking your previous session…');
+    });
+
+    it('drops the preflight note once the check settles', () => {
+        vi.spyOn(SocketContextModule, 'useSocket').mockReturnValue(
+            createMockSocketValue({ storedRoomStatus: 'none' })
+        );
+
+        render(<Home />);
+
+        expect(screen.queryByRole('status')).not.toBeInTheDocument();
     });
 });
