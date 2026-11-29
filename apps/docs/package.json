@@ -3,7 +3,7 @@
     "private": true,
     "version": "1.0.0",
     "type": "module",
-    "description": "Starlight rendering of the repository docs: content lives in docs/ via a relative symlink.",
+    "description": "Starlight rendering of the repository docs: the content collection reads docs/ in place.",
     "scripts": {
         "build": "astro build",
         "dev": "astro dev",
