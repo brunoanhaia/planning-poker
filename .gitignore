@@ -47,3 +47,6 @@ playwright/.cache/
 
 # Vercel CLI link metadata
 .vercel/
+
+# Astro's generated types and cache.
+apps/docs/.astro/

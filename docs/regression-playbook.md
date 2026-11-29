@@ -1,3 +1,7 @@
+---
+title: Regression playbook
+---
+
 # Regression Playbook — PlanItPoker 1.0
 
 The release gate for this repository: the automated suites that must be green, the chaos

@@ -34,6 +34,7 @@ export default tseslint.config(
     {
         ignores: [
             '**/dist/**',
+            'apps/docs/.astro/**',
             '**/node_modules/**',
             '**/coverage/**',
             '**/playwright-report/**',

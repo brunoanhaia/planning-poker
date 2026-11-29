@@ -1,3 +1,7 @@
+---
+title: PlanItPoker
+---
+
 # PlanItPoker
 
 A real-time planning poker app for agile teams: create a room, share the link, and estimate

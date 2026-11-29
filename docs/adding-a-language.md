@@ -1,3 +1,7 @@
+---
+title: Adding a language
+---
+
 # Adding a Language
 
 > **Last verified:** 2026-11-26 against commit `4dd98ef`.

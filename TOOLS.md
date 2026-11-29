@@ -27,8 +27,8 @@ Run these from the repo root. The `dev`, `build`, `test` and `test:*` entries sh
 | `npm run format`       | Prettier over `**/*.{ts,tsx,js,jsx,json,css,md}`               |
 | `npm run lint:commits` | `commitlint --from origin/main`                                |
 | `npm run trace:check`  | fails when a numbered requirement has no docs trace row        |
-| `npm run docs:dev`     | the human rendering of `docs/` locally (VitePress)             |
-| `npm run docs:build`   | the Pages artifact into `docs/.vitepress/dist`                 |
+| `npm run docs:dev`     | the human rendering of `docs/` locally (Astro/Starlight)       |
+| `npm run docs:build`   | the Pages artifact into `apps/docs/dist`                       |
 | `npm run prepare`      | the Husky commit-msg hook installed                            |
 
 ## Package Scripts
