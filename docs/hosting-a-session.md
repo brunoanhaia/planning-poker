@@ -18,8 +18,9 @@ Room** — and asks for:
    (`localStorage`: `planit_name`, `planit_avatar`, `planit_color`), so your next room starts
    already filled in.
 2. **The room** — an optional title (up to 120 characters) and the estimation deck. The
-   picker previews the selected deck as a row of cards, so Fibonacci, T-shirt and custom
-   decks can be compared before the room exists:
+   picker previews a preset deck as a row of cards, so Fibonacci, T-shirt and the other
+   presets can be compared before the room exists; a custom deck shows its translated label
+   instead of the typed cards:
 
 | Deck                | Cards                                         |
 | ------------------- | --------------------------------------------- |
