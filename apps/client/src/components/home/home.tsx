@@ -154,15 +154,12 @@ export const Home: React.FC = () => {
                                 <Typography.Title level={2} style={stepTitleStyle}>
                                     {t('home.entry')}
                                 </Typography.Title>
-                                {isCheckingStoredRoom && (
-                                    <Typography.Text
-                                        aria-live="polite"
-                                        role="status"
-                                        type="secondary"
-                                    >
-                                        {t('home.entry.checking')}
-                                    </Typography.Text>
-                                )}
+                                {/* The live region is always mounted so the message
+                                    that appears after the first render is announced;
+                                    an empty region occupies no visual space. */}
+                                <Typography.Text aria-live="polite" role="status" type="secondary">
+                                    {isCheckingStoredRoom ? t('home.entry.checking') : ''}
+                                </Typography.Text>
                             </Flex>
 
                             <Tabs

@@ -78,13 +78,13 @@ describe('Home lobby steps', () => {
         expect(screen.getByRole('status')).toHaveTextContent('Checking your previous session…');
     });
 
-    it('drops the preflight note once the check settles', () => {
+    it('keeps the preflight live region mounted and empty once the check settles', () => {
         vi.spyOn(SocketContextModule, 'useSocket').mockReturnValue(
             createMockSocketValue({ storedRoomStatus: 'none' })
         );
 
         render(<Home />);
 
-        expect(screen.queryByRole('status')).not.toBeInTheDocument();
+        expect(screen.getByRole('status')).toBeEmptyDOMElement();
     });
 });

@@ -32,12 +32,14 @@ export const ParticipantProfile: React.FC<ParticipantProfileProps> = ({
      * Selection ring for a swatch.
      *
      * The dot keeps the swatch's own colour, which a primary fill would hide for
-     * the blue and indigo options. A flat ring separated from the button by the
-     * surface colour marks the choice without repainting it.
+     * the blue and indigo options. The ring uses the contrast-checked border
+     * token instead of that colour: amber and pink do not reach 3:1 on the light
+     * surface, and a marker that vanishes for one option is worse than a neutral
+     * one.
      */
-    const selectedRing = (option: string) => ({
-        borderColor: option,
-        boxShadow: `0 0 0 2px ${token.colorBgContainer}, 0 0 0 4px ${option}`,
+    const selectedRing = () => ({
+        borderColor: token.colorBorder,
+        boxShadow: `0 0 0 2px ${token.colorBgContainer}, 0 0 0 4px ${token.colorBorder}`,
     });
 
     return (
@@ -85,7 +87,7 @@ export const ParticipantProfile: React.FC<ParticipantProfileProps> = ({
                                     aria-pressed={isSelected}
                                     onClick={() => onColorChange(option)}
                                     shape="circle"
-                                    style={isSelected ? selectedRing(option) : undefined}
+                                    style={isSelected ? selectedRing() : undefined}
                                 >
                                     <Badge color={option} />
                                 </Button>
