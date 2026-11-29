@@ -1,3 +1,7 @@
+---
+title: Test plan
+---
+
 # Test Plan — Ideal Behaviour
 
 This document defines the target test strategy for PlanItPoker. It describes the behaviour the

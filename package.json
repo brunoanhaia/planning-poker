@@ -20,8 +20,8 @@
         "trace:check": "node scripts/check-requirements-trace.mjs",
         "format": "prettier --write \"**/*.{ts,tsx,js,jsx,json,css,md}\"",
         "prepare": "husky",
-        "docs:build": "vitepress build docs",
-        "docs:dev": "vitepress dev docs"
+        "docs:build": "npm --workspace=@planitpoker/docs run build",
+        "docs:dev": "npm --workspace=@planitpoker/docs run dev"
     },
     "devDependencies": {
         "@commitlint/cli": "^21.2.4",
@@ -35,19 +35,8 @@
         "eslint-plugin-react-hooks": "^7.1.1",
         "globals": "^17.14.0",
         "husky": "^9.1.7",
-        "mermaid": "^11.17.2",
         "prettier": "^3.10.1",
         "skills": "^1.9.0",
-        "typescript-eslint": "^8.74.0",
-        "vitepress": "^1.6.4",
-        "vitepress-plugin-mermaid": "^2.0.17"
-    },
-    "overrides": {
-        "vitepress": {
-            "vite": "6.4.6"
-        },
-        "mermaid": {
-            "katex": "^0.19.1"
-        }
+        "typescript-eslint": "^8.74.0"
     }
 }

@@ -1,3 +1,7 @@
+---
+title: Hosting a session
+---
+
 # Hosting a Session
 
 > **Last verified:** 2026-11-28 against commit `26c9861`.

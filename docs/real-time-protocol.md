@@ -1,3 +1,7 @@
+---
+title: Real-time protocol
+---
+
 # Real-Time Protocol
 
 > **Last verified:** 2026-11-26 against commit `a4330df`.

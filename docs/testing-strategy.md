@@ -1,3 +1,7 @@
+---
+title: Testing strategy
+---
+
 # Testing Strategy
 
 > **Last verified:** 2026-11-28 against commit `26c9861`.

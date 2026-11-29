@@ -1,3 +1,7 @@
+---
+title: Deploy with Docker
+---
+
 # Deploy with Docker
 
 > **Last verified:** 2026-11-26 against commit `4dd98ef`.

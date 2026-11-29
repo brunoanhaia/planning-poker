@@ -13,7 +13,7 @@ docs update in the execution steps.
 
 ## Procedure
 
-1. Identify the affected page(s) from the index in `docs/README.md`; check
+1. Identify the affected page(s) from the index in `docs/index.md`; check
    `docs/requirements-trace.md` when the change touches a numbered requirement, and add the
    row when a new requirement has no page yet.
 2. Rewrite the affected sections so every claim matches the code **after** the change.
@@ -23,8 +23,8 @@ docs update in the execution steps.
 4. Run `npm run format` over the touched files.
 5. Commit the pages together with the code change so the two cannot drift apart. There is no
    publishing step: the pages are the artifact, and the site is rebuilt from them on merge.
-   A new page needs its link in `docs/README.md`; its site entry lives in
-   `docs/.vitepress/config.mts`.
+   A new page needs its link in `docs/index.md`; its site entry lives in
+   `apps/docs/astro.config.mjs`.
 
 ## Rationale
 

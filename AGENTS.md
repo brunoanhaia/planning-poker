@@ -17,6 +17,7 @@ npm workspaces monorepo:
 - `apps/client` — React 19 + Vite + Ant Design 6, package name `@planitpoker/client`
 - `apps/server` — Node + Express + native `ws`, package name `@planitpoker/server`
 - `apps/e2e` — Playwright + Axe-core, package name `@planitpoker/e2e`
+- `apps/docs` — Astro/Starlight site that renders `docs/` for humans, package name `@planitpoker/docs`
 - `packages/shared` — TypeScript types, enums, constants, package name `@planitpoker/shared`
 
 All WebSocket message types and domain models live in `packages/shared/src/index.ts`. Treat it as the source of truth; do not redefine event payloads locally.
@@ -92,8 +93,9 @@ The type list comes from `@commitlint/config-conventional`: `build`, `chore`, `c
 
 Behavior documentation lives in `docs/` and **is the source of truth for behavior** —
 features, roles, flows, limits, security, deployment. The pages are plain repository files:
-agents read them straight from the tree, and a VitePress site renders the same pages for
-human readers — built on merge and regenerated from these pages on every deploy. The repository keeps only what has to match the code exactly: commands
+agents read them straight from the tree. A Starlight site (apps/docs) renders the same pages
+for human readers. It is built on merge and regenerated from these pages on every deploy.
+The repository keeps only what has to match the code exactly: commands
 (`TOOLS.md`), the numbered requirements (`requirements.md`), the changelog and these agent
 rules.
 
@@ -105,8 +107,7 @@ rules.
   makes, and move its `Last verified: <date> against commit <hash>` stamp to the new commit.
   The `update-wiki` rule under `.agents/rules/` applies to every session.
 - Pages are ordinary repository files: they travel through pull requests, Prettier and the
-  analyzers like any other change. A new page is linked from `docs/README.md`, the folder
-  index.
+  analyzers like any other change. A new page is linked from `docs/index.md`, the folder index.
 - The docs are public: describe abuse controls rather than their exact calibration — the exception is a value `requirements.md` already publishes.
 - A docs page whose claims no longer match the code is a bug in the docs — fix the page, do
   not fork the truth into the README.
@@ -153,7 +154,10 @@ Project conventions previously in GEMINI.md:
 - Real-time: never put core business logic inside socket event listeners. Thin wiring that only forwards a payload is the exception.
 - Accessibility: WAI-ARIA compliant (WAI: Web Accessibility Initiative; ARIA: Accessible Rich Internet Applications), keyboard navigable.
 - Responsive: support 320px to 4K without horizontal scrolling, clipping, or overlaps.
-- **Visual changes need screenshots**: a pull request that changes a visible screen must include before/after screenshots in its description, uploaded through GitHub's native attachment endpoint. Never commit images to the repository.
+- **Visual changes need screenshots**: a pull request that changes a visible screen must
+  include before/after screenshots in its description, uploaded through GitHub's native
+  attachment endpoint. Never commit images to the repository.
+  If the user asks for a text-only description, skip the screenshots through that exception.
 
 ## Styling (Ant Design only)
 

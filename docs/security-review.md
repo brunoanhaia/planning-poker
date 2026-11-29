@@ -1,3 +1,7 @@
+---
+title: Security review
+---
+
 # Security Review — WebSocket & HTTP Attack Surface
 
 - **Date:** 2026-10-10
