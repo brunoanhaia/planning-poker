@@ -4,7 +4,7 @@ title: Hosting a session
 
 # Hosting a Session
 
-> **Last verified:** 2026-11-28 against commit `73bca88`.
+> **Last verified:** 2026-11-29 against commit `dad4deb`.
 
 From an empty browser to a running estimation session, as the host experiences it.
 
@@ -34,10 +34,11 @@ Room** — and asks for:
 
 Clicking while the socket is still connecting is safe: the request is queued and runs exactly once when the socket opens — a second click while it is queued is ignored.
 
-On a wide screen the copy and a six-card showcase take the left column while the form takes
-the right; below the `lg` breakpoint the showcase disappears and the form follows the copy in
-one column. Below `sm` the title, card padding and gaps shrink as well, so on a 375×667 phone
-the primary action sits inside the first screen once the profile is compact.
+On a wide screen the copy, a six-card showcase and the three-step flow — create and share,
+vote hidden, accept and continue — take the left column while the form takes the right; below
+the `lg` breakpoint those panels disappear and the form follows the copy in one column. Below
+`sm` the title, card padding and gaps shrink as well, so on a 375×667 phone the primary action
+sits inside the first screen once the profile is compact.
 
 When the browser remembers a room, the lobby says it is checking that session before enabling
 either action; the note clears as soon as the check settles.
