@@ -59,7 +59,6 @@
     "create.customDeck.placeholder": "e.g. 0, 1, 2, 3, 5, 8, ?, ☕",
     "create.deck": "Estimation Deck Type",
     "create.deck.custom": "Custom deck",
-    "create.deck.preview": "Deck cards preview: {{cards}}",
     "create.error.count": "Enter between {{min}} and {{max}} cards.",
     "create.error.duplicate": "Custom cards must be unique.",
     "create.error.label": "Use finite numbers or labels up to {{max}} characters.",

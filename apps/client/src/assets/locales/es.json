@@ -59,7 +59,6 @@
     "create.customDeck.placeholder": "p. ej. 0, 1, 2, 3, 5, 8, ?, ☕",
     "create.deck": "Tipo de Baraja de Estimación",
     "create.deck.custom": "Baraja personalizada",
-    "create.deck.preview": "Vista previa de las cartas: {{cards}}",
     "create.error.count": "Introduce entre {{min}} y {{max}} cartas.",
     "create.error.duplicate": "Las cartas personalizadas deben ser únicas.",
     "create.error.label": "Usa números finitos o etiquetas de hasta {{max}} caracteres.",
