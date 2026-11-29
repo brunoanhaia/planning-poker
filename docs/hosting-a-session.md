@@ -4,7 +4,7 @@ title: Hosting a session
 
 # Hosting a Session
 
-> **Last verified:** 2026-11-29 against commit `dad4deb`.
+> **Last verified:** 2026-11-29 against commit `58afd72`.
 
 From an empty browser to a running estimation session, as the host experiences it.
 
@@ -17,8 +17,9 @@ Room** — and asks for:
    active language instead of exposing its hex value, and the browser remembers the choice
    (`localStorage`: `planit_name`, `planit_avatar`, `planit_color`), so your next room starts
    already filled in. A returning visitor sees that identity as a one-row summary with
-   **Edit profile** instead of both pickers; **Done** closes them again. A first visit starts
-   with the pickers open.
+   **Edit profile** instead of both pickers; **Done** closes them again and returns focus to
+   **Edit profile**, while Edit moves focus to the name field. A first visit starts with the
+   pickers open.
 2. **The room** — an optional title (up to 120 characters) and the estimation deck. The
    picker previews a preset deck as a row of cards, so Fibonacci, T-shirt and the other
    presets can be compared before the room exists; a custom deck shows its translated label
