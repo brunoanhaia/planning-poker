@@ -8,6 +8,20 @@ test.use({ locale: 'en-US' });
 const REPLACED_NOTICE = 'This room was opened in another tab. This tab stopped updating.';
 
 /**
+ * Ensures the lobby will use `name`, opening the profile picker when the
+ * returning-visitor summary is showing instead of the name field.
+ */
+const ensureName = async (page: Page, name: string): Promise<void> => {
+    const nameInput = page.locator('#profile-display-name');
+    await expect(page.getByRole('heading', { name: '2. Create or Join a Room' })).toBeVisible();
+
+    if (!(await nameInput.isVisible())) {
+        await page.getByRole('button', { name: 'Edit profile' }).click();
+    }
+    await nameInput.fill(name);
+};
+
+/**
  * Joins `roomCode` from an already open page.
  *
  * The room code in the URL hash makes the join tab the active one and pre-fills
@@ -16,7 +30,7 @@ const REPLACED_NOTICE = 'This room was opened in another tab. This tab stopped u
  */
 const joinInTab = async (page: Page, roomCode: string, name: string): Promise<void> => {
     await page.goto(`/#${roomCode}`);
-    await page.locator('#profile-display-name').fill(name);
+    await ensureName(page, name);
     await page.getByRole('button', { name: 'Join Room Now' }).click();
     await expect(
         page.getByRole('button', { name: 'Select estimate 5', exact: true })
@@ -71,7 +85,7 @@ test.describe('Session Identity', () => {
             // tab asks before the session the first tab holds is ended.
             const tabB = await userContext.newPage();
             await tabB.goto(`/#${roomB.roomCode}`);
-            await tabB.locator('#profile-display-name').fill('dddd');
+            await ensureName(tabB, 'dddd');
             await tabB.getByRole('button', { name: 'Join Room Now' }).click();
 
             const switchDialog = tabB.getByRole('dialog');

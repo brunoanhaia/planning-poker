@@ -12,6 +12,8 @@ export interface ParticipantProfileProps {
     onAvatarChange: (avatar: string) => void;
     onColorChange: (color: string) => void;
     onDisplayNameChange: (displayName: string) => void;
+    /** Closes the full picker when the lobby opened it from the compact summary. */
+    onDone?: () => void;
 }
 
 /**
@@ -24,6 +26,7 @@ export const ParticipantProfile: React.FC<ParticipantProfileProps> = ({
     onAvatarChange,
     onColorChange,
     onDisplayNameChange,
+    onDone,
 }) => {
     const { t } = useTranslation();
     const { token } = theme.useToken();
@@ -96,6 +99,12 @@ export const ParticipantProfile: React.FC<ParticipantProfileProps> = ({
                     })}
                 </Flex>
             </Flex>
+
+            {onDone && (
+                <Button block disabled={displayName.trim().length === 0} onClick={onDone}>
+                    {t('profile.compact.done')}
+                </Button>
+            )}
         </Flex>
     );
 };

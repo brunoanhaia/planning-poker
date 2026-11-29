@@ -4,7 +4,7 @@ title: Joining a session
 
 # Joining a Session
 
-> **Last verified:** 2026-11-28 against commit `26c9861`.
+> **Last verified:** 2026-11-29 against commit `dad4deb`.
 
 ## Getting in
 
@@ -16,7 +16,9 @@ title: Joining a session
   aloud cannot be misheard into another character.
 
 Your display name, avatar and player colour are remembered from the last time, and a new
-joiner enters as a **voter**.
+joiner enters as a **voter**. A returning visitor sees the remembered identity as a one-row
+summary and can join without reopening the picker; **Edit profile** is there if the name or
+avatar needs to change.
 
 ## What the room does with you
 
