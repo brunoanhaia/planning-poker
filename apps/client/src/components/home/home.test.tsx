@@ -129,8 +129,10 @@ describe('Home remembered profile', () => {
 
         fireEvent.click(screen.getByRole('button', { name: 'Edit profile' }));
         expect(screen.getByLabelText(/Your Display Name/)).toHaveValue('Alex');
+        expect(screen.getByLabelText(/Your Display Name/)).toHaveFocus();
 
         fireEvent.click(screen.getByRole('button', { name: 'Done' }));
         expect(screen.getByRole('group', { name: 'Playing as Alex' })).toBeInTheDocument();
+        expect(screen.getByRole('button', { name: 'Edit profile' })).toHaveFocus();
     });
 });

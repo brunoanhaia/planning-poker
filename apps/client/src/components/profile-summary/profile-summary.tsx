@@ -44,7 +44,7 @@ export const ProfileSummary: React.FC<ProfileSummaryProps> = ({
                 </Typography.Text>
             </Flex>
 
-            <Button icon={<EditOutlined aria-hidden />} onClick={onEdit}>
+            <Button icon={<EditOutlined aria-hidden />} id="profile-edit" onClick={onEdit}>
                 {t('profile.compact.edit')}
             </Button>
         </Flex>

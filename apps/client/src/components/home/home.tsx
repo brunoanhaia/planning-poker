@@ -1,6 +1,6 @@
 import { AVATAR_COLORS, AVATARS, DeckType } from '@planitpoker/shared';
 import { Alert, Avatar, Card, Col, Flex, Row, Tabs, theme, Typography } from 'antd';
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 
 import { useSocket } from '../../context/socket-context/use-socket';
 import { useTranslation } from '../../i18n/use-translation';
@@ -56,6 +56,23 @@ export const Home: React.FC = () => {
     const [isProfileExpanded, setIsProfileExpanded] = useState(
         () => readStoredName().trim().length === 0
     );
+    const focusTargetRef = useRef<null | 'edit' | 'name'>(null);
+
+    /**
+     * Restores focus across the summary/picker replacement: the control that
+     * was clicked disappears, so focus would otherwise fall back to the body.
+     */
+    useEffect(() => {
+        const target = focusTargetRef.current;
+        if (target === null) {
+            return;
+        }
+
+        focusTargetRef.current = null;
+        document
+            .getElementById(target === 'name' ? 'profile-display-name' : 'profile-edit')
+            ?.focus();
+    }, [isProfileExpanded]);
     const [avatar, setAvatar] = useState(
         () => localStorage.getItem(AVATAR_STORAGE_KEY) || AVATARS[0]
     );
@@ -221,6 +238,7 @@ export const Home: React.FC = () => {
                                         onColorChange={setColor}
                                         onDisplayNameChange={setDisplayName}
                                         onDone={() => {
+                                            focusTargetRef.current = 'edit';
                                             setIsProfileExpanded(false);
                                         }}
                                     />
@@ -230,6 +248,7 @@ export const Home: React.FC = () => {
                                         color={color}
                                         displayName={displayName}
                                         onEdit={() => {
+                                            focusTargetRef.current = 'name';
                                             setIsProfileExpanded(true);
                                         }}
                                     />
