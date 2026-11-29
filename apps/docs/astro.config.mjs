@@ -2,16 +2,21 @@ import starlight from '@astrojs/starlight';
 import mermaid from 'astro-mermaid';
 import { defineConfig } from 'astro/config';
 
-// Starlight renders routes for links written with their Markdown extension.
-// The pages keep `.md` so they stay usable straight from the tree.
-function stripMarkdownExtension() {
+const base = '/planning-poker';
+
+// Starlight serves one route per page, while the pages link to each other with
+// relative `.md` paths so they stay usable straight from the tree. Rewrite
+// those links to absolute site routes: relative ones would resolve under the
+// current page's route and miss the flat page.
+function absoluteDocumentationLinks() {
+    const relativePage = /^\.\/((?:[\w-]+\/)*[\w-]+)\.mdx?(#.*)?$/;
     function walk(node) {
-        if (
-            node.type === 'link' &&
-            typeof node.url === 'string' &&
-            !/^(https?:|mailto:|#)/.test(node.url)
-        ) {
-            node.url = node.url.replace(/\.mdx?(?=#|$)/, '');
+        if (node.type === 'link' && typeof node.url === 'string') {
+            const match = relativePage.exec(node.url);
+            if (match) {
+                const [, slug, hash = ''] = match;
+                node.url = slug === 'index' ? `${base}/${hash}` : `${base}/${slug}/${hash}`;
+            }
         }
         if (Array.isArray(node.children)) node.children.forEach(walk);
     }
@@ -22,8 +27,8 @@ function stripMarkdownExtension() {
 // the agents read them (`../../docs`), and merging to main publishes them to
 // GitHub Pages. Nothing is authored here.
 export default defineConfig({
-    base: '/planning-poker',
-    markdown: { remarkPlugins: [stripMarkdownExtension] },
+    base,
+    markdown: { remarkPlugins: [absoluteDocumentationLinks] },
     integrations: [
         starlight({
             sidebar: [

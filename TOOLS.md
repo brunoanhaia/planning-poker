@@ -13,23 +13,24 @@ npm run test
 
 Run these from the repo root. The `dev`, `build`, `test` and `test:*` entries shell out to the workspace that owns the task; `lint`, `format`, `lint:commits`, `release` and `prepare` run at the root.
 
-| Script                 | What it runs                                                   |
-| ---------------------- | -------------------------------------------------------------- |
-| `npm run dev:server`   | `@planitpoker/server` in watch mode (`tsx watch src/index.ts`) |
-| `npm run dev:client`   | `@planitpoker/client` through Vite                             |
-| `npm run build:shared` | `@planitpoker/shared` compiled to `dist/`                      |
-| `npm run build`        | `build:shared`, then every workspace with a build script       |
-| `npm run test`         | every workspace with a test script                             |
-| `npm run test:server`  | the server Vitest suite                                        |
-| `npm run test:client`  | the client Vitest suite                                        |
-| `npm run lint`         | `eslint .` across the monorepo                                 |
-| `npm run lint:fix`     | `eslint . --fix` across the monorepo                           |
-| `npm run format`       | Prettier over `**/*.{ts,tsx,js,jsx,json,css,md}`               |
-| `npm run lint:commits` | `commitlint --from origin/main`                                |
-| `npm run trace:check`  | fails when a numbered requirement has no docs trace row        |
-| `npm run docs:dev`     | the human rendering of `docs/` locally (Astro/Starlight)       |
-| `npm run docs:build`   | the Pages artifact into `apps/docs/dist`                       |
-| `npm run prepare`      | the Husky commit-msg hook installed                            |
+| Script                     | What it runs                                                   |
+| -------------------------- | -------------------------------------------------------------- |
+| `npm run dev:server`       | `@planitpoker/server` in watch mode (`tsx watch src/index.ts`) |
+| `npm run dev:client`       | `@planitpoker/client` through Vite                             |
+| `npm run build:shared`     | `@planitpoker/shared` compiled to `dist/`                      |
+| `npm run build`            | `build:shared`, then every workspace with a build script       |
+| `npm run test`             | every workspace with a test script                             |
+| `npm run test:server`      | the server Vitest suite                                        |
+| `npm run test:client`      | the client Vitest suite                                        |
+| `npm run lint`             | `eslint .` across the monorepo                                 |
+| `npm run lint:fix`         | `eslint . --fix` across the monorepo                           |
+| `npm run format`           | Prettier over `**/*.{ts,tsx,js,jsx,json,css,md}`               |
+| `npm run lint:commits`     | `commitlint --from origin/main`                                |
+| `npm run trace:check`      | fails when a numbered requirement has no docs trace row        |
+| `npm run docs:dev`         | the human rendering of `docs/` locally (Astro/Starlight)       |
+| `npm run docs:build`       | the Pages artifact into `apps/docs/dist`                       |
+| `npm run docs:check-links` | fails when a built internal link has no target                 |
+| `npm run prepare`          | the Husky commit-msg hook installed                            |
 
 ## Package Scripts
 
