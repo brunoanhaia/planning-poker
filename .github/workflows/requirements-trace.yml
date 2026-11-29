@@ -1,0 +1,39 @@
+# The mechanical half of the update-requirements rule: a pull request whose
+# requirements.md holds a numbered requirement without a matching row in the
+# docs trace fails here. The prose half lives in
+# .agents/rules/update-requirements.md, and the trace page itself is
+# docs/requirements-trace.md.
+name: Requirements trace
+
+on:
+    pull_request:
+        paths:
+            - 'requirements.md'
+            - 'docs/requirements-trace.md'
+            - 'scripts/check-requirements-trace.mjs'
+            - 'package.json'
+            - '.github/workflows/requirements-trace.yml'
+    push:
+        branches: [main]
+        paths:
+            - 'requirements.md'
+            - 'docs/requirements-trace.md'
+            - 'scripts/check-requirements-trace.mjs'
+            - 'package.json'
+            - '.github/workflows/requirements-trace.yml'
+
+permissions:
+    contents: read
+
+jobs:
+    trace:
+        name: Requirements trace coverage
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+            - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+              with:
+                  node-version: 24
+
+            - run: npm run trace:check
