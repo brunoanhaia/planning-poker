@@ -4,7 +4,8 @@ import React, { useEffect, useRef } from 'react';
 
 import { deckLabelKey } from '../../i18n/dictionary';
 import { useTranslation } from '../../i18n/use-translation';
-import { deckPreview } from './deck-select.utils';
+import { DeckPreview } from '../deck-preview/deck-preview';
+import { deckCards } from './deck-select.utils';
 
 export interface DeckSelectProps {
     /** Raw comma separated custom cards. */
@@ -75,11 +76,9 @@ export const DeckSelect: React.FC<DeckSelectProps> = ({
                     style={{ width: '100%' }}
                     value={deckType}
                 />
-                <Typography.Paragraph type="secondary">
-                    {t('create.deck.preview', {
-                        cards: deckPreview(deckType, t('create.deck.custom')),
-                    })}
-                </Typography.Paragraph>
+                <div style={{ marginBlockStart: 8 }}>
+                    <DeckPreview values={deckCards(deckType, t('create.deck.custom'))} />
+                </div>
             </div>
 
             {deckType === 'custom' && (

@@ -1,11 +1,12 @@
 import { AVATAR_COLORS, AVATARS, DeckType } from '@planitpoker/shared';
-import { Alert, Card, Col, Flex, Row, Space, Tabs, theme, Typography } from 'antd';
+import { Alert, Card, Col, Flex, Row, Tabs, theme, Typography } from 'antd';
 import React, { useState } from 'react';
 
 import { useSocket } from '../../context/socket-context/use-socket';
 import { useTranslation } from '../../i18n/use-translation';
 import { readActiveRoom } from '../../utils/active-room';
 import { CreateSessionForm } from '../create-session-form/create-session-form';
+import { DeckPreview } from '../deck-preview/deck-preview';
 import { JoinSessionForm } from '../join-session-form/join-session-form';
 import { ParticipantProfile } from '../participant-profile/participant-profile';
 import { SessionSwitchModal } from '../session-switch-modal/session-switch-modal';
@@ -17,6 +18,9 @@ const COLOR_STORAGE_KEY = 'planit_color';
 
 /** Exact length of a room code, and therefore of the join deep link. */
 const ROOM_CODE_LENGTH = 8;
+
+/** Cards the landing page shows beside its copy; the full deck stays in the form. */
+const SHOWCASE_CARDS = [3, 5, 8, 13, '?', '☕'] as const;
 
 /** Reads the room code from a `#ABC123` deep link, when one is present. */
 const readRoomCodeFromHash = (): string => {
@@ -118,87 +122,112 @@ export const Home: React.FC = () => {
     };
 
     return (
-        <Row justify="center">
-            <Col xs={24} md={14} lg={10}>
-                <Space orientation="vertical" size="large" style={{ width: '100%' }}>
-                    <Flex gap={8} vertical>
-                        <Typography.Title level={1}>{t('app.title')}</Typography.Title>
-                        <Typography.Paragraph type="secondary">
-                            {t('app.subtitle')}
-                        </Typography.Paragraph>
+        <>
+            <Row align="middle" gutter={[32, 32]} justify="center">
+                <Col lg={12} xl={11} xs={24}>
+                    <Flex gap={24} vertical>
+                        <Flex gap={8} vertical>
+                            <Typography.Title level={1}>{t('app.title')}</Typography.Title>
+                            <Typography.Paragraph type="secondary">
+                                {t('app.subtitle')}
+                            </Typography.Paragraph>
+                        </Flex>
+
+                        {/* An illustration of the product, not a control: it is
+                            hidden below lg so the form stays close to the hero on
+                            a phone. */}
+                        <Row>
+                            <Col lg={24} xs={0}>
+                                <Flex gap={12} vertical>
+                                    <Typography.Text type="secondary">
+                                        {t('deck.aria.cards')}
+                                    </Typography.Text>
+                                    <DeckPreview values={SHOWCASE_CARDS} variant="large" />
+                                </Flex>
+                            </Col>
+                        </Row>
                     </Flex>
+                </Col>
 
-                    {error && (
-                        <Alert closable={{ onClose: clearError }} title={error} type="error" />
-                    )}
+                <Col lg={12} md={16} sm={20} xl={10} xs={24}>
+                    <Flex gap={16} vertical>
+                        {error && (
+                            <Alert closable={{ onClose: clearError }} title={error} type="error" />
+                        )}
 
-                    <Card>
-                        <Flex gap={16} vertical>
-                            {/* Level 2 keeps the outline descending under the page h1
+                        <Card>
+                            <Flex gap={16} vertical>
+                                {/* Level 2 keeps the outline descending under the page h1
                                 (Lighthouse heading-order); the size stays the compact
                                 heading-5 token so the step label is unchanged. */}
-                            <Typography.Title level={2} style={stepTitleStyle}>
-                                {t('home.profile')}
-                            </Typography.Title>
-
-                            <ParticipantProfile
-                                avatar={avatar}
-                                color={color}
-                                displayName={displayName}
-                                onAvatarChange={setAvatar}
-                                onColorChange={setColor}
-                                onDisplayNameChange={setDisplayName}
-                            />
-
-                            <Flex gap={4} vertical>
                                 <Typography.Title level={2} style={stepTitleStyle}>
-                                    {t('home.entry')}
+                                    {t('home.profile')}
                                 </Typography.Title>
-                                {/* The live region is always mounted so the message
+
+                                <ParticipantProfile
+                                    avatar={avatar}
+                                    color={color}
+                                    displayName={displayName}
+                                    onAvatarChange={setAvatar}
+                                    onColorChange={setColor}
+                                    onDisplayNameChange={setDisplayName}
+                                />
+
+                                <Flex gap={4} vertical>
+                                    <Typography.Title level={2} style={stepTitleStyle}>
+                                        {t('home.entry')}
+                                    </Typography.Title>
+                                    {/* The live region is always mounted so the message
                                     that appears after the first render is announced;
                                     an empty region occupies no visual space. */}
-                                <Typography.Text aria-live="polite" role="status" type="secondary">
-                                    {isCheckingStoredRoom ? t('home.entry.checking') : ''}
-                                </Typography.Text>
-                            </Flex>
+                                    <Typography.Text
+                                        aria-live="polite"
+                                        role="status"
+                                        type="secondary"
+                                    >
+                                        {isCheckingStoredRoom ? t('home.entry.checking') : ''}
+                                    </Typography.Text>
+                                </Flex>
 
-                            <Tabs
-                                activeKey={activeTab}
-                                items={[
-                                    {
-                                        children: (
-                                            <CreateSessionForm
-                                                disabled={!hasDisplayName}
-                                                loading={
-                                                    isCheckingStoredRoom ||
-                                                    pendingEntry === 'create'
-                                                }
-                                                onSubmit={handleCreate}
-                                            />
-                                        ),
-                                        key: 'create',
-                                        label: t('home.tab.create'),
-                                    },
-                                    {
-                                        children: (
-                                            <JoinSessionForm
-                                                initialRoomCode={roomCodeFromHash}
-                                                loading={
-                                                    isCheckingStoredRoom || pendingEntry === 'join'
-                                                }
-                                                onSubmit={handleJoin}
-                                            />
-                                        ),
-                                        key: 'join',
-                                        label: t('home.tab.join'),
-                                    },
-                                ]}
-                                onChange={setActiveTab}
-                            />
-                        </Flex>
-                    </Card>
-                </Space>
-            </Col>
+                                <Tabs
+                                    activeKey={activeTab}
+                                    items={[
+                                        {
+                                            children: (
+                                                <CreateSessionForm
+                                                    disabled={!hasDisplayName}
+                                                    loading={
+                                                        isCheckingStoredRoom ||
+                                                        pendingEntry === 'create'
+                                                    }
+                                                    onSubmit={handleCreate}
+                                                />
+                                            ),
+                                            key: 'create',
+                                            label: t('home.tab.create'),
+                                        },
+                                        {
+                                            children: (
+                                                <JoinSessionForm
+                                                    initialRoomCode={roomCodeFromHash}
+                                                    loading={
+                                                        isCheckingStoredRoom ||
+                                                        pendingEntry === 'join'
+                                                    }
+                                                    onSubmit={handleJoin}
+                                                />
+                                            ),
+                                            key: 'join',
+                                            label: t('home.tab.join'),
+                                        },
+                                    ]}
+                                    onChange={setActiveTab}
+                                />
+                            </Flex>
+                        </Card>
+                    </Flex>
+                </Col>
+            </Row>
             <SessionSwitchModal
                 activeRoomId={pendingSwitch?.activeRoomId ?? ''}
                 onDismiss={() => {
@@ -208,6 +237,6 @@ export const Home: React.FC = () => {
                 onRejoin={handleRejoin}
                 open={pendingSwitch !== null}
             />
-        </Row>
+        </>
     );
 };

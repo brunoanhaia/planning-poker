@@ -1,6 +1,29 @@
 import { describe, expect, it } from 'vitest';
 
-import { hasSameCards, parseCustomDeck, validateCustomDeck } from './deck-select.utils';
+import { deckCards, hasSameCards, parseCustomDeck, validateCustomDeck } from './deck-select.utils';
+
+describe('deckCards', () => {
+    it('returns the preset cards in deck order', () => {
+        expect(deckCards('fibonacci', 'Custom deck')).toEqual([
+            1,
+            2,
+            3,
+            5,
+            8,
+            13,
+            21,
+            34,
+            55,
+            89,
+            '?',
+            '☕',
+        ]);
+    });
+
+    it('returns the custom label until the cards can be read', () => {
+        expect(deckCards('custom', 'Custom deck')).toEqual(['Custom deck']);
+    });
+});
 
 describe('parseCustomDeck', () => {
     it('accepts a mix of numeric and symbolic cards', () => {

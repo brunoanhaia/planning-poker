@@ -1,4 +1,5 @@
 import {
+    CardValue,
     DeckType,
     MAX_CUSTOM_DECK_SIZE,
     MAX_NAME_LENGTH,
@@ -14,12 +15,12 @@ export interface CustomDeckError {
     params?: Record<string, number>;
 }
 
-/** Renders the card list preview for a deck, using the custom label when picked. */
-export const deckPreview = (deckType: DeckType, customLabel: string): string => {
+/** Cards of a deck, using the custom label when that type is picked. */
+export const deckCards = (deckType: DeckType, customLabel: string): CardValue[] => {
     if (deckType === 'custom') {
-        return customLabel;
+        return [customLabel];
     }
-    return PRESET_DECKS[deckType].join(', ');
+    return [...PRESET_DECKS[deckType]];
 };
 
 /** Parses the comma separated custom deck into numbers where possible. */

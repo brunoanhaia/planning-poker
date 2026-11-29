@@ -4,7 +4,7 @@ title: Hosting a session
 
 # Hosting a Session
 
-> **Last verified:** 2026-11-28 against commit `26c9861`.
+> **Last verified:** 2026-11-28 against commit `8a02e26`.
 
 From an empty browser to a running estimation session, as the host experiences it.
 
@@ -17,7 +17,10 @@ Room** — and asks for:
    active language instead of exposing its hex value, and the browser remembers the choice
    (`localStorage`: `planit_name`, `planit_avatar`, `planit_color`), so your next room starts
    already filled in.
-2. **The room** — an optional title (up to 120 characters) and the estimation deck:
+2. **The room** — an optional title (up to 120 characters) and the estimation deck. The
+   picker previews a preset deck as a row of cards, so Fibonacci, T-shirt and the other
+   presets can be compared before the room exists; a custom deck shows its translated label
+   instead of the typed cards:
 
 | Deck                | Cards                                         |
 | ------------------- | --------------------------------------------- |
@@ -28,6 +31,10 @@ Room** — and asks for:
 | Custom              | 2–30 unique non-empty cards you define        |
 
 Clicking while the socket is still connecting is safe: the request is queued and runs exactly once when the socket opens — a second click while it is queued is ignored.
+
+On a wide screen the copy and a six-card showcase take the left column while the form takes
+the right; below the `lg` breakpoint the showcase disappears and the form follows the copy in
+one column, so the primary action stays close to the profile on a phone.
 
 When the browser remembers a room, the lobby says it is checking that session before enabling
 either action; the note clears as soon as the check settles.
