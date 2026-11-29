@@ -21,7 +21,8 @@
         "format": "prettier --write \"**/*.{ts,tsx,js,jsx,json,css,md}\"",
         "prepare": "husky",
         "docs:build": "npm --workspace=@planitpoker/docs run build",
-        "docs:dev": "npm --workspace=@planitpoker/docs run dev"
+        "docs:dev": "npm --workspace=@planitpoker/docs run dev",
+        "docs:check-links": "node scripts/check-docs-links.mjs"
     },
     "devDependencies": {
         "@commitlint/cli": "^21.2.4",
