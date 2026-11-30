@@ -1,4 +1,6 @@
-import { Alert, Button } from 'antd';
+import Alert from '@mui/material/Alert';
+import Button from '@mui/material/Button';
+import Typography from '@mui/material/Typography';
 import React from 'react';
 
 import { ConnectionStatus } from '../../context/socket-context/socket-context';
@@ -15,15 +17,15 @@ const MESSAGE_KEYS: Record<Exclude<ConnectionStatus, 'connected'>, TranslationKe
 };
 
 /** Alert severity per transport state. */
-const ALERT_TYPES = {
+const ALERT_SEVERITIES = {
     connecting: 'info',
     offline: 'error',
     reconnecting: 'warning',
     waking: 'warning',
 } as const;
 
-/** Vertical rhythm below the banner, in pixels. */
-const BANNER_MARGIN_BLOCK_END = 16;
+/** Vertical rhythm below the banner, in theme spacing units (8px). */
+const BANNER_MARGIN_BLOCK_END = 2;
 
 /** Keeps a live-region message out of the layout while leaving it readable to assistive tech. */
 const VISUALLY_HIDDEN = {
@@ -59,17 +61,21 @@ export const ConnectionBanner: React.FC = () => {
                 <Alert
                     action={
                         connectionStatus !== 'connecting' ? (
-                            <Button onClick={retryConnection} size="small">
+                            <Button onClick={retryConnection} size="small" variant="outlined">
                                 {t('connection.retry')}
                             </Button>
                         ) : undefined
                     }
-                    description={pendingEntry ? t('connection.queued') : undefined}
-                    showIcon
-                    style={{ marginBlockEnd: BANNER_MARGIN_BLOCK_END }}
-                    title={t(MESSAGE_KEYS[connectionStatus])}
-                    type={ALERT_TYPES[connectionStatus]}
-                />
+                    severity={ALERT_SEVERITIES[connectionStatus]}
+                    sx={{ marginBlockEnd: BANNER_MARGIN_BLOCK_END }}
+                >
+                    {t(MESSAGE_KEYS[connectionStatus])}
+                    {pendingEntry && (
+                        <Typography color="text.secondary" sx={{ marginBlockStart: 0.5 }}>
+                            {t('connection.queued')}
+                        </Typography>
+                    )}
+                </Alert>
             )}
         </div>
     );

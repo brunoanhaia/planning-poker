@@ -40,7 +40,7 @@ const PALETTE = {
         destructive: '#b91c1c',
         foreground: '#18181b',
         input: '#8c8c8c',
-        mutedForeground: '#71717a',
+        mutedForeground: '#6b6b6b',
         primary: '#18181b',
         primaryForeground: '#fafafa',
         ring: '#71717a',

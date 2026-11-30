@@ -5,7 +5,18 @@ import {
     LogoutOutlined,
     SettingOutlined,
 } from '@ant-design/icons';
-import { Button, Flex, Input, Modal, Space, Switch, Tag, theme, Tooltip, Typography } from 'antd';
+import Button from '@mui/material/Button';
+import Chip from '@mui/material/Chip';
+import Dialog from '@mui/material/Dialog';
+import DialogActions from '@mui/material/DialogActions';
+import DialogContent from '@mui/material/DialogContent';
+import DialogTitle from '@mui/material/DialogTitle';
+import IconButton from '@mui/material/IconButton';
+import Stack from '@mui/material/Stack';
+import Switch from '@mui/material/Switch';
+import TextField from '@mui/material/TextField';
+import Tooltip from '@mui/material/Tooltip';
+import Typography from '@mui/material/Typography';
 import React from 'react';
 
 import { useTranslation } from '../../i18n/use-translation';
@@ -14,11 +25,14 @@ import { BrandLogo } from '../brand-logo/brand-logo';
 import { LanguageSwitcher } from '../language-switcher/language-switcher';
 import { useNavbar } from './navbar.hooks';
 
-/** Horizontal rhythm between the header content, in pixels. */
-const HEADER_PADDING_INLINE = 16;
+/** Horizontal rhythm between the header content, in theme spacing units (8px). */
+const HEADER_PADDING_INLINE = 2;
 
-/** Vertical rhythm of the header content, in pixels. */
-const HEADER_PADDING_BLOCK = 12;
+/** Vertical rhythm of the header content, in theme spacing units (8px). */
+const HEADER_PADDING_BLOCK = 1.5;
+
+/** Rendered size of the brand mark, in pixels. */
+const BRAND_MARK_SIZE = 36;
 
 /** Maximum characters accepted for a room title. */
 const ROOM_TITLE_MAX_LENGTH = 80;
@@ -40,10 +54,10 @@ export interface NavbarProps {
 /**
  * The persistent application bar.
  *
- * A plain `<header>` element rather than `Layout.Header`, which ships a fixed
- * 64px height and a matching line-height: a bar that is allowed to wrap onto
- * several lines would then overflow on top of the panels below it. Colours come
- * from the active design tokens, so the bar follows the colour scheme.
+ * A plain `<header>` element rather than a fixed-height bar: a bar that is
+ * allowed to wrap onto several lines would then overflow on top of the panels
+ * below it. Colours come from the active design tokens, so the bar follows the
+ * colour scheme.
  *
  * Each cluster is allowed to wrap onto its own line before the next one, so the
  * header degrades from a single row into several rows instead of overlapping.
@@ -66,68 +80,97 @@ export const Navbar: React.FC<NavbarProps> = ({ colorMode, onOpenSettings, onTog
         toggleSpectator,
     } = useNavbar(colorMode);
     const { t } = useTranslation();
-    const { token } = theme.useToken();
+
+    const submitRename = (event: React.KeyboardEvent): void => {
+        if (event.key === 'Enter') {
+            saveRename();
+        }
+    };
 
     return (
         <>
-            <Flex
-                align="center"
+            <Stack
                 component="header"
-                gap={12}
-                justify="space-between"
-                style={{
-                    background: token.colorBgContainer,
-                    borderBlockEnd: `1px solid ${token.colorSplit}`,
-                    paddingBlock: HEADER_PADDING_BLOCK,
-                    paddingInline: HEADER_PADDING_INLINE,
+                direction="row"
+                sx={{
+                    alignItems: 'center',
+                    backgroundColor: 'background.paper',
+                    borderBlockEnd: '1px solid',
+                    borderColor: 'divider',
+                    flexWrap: 'wrap',
+                    gap: 1.5,
+                    justifyContent: 'space-between',
+                    px: HEADER_PADDING_INLINE,
+                    py: HEADER_PADDING_BLOCK,
                 }}
-                wrap
             >
-                <Flex align="flex-start" gap={8}>
-                    <BrandLogo size={36} />
-                    <Flex vertical>
+                <Stack direction="row" spacing={1} sx={{ alignItems: 'flex-start' }} useFlexGap>
+                    <BrandLogo size={BRAND_MARK_SIZE} />
+                    <Stack>
                         {/* The brand line is exactly as tall as the mark, so the
                             text is centred against the icon; the room title
                             stays on its own line underneath. */}
-                        <Flex align="center" style={{ minHeight: 36 }}>
-                            <Typography.Text strong>{t('app.brand')}</Typography.Text>
-                        </Flex>
+                        <Stack
+                            direction="row"
+                            sx={{ alignItems: 'center', minHeight: BRAND_MARK_SIZE }}
+                        >
+                            <Typography sx={{ fontWeight: 600 }} variant="body2">
+                                {t('app.brand')}
+                            </Typography>
+                        </Stack>
                         {roomState && (
-                            <Space align="center" size={4}>
-                                <Typography.Text
-                                    ellipsis={{ tooltip: roomState.title }}
-                                    style={{ maxWidth: ROOM_TITLE_MAX_WIDTH }}
-                                    type="secondary"
-                                >
-                                    {roomState.title}
-                                </Typography.Text>
+                            <Stack
+                                direction="row"
+                                spacing={0.5}
+                                sx={{ alignItems: 'center' }}
+                                useFlexGap
+                            >
+                                <Tooltip title={roomState.title}>
+                                    <Typography
+                                        color="text.secondary"
+                                        noWrap
+                                        sx={{ maxWidth: ROOM_TITLE_MAX_WIDTH }}
+                                        variant="body2"
+                                    >
+                                        {roomState.title}
+                                    </Typography>
+                                </Tooltip>
                                 {isAdmin && (
                                     <Tooltip title={t('nav.rename')}>
-                                        <Button
+                                        <IconButton
                                             aria-label={t('nav.rename')}
-                                            icon={<EditOutlined aria-hidden />}
                                             onClick={openRename}
                                             size="small"
-                                            type="text"
-                                        />
+                                        >
+                                            <EditOutlined aria-hidden />
+                                        </IconButton>
                                     </Tooltip>
                                 )}
-                            </Space>
+                            </Stack>
                         )}
-                    </Flex>
-                </Flex>
+                    </Stack>
+                </Stack>
 
                 {roomState && (
-                    <Flex align="center" gap={8} wrap>
-                        {isAdmin && <Tag>{`👑 ${t('nav.admin')}`}</Tag>}
+                    <Stack
+                        direction="row"
+                        spacing={1}
+                        sx={{ alignItems: 'center', flexWrap: 'wrap' }}
+                        useFlexGap
+                    >
+                        {isAdmin && <Chip label={`👑 ${t('nav.admin')}`} size="small" />}
 
                         {roomState.isLocked && (
                             <Tooltip title={t('nav.locked.hint')}>
-                                <Tag icon={<LockOutlined aria-hidden />}>{t('nav.locked')}</Tag>
+                                <Chip
+                                    icon={<LockOutlined aria-hidden />}
+                                    label={t('nav.locked')}
+                                    size="small"
+                                />
                             </Tooltip>
                         )}
 
-                        {/* A real button rather than a Tag with `role="button"`:
+                        {/* A real button rather than a Chip with `role="button"`:
                             focus ring, disabled state and Enter/Space activation
                             are native, so no keyboard handler is needed. */}
                         <Tooltip title={t('nav.copy.hint')}>
@@ -135,9 +178,9 @@ export const Navbar: React.FC<NavbarProps> = ({ colorMode, onOpenSettings, onTog
                                 aria-label={t('nav.copy.aria', {
                                     room: t('nav.room', { code: roomState.id }),
                                 })}
-                                icon={<CopyOutlined aria-hidden />}
                                 onClick={handleCopyLink}
-                                type="text"
+                                startIcon={<CopyOutlined aria-hidden />}
+                                variant="text"
                             >
                                 {t('nav.room', { code: roomState.id })}
                             </Button>
@@ -145,26 +188,30 @@ export const Navbar: React.FC<NavbarProps> = ({ colorMode, onOpenSettings, onTog
 
                         {spectatorHint && (
                             <Tooltip title={spectatorHint.label}>
-                                <Space size={4}>
+                                <Stack
+                                    direction="row"
+                                    spacing={0.5}
+                                    sx={{ alignItems: 'center' }}
+                                    useFlexGap
+                                >
                                     {spectatorHint.icon}
                                     <Switch
-                                        aria-label={t('nav.spectator')}
                                         checked={isSpectator}
                                         onChange={toggleSpectator}
                                         size="small"
+                                        slotProps={{
+                                            input: { 'aria-label': t('nav.spectator') },
+                                        }}
                                     />
-                                </Space>
+                                </Stack>
                             </Tooltip>
                         )}
 
                         {isAdmin && (
                             <Tooltip title={t('nav.settings')}>
-                                <Button
-                                    aria-label={t('nav.settings')}
-                                    icon={<SettingOutlined aria-hidden />}
-                                    onClick={onOpenSettings}
-                                    type="text"
-                                />
+                                <IconButton aria-label={t('nav.settings')} onClick={onOpenSettings}>
+                                    <SettingOutlined aria-hidden />
+                                </IconButton>
                             </Tooltip>
                         )}
 
@@ -173,48 +220,58 @@ export const Navbar: React.FC<NavbarProps> = ({ colorMode, onOpenSettings, onTog
                             header does not announce the same outage twice. */}
 
                         <Tooltip title={t('nav.leave')}>
-                            <Button
+                            <IconButton
                                 aria-label={t('nav.leave')}
-                                danger
-                                icon={<LogoutOutlined aria-hidden />}
+                                color="error"
                                 onClick={leaveRoom}
-                                type="text"
-                            />
+                            >
+                                <LogoutOutlined aria-hidden />
+                            </IconButton>
                         </Tooltip>
-                    </Flex>
+                    </Stack>
                 )}
 
-                <Flex align="center" gap={4} wrap>
+                <Stack
+                    direction="row"
+                    spacing={0.5}
+                    sx={{ alignItems: 'center', flexWrap: 'wrap' }}
+                    useFlexGap
+                >
                     <LanguageSwitcher />
 
                     <Tooltip title={colorModeToggle.label}>
-                        <Button
-                            aria-label={colorModeToggle.label}
-                            icon={colorModeToggle.icon}
-                            onClick={onToggleColorMode}
-                            type="text"
-                        />
+                        <IconButton aria-label={colorModeToggle.label} onClick={onToggleColorMode}>
+                            {colorModeToggle.icon}
+                        </IconButton>
                     </Tooltip>
-                </Flex>
-            </Flex>
+                </Stack>
+            </Stack>
 
-            <Modal
-                okText={t('common.save')}
-                onCancel={closeRename}
-                onOk={saveRename}
-                open={isEditingTitle}
-                title={t('nav.rename.title')}
-            >
-                <label htmlFor="room-title-input">{t('nav.roomTitle')}</label>
-                <Input
-                    autoFocus
-                    id="room-title-input"
-                    maxLength={ROOM_TITLE_MAX_LENGTH}
-                    onChange={(event) => setNewTitle(event.target.value)}
-                    onPressEnter={saveRename}
-                    value={newTitle}
-                />
-            </Modal>
+            <Dialog fullWidth maxWidth="xs" onClose={closeRename} open={isEditingTitle}>
+                <DialogTitle>{t('nav.rename.title')}</DialogTitle>
+                <DialogContent>
+                    <TextField
+                        autoFocus
+                        fullWidth
+                        id="room-title-input"
+                        label={t('nav.roomTitle')}
+                        margin="dense"
+                        onChange={(event) => setNewTitle(event.target.value)}
+                        onKeyDown={submitRename}
+                        slotProps={{ htmlInput: { maxLength: ROOM_TITLE_MAX_LENGTH } }}
+                        value={newTitle}
+                        variant="outlined"
+                    />
+                </DialogContent>
+                <DialogActions>
+                    <Button onClick={closeRename} variant="text">
+                        {t('common.cancel')}
+                    </Button>
+                    <Button onClick={saveRename} variant="contained">
+                        {t('common.save')}
+                    </Button>
+                </DialogActions>
+            </Dialog>
         </>
     );
 };

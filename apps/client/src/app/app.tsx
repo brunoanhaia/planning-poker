@@ -1,3 +1,4 @@
+import { CssBaseline } from '@mui/material';
 import { ThemeProvider } from '@mui/material/styles';
 import { App as AntApp, ConfigProvider } from 'antd';
 import enUS from 'antd/locale/en_US';
@@ -32,6 +33,7 @@ const ThemedShell: React.FC<{ children: React.ReactNode; colorMode: ColorMode }>
         // CssBaseline lands with the first MUI screen, not before, to avoid
         // reskinning the Ant Design tree mid-migration.
         <ThemeProvider theme={muiTheme}>
+            <CssBaseline />
             <ConfigProvider locale={ANT_LOCALES[language]} theme={appTheme}>
                 <AntApp>{children}</AntApp>
             </ConfigProvider>
