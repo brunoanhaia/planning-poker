@@ -1,8 +1,16 @@
+import Chip from '@mui/material/Chip';
+import Stack from '@mui/material/Stack';
+import { useTheme } from '@mui/material/styles';
 import { CardValue } from '@planitpoker/shared';
-import { Flex, Tag, theme } from 'antd';
 import React from 'react';
 
 import { useTranslation } from '../../i18n/use-translation';
+
+/** Height of a showcase card, in pixels. */
+const LARGE_CARD_HEIGHT = 64;
+
+/** Minimum width of a showcase card, in pixels. */
+const LARGE_CARD_MIN_WIDTH = 44;
 
 export interface DeckPreviewProps {
     /** Cards to render, in deck order. */
@@ -24,34 +32,37 @@ export interface DeckPreviewProps {
  */
 export const DeckPreview: React.FC<DeckPreviewProps> = ({ values, variant = 'small' }) => {
     const { t } = useTranslation();
-    const { token } = theme.useToken();
+    const theme = useTheme();
     const isLarge = variant === 'large';
 
     return (
-        <Flex aria-label={t('deck.aria.cards')} gap={isLarge ? 8 : 4} role="list" wrap>
+        <Stack
+            aria-label={t('deck.aria.cards')}
+            direction="row"
+            role="list"
+            spacing={isLarge ? 1 : 0.5}
+            sx={{ flexWrap: 'wrap' }}
+            useFlexGap
+        >
             {values.map((value) => (
-                <Tag
+                <Chip
                     key={String(value)}
+                    label={value}
                     role="listitem"
-                    variant="outlined"
-                    style={
+                    size="small"
+                    sx={
                         isLarge
                             ? {
-                                  alignItems: 'center',
-                                  display: 'inline-flex',
-                                  fontSize: token.fontSizeHeading5,
-                                  height: 64,
-                                  justifyContent: 'center',
-                                  marginInlineEnd: 0,
-                                  minWidth: 44,
-                                  paddingInline: 10,
+                                  fontSize: theme.typography.h5.fontSize,
+                                  height: LARGE_CARD_HEIGHT,
+                                  minWidth: LARGE_CARD_MIN_WIDTH,
+                                  px: 1.25,
                               }
-                            : { marginInlineEnd: 0 }
+                            : undefined
                     }
-                >
-                    {value}
-                </Tag>
+                    variant="outlined"
+                />
             ))}
-        </Flex>
+        </Stack>
     );
 };

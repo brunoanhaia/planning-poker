@@ -1,5 +1,8 @@
+import MenuItem from '@mui/material/MenuItem';
+import Stack from '@mui/material/Stack';
+import TextField from '@mui/material/TextField';
+import Typography from '@mui/material/Typography';
 import { DECK_TYPES, DeckType } from '@planitpoker/shared';
-import { Input, InputRef, Select, Typography } from 'antd';
 import React, { useEffect, useRef } from 'react';
 
 import { deckLabelKey } from '../../i18n/dictionary';
@@ -47,7 +50,7 @@ export const DeckSelect: React.FC<DeckSelectProps> = ({
 }) => {
     const { t } = useTranslation();
     const errorId = `${customDeckId}-error`;
-    const customDeckInputRef = useRef<InputRef>(null);
+    const customDeckInputRef = useRef<HTMLInputElement>(null);
 
     // The parent sets the error after a submit; focus the field so keyboard and
     // screen-reader users land on the value that needs fixing.
@@ -58,50 +61,63 @@ export const DeckSelect: React.FC<DeckSelectProps> = ({
     }, [customDeckError]);
 
     return (
-        <>
-            <div>
+        <Stack spacing={1.5}>
+            <Stack spacing={1}>
                 <label htmlFor={deckId}>{label}</label>
-                <Select<DeckType>
+                {/* MUI renders every option in the menu, so the whole list is
+                    in the accessibility tree and each `role="option"` stays
+                    queryable in tests. */}
+                <TextField
+                    fullWidth
                     id={deckId}
-                    onChange={onDeckTypeChange}
-                    // Five decks do not need a virtual window, and the window is
-                    // what kept the last three out of the accessibility tree: a
-                    // screen reader announced a two-option listbox. Rendering all
-                    // of them also keeps `role="option"` queryable in tests.
-                    virtual={false}
-                    options={DECK_TYPES.map((option) => ({
-                        label: t(deckLabelKey(option)),
-                        value: option,
-                    }))}
-                    style={{ width: '100%' }}
+                    onChange={(event) => onDeckTypeChange(event.target.value as DeckType)}
+                    select
+                    size="small"
+                    slotProps={{ select: { inputProps: { 'aria-label': label } } }}
                     value={deckType}
-                />
-                <div style={{ marginBlockStart: 8 }}>
-                    <DeckPreview values={deckCards(deckType, t('create.deck.custom'))} />
-                </div>
-            </div>
+                >
+                    {DECK_TYPES.map((option) => (
+                        <MenuItem key={option} value={option}>
+                            {t(deckLabelKey(option))}
+                        </MenuItem>
+                    ))}
+                </TextField>
+                <DeckPreview values={deckCards(deckType, t('create.deck.custom'))} />
+            </Stack>
 
             {deckType === 'custom' && (
-                <div>
+                <Stack spacing={1}>
                     <label htmlFor={customDeckId}>{customLabel}</label>
-                    <Input
-                        aria-describedby={customDeckError ? errorId : undefined}
-                        aria-invalid={Boolean(customDeckError)}
+                    <TextField
+                        error={Boolean(customDeckError)}
+                        fullWidth
                         id={customDeckId}
+                        inputRef={customDeckInputRef}
                         onChange={(event) => onCustomDeckChange(event.target.value)}
                         placeholder={t('create.customDeck.placeholder')}
-                        ref={customDeckInputRef}
-                        status={customDeckError ? 'error' : undefined}
+                        size="small"
+                        slotProps={{
+                            htmlInput: {
+                                'aria-describedby': customDeckError ? errorId : undefined,
+                                'aria-invalid': Boolean(customDeckError),
+                            },
+                        }}
                         value={customDeck}
                     />
                     {/* The live region stays mounted: a region inserted with
                         its content already inside is often skipped by screen
                         readers, so only the message is conditional. */}
-                    <Typography.Text id={errorId} role="alert" type="danger">
+                    <Typography
+                        color="error"
+                        component="span"
+                        id={errorId}
+                        role="alert"
+                        variant="body2"
+                    >
                         {customDeckError ?? ''}
-                    </Typography.Text>
-                </div>
+                    </Typography>
+                </Stack>
             )}
-        </>
+        </Stack>
     );
 };

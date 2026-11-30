@@ -29,7 +29,10 @@ test.describe('Content Stress', () => {
                 expect(metrics.height).toBeGreaterThanOrEqual(44);
                 expect(metrics.height).toBeLessThanOrEqual(46);
 
-                const content = submit.locator('span').first();
+                const content = submit
+                    .locator('span')
+                    .filter({ hasText: /^(Enter Room|Entrar na Sala|Entrar en la Sala)$/i })
+                    .first();
                 const contentMetrics = await content.evaluate((element) => ({
                     clientWidth: element.clientWidth,
                     scrollWidth: element.scrollWidth,

@@ -1,10 +1,16 @@
+import Box from '@mui/material/Box';
+import Button from '@mui/material/Button';
+import Stack from '@mui/material/Stack';
+import TextField from '@mui/material/TextField';
 import { DeckType, MAX_TITLE_LENGTH } from '@planitpoker/shared';
-import { Button, Flex, Input } from 'antd';
 import React, { useState } from 'react';
 
 import { useTranslation } from '../../i18n/use-translation';
 import { DeckSelect } from '../deck-select/deck-select';
 import { parseCustomDeck, validateCustomDeck } from '../deck-select/deck-select.utils';
+
+/** Height of the primary action, in pixels. */
+const SUBMIT_HEIGHT = 44;
 
 export interface CreateSessionFormProps {
     /** Disables the submit button until a display name has been captured. */
@@ -48,17 +54,18 @@ export const CreateSessionForm: React.FC<CreateSessionFormProps> = ({
 
     return (
         <form onSubmit={handleSubmit}>
-            <Flex gap={12} vertical>
-                <div>
+            <Stack spacing={1.5}>
+                <Stack spacing={0.5}>
                     <label htmlFor="create-session-title">{t('create.title')}</label>
-                    <Input
+                    <TextField
                         id="create-session-title"
-                        maxLength={MAX_TITLE_LENGTH}
                         onChange={(event) => setRoomTitle(event.target.value)}
                         placeholder={t('create.title.placeholder')}
+                        size="small"
+                        slotProps={{ htmlInput: { maxLength: MAX_TITLE_LENGTH } }}
                         value={roomTitle}
                     />
-                </div>
+                </Stack>
 
                 <DeckSelect
                     customDeck={customDeck}
@@ -83,27 +90,29 @@ export const CreateSessionForm: React.FC<CreateSessionFormProps> = ({
                     spilling outside it; the full text remains the accessible
                     name and is exposed through the native title. */}
                 <Button
-                    block
                     disabled={disabled}
-                    htmlType="submit"
+                    fullWidth
                     loading={loading}
                     size="large"
-                    style={{ height: 44, overflow: 'hidden' }}
-                    styles={{
-                        content: {
+                    sx={{ height: SUBMIT_HEIGHT, overflow: 'hidden' }}
+                    title={t('create.submit')}
+                    type="submit"
+                    variant="contained"
+                >
+                    <Box
+                        component="span"
+                        sx={{
                             display: 'block',
                             minWidth: 0,
                             overflow: 'hidden',
                             textOverflow: 'ellipsis',
                             whiteSpace: 'nowrap',
-                        },
-                    }}
-                    title={t('create.submit')}
-                    type="primary"
-                >
-                    {t('create.submit')}
+                        }}
+                    >
+                        {t('create.submit')}
+                    </Box>
                 </Button>
-            </Flex>
+            </Stack>
         </form>
     );
 };
