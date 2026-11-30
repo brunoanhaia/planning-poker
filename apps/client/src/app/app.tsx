@@ -1,3 +1,4 @@
+import { ThemeProvider } from '@mui/material/styles';
 import { App as AntApp, ConfigProvider } from 'antd';
 import enUS from 'antd/locale/en_US';
 import esES from 'antd/locale/es_ES';
@@ -8,6 +9,7 @@ import { MainContent } from '../components/main-content/main-content';
 import { SocketProvider } from '../context/socket-context/socket-provider';
 import { I18nProvider, useTranslation } from '../i18n';
 import { ColorMode, getAppTheme, readStoredColorMode, storeColorMode } from '../theme/app-theme';
+import { createAppTheme } from '../theme/theme';
 
 /** Ant Design locale packages, one per interface language. */
 const ANT_LOCALES = { en: enUS, 'pt-BR': ptBR, es: esES } as const;
@@ -22,11 +24,18 @@ const ThemedShell: React.FC<{ children: React.ReactNode; colorMode: ColorMode }>
 }) => {
     const { language } = useTranslation();
     const appTheme = useMemo(() => getAppTheme(colorMode), [colorMode]);
+    const muiTheme = useMemo(() => createAppTheme(colorMode), [colorMode]);
 
     return (
-        <ConfigProvider locale={ANT_LOCALES[language]} theme={appTheme}>
-            <AntApp>{children}</AntApp>
-        </ConfigProvider>
+        // The MUI theme is mounted for the replatform (#112); Ant Design still
+        // renders the screens until each one migrates, so both providers nest.
+        // CssBaseline lands with the first MUI screen, not before, to avoid
+        // reskinning the Ant Design tree mid-migration.
+        <ThemeProvider theme={muiTheme}>
+            <ConfigProvider locale={ANT_LOCALES[language]} theme={appTheme}>
+                <AntApp>{children}</AntApp>
+            </ConfigProvider>
+        </ThemeProvider>
     );
 };
 
