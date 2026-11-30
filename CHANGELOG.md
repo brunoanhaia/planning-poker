@@ -1,5 +1,27 @@
 # Changelog
 
+## [1.3.0](https://github.com/brunoanhaia/planning-poker/compare/v1.2.0...v1.3.0) (2026-11-30)
+
+
+### Features
+
+* **client:** compact the remembered profile and lift the CTA ([#111](https://github.com/brunoanhaia/planning-poker/issues/111)) ([1c6c09a](https://github.com/brunoanhaia/planning-poker/commit/1c6c09af20aef92864dfd9c55aea18dd97ddf258))
+* **client:** give the lobby a desktop layout and a card deck preview ([#109](https://github.com/brunoanhaia/planning-poker/issues/109)) ([c7dd80f](https://github.com/brunoanhaia/planning-poker/commit/c7dd80fa1e2a602a4399e837ef1a004fde88d47a))
+* **client:** introduce the flat token-driven theme ([#113](https://github.com/brunoanhaia/planning-poker/issues/113)) ([a0fce3d](https://github.com/brunoanhaia/planning-poker/commit/a0fce3d9da0cbe504a0a8e19c4f224e32ac098b9))
+* **client:** replace the emoji app mark with a card logo ([#95](https://github.com/brunoanhaia/planning-poker/issues/95)) ([5fa6ad4](https://github.com/brunoanhaia/planning-poker/commit/5fa6ad404b961f015e87f8046990b7b3c3f50963))
+* **docs:** render the docs with Starlight ([#108](https://github.com/brunoanhaia/planning-poker/issues/108)) ([210200f](https://github.com/brunoanhaia/planning-poker/commit/210200fda8f3617ea96fd5461954eb3c9fa723e9))
+* preflight remembered rooms before the lobby offers them ([#84](https://github.com/brunoanhaia/planning-poker/issues/84)) ([a4330df](https://github.com/brunoanhaia/planning-poker/commit/a4330df3672fd3ed81596891c6d8e2bd1537741d))
+* queue room entry through the connection lifecycle ([#83](https://github.com/brunoanhaia/planning-poker/issues/83)) ([4dd98ef](https://github.com/brunoanhaia/planning-poker/commit/4dd98ef0c1a2c7074c28d37b5ace62f3f13d9cb3))
+
+
+### Bug Fixes
+
+* **client:** center the brand text against the logo ([#96](https://github.com/brunoanhaia/planning-poker/issues/96)) ([1552fd6](https://github.com/brunoanhaia/planning-poker/commit/1552fd650e6759d2036e3ee4f4afd99d8b2ceaa5))
+* **client:** clarify the lobby steps and form contrast ([#98](https://github.com/brunoanhaia/planning-poker/issues/98)) ([5553ab8](https://github.com/brunoanhaia/planning-poker/commit/5553ab86857a0c7e85824a70a52a2c5affec6e93))
+* **deps:** clear the docs tooling advisories with scoped overrides ([#106](https://github.com/brunoanhaia/planning-poker/issues/106)) ([aad46b3](https://github.com/brunoanhaia/planning-poker/commit/aad46b361d5b6d826f236bda500450b9ae131e12))
+* **docs:** resolve the internal links on every route ([#110](https://github.com/brunoanhaia/planning-poker/issues/110)) ([6cdd42e](https://github.com/brunoanhaia/planning-poker/commit/6cdd42e26fa8c2db441bbb683193b546c8a53ef1))
+* resolve triage batch for sessions, presence and client polish ([#79](https://github.com/brunoanhaia/planning-poker/issues/79)) ([57ea625](https://github.com/brunoanhaia/planning-poker/commit/57ea62583536222e36867562ebc9961972b3cb77))
+
 ## [1.2.0](https://github.com/brunoanhaia/planning-poker/compare/v1.1.0...v1.2.0) (2026-11-04)
 
 
