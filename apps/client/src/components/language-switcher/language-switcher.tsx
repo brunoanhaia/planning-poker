@@ -1,9 +1,15 @@
 import { GlobalOutlined } from '@ant-design/icons';
-import { Button, Dropdown, MenuProps, Tooltip } from 'antd';
-import React from 'react';
+import Button from '@mui/material/Button';
+import Menu from '@mui/material/Menu';
+import MenuItem from '@mui/material/MenuItem';
+import Tooltip from '@mui/material/Tooltip';
+import React, { useState } from 'react';
 
 import { LANGUAGES, LANGUAGE_SHORT_LABELS, Language } from '../../i18n/languages';
 import { useTranslation } from '../../i18n/use-translation';
+
+/** Corner the language menu opens from, relative to its trigger. */
+const MENU_ANCHOR_ORIGIN = { horizontal: 'right', vertical: 'top' } as const;
 
 /**
  * Language picker for the application bar.
@@ -17,36 +23,53 @@ import { useTranslation } from '../../i18n/use-translation';
  */
 export const LanguageSwitcher: React.FC = () => {
     const { language, setLanguage, t } = useTranslation();
+    const [menuAnchor, setMenuAnchor] = useState<HTMLElement | null>(null);
 
-    const items: MenuProps['items'] = LANGUAGES.map((code: Language) => ({
-        key: code,
-        // The language name is a part in another language, so it carries its
-        // own `lang` for screen readers.
-        label: <span lang={code}>{t(`language.${code}`)}</span>,
-    }));
+    const closeMenu = (): void => setMenuAnchor(null);
+    const openMenu = (event: React.MouseEvent<HTMLElement>): void =>
+        setMenuAnchor(event.currentTarget);
+    const selectLanguage = (code: Language): void => {
+        setLanguage(code);
+        closeMenu();
+    };
 
     return (
-        <Dropdown
-            menu={{
-                items,
-                onClick: ({ key }) => setLanguage(key as Language),
-                selectable: true,
-                selectedKeys: [language],
-            }}
-            trigger={['click']}
-        >
+        <>
             <Tooltip title={t('nav.language')}>
                 <Button
+                    aria-expanded={Boolean(menuAnchor)}
+                    aria-haspopup="menu"
                     aria-label={t('nav.language.current', {
                         code: LANGUAGE_SHORT_LABELS[language],
                         language: t(`language.${language}`),
                     })}
-                    icon={<GlobalOutlined aria-hidden />}
-                    type="text"
+                    onClick={openMenu}
+                    startIcon={<GlobalOutlined aria-hidden />}
+                    variant="text"
                 >
                     {LANGUAGE_SHORT_LABELS[language]}
                 </Button>
             </Tooltip>
-        </Dropdown>
+
+            <Menu
+                anchorEl={menuAnchor}
+                anchorOrigin={MENU_ANCHOR_ORIGIN}
+                onClose={closeMenu}
+                open={Boolean(menuAnchor)}
+                transformOrigin={MENU_ANCHOR_ORIGIN}
+            >
+                {LANGUAGES.map((code: Language) => (
+                    <MenuItem
+                        key={code}
+                        onClick={() => selectLanguage(code)}
+                        selected={code === language}
+                    >
+                        {/* The language name is a part in another language, so it
+                            carries its own `lang` for screen readers. */}
+                        <span lang={code}>{t(`language.${code}`)}</span>
+                    </MenuItem>
+                ))}
+            </Menu>
+        </>
     );
 };

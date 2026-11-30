@@ -1,4 +1,15 @@
-import { Alert, Button, Col, Layout, Modal, Result, Row } from 'antd';
+import {
+    Alert,
+    Box,
+    Button,
+    Dialog,
+    DialogActions,
+    DialogContent,
+    DialogTitle,
+    Grid,
+    Typography,
+} from '@mui/material';
+import { useTheme } from '@mui/material/styles';
 import React, { useState } from 'react';
 
 import { useSocket } from '../../context/socket-context/use-socket';
@@ -13,16 +24,11 @@ import { RoomSettingsModal } from '../room-settings-modal/room-settings-modal';
 import { RoomSetup } from '../room-setup/room-setup';
 import { StoryBacklog } from '../story-backlog/story-backlog';
 
-/** Horizontal rhythm between the room panels, in grid columns. */
-const PANEL_GUTTER = 16;
+/** Horizontal rhythm between the room panels, in MUI spacing units. */
+const PANEL_GUTTER = 2;
 
-/**
- * Horizontal padding of the page content, per breakpoint.
- *
- * Keeping it inside the grid instead of on each panel guarantees the outer edge
- * of the first and last column always lines up with the header above.
- */
-const CONTENT_PADDING = { padding: PANEL_GUTTER } as const;
+/** Width of the session notice dialog, in MUI spacing units (60 × 8px = 480px). */
+const NOTICE_DIALOG_WIDTH = 60;
 
 export interface MainContentProps {
     /** Currently rendered colour scheme. */
@@ -41,6 +47,7 @@ export const MainContent: React.FC<MainContentProps> = ({ colorMode, onToggleCol
     const { clearError, clearKickedMessage, error, isConnected, kickedMessage, roomState } =
         useSocket();
     const { t } = useTranslation();
+    const theme = useTheme();
     const [settingsOpen, setSettingsOpen] = useState(false);
 
     const closeSettings = () => setSettingsOpen(false);
@@ -51,40 +58,44 @@ export const MainContent: React.FC<MainContentProps> = ({ colorMode, onToggleCol
         }
         if (!roomState.isEnded && roomState.stories.length === 0) {
             return (
-                <Row gutter={[PANEL_GUTTER, PANEL_GUTTER]} align="stretch">
-                    <Col xs={24} xl={18}>
+                <Grid container spacing={PANEL_GUTTER}>
+                    <Grid size={{ xs: 12, xl: 9 }}>
                         <RoomSetup onOpenSettings={() => setSettingsOpen(true)} />
-                    </Col>
-                    <Col xs={24} xl={6}>
+                    </Grid>
+                    <Grid size={{ xs: 12, xl: 3 }}>
                         <ParticipantsPanel />
-                    </Col>
-                </Row>
+                    </Grid>
+                </Grid>
             );
         }
         return (
-            <Row gutter={[PANEL_GUTTER, PANEL_GUTTER]} align="stretch">
-                <Col xs={24} xl={6}>
+            <Grid container spacing={PANEL_GUTTER}>
+                <Grid size={{ xs: 12, xl: 3 }}>
                     <ParticipantsPanel />
-                </Col>
-                <Col xs={24} xl={12}>
+                </Grid>
+                <Grid size={{ xs: 12, xl: 6 }}>
                     <EstimationPanel />
-                </Col>
-                <Col xs={24} xl={6}>
+                </Grid>
+                <Grid size={{ xs: 12, xl: 3 }}>
                     <StoryBacklog />
-                </Col>
-            </Row>
+                </Grid>
+            </Grid>
         );
     };
 
     return (
-        <Layout style={{ minHeight: '100vh' }}>
+        <Box sx={{ bgcolor: 'background.default', minHeight: '100vh' }}>
             <Navbar
                 colorMode={colorMode}
                 onOpenSettings={() => setSettingsOpen(true)}
                 onToggleColorMode={onToggleColorMode}
             />
 
-            <Layout.Content style={CONTENT_PADDING}>
+            {/*
+             * The padding lives on the content block, inside the grid, so the outer
+             * edge of the first and last column lines up with the header above.
+             */}
+            <Box component="main" sx={{ p: PANEL_GUTTER }}>
                 <ConnectionBanner />
 
                 {roomState && isConnected && error && (
@@ -94,35 +105,37 @@ export const MainContent: React.FC<MainContentProps> = ({ colorMode, onToggleCol
                     // the navbar announces the outage instead, so the same string
                     // is not shown twice.
                     <Alert
-                        closable={{ onClose: clearError }}
-                        style={{ marginBlockEnd: PANEL_GUTTER }}
-                        title={error}
-                        type="error"
-                    />
+                        closeText={t('common.close')}
+                        onClose={clearError}
+                        severity="error"
+                        sx={{ mb: PANEL_GUTTER }}
+                    >
+                        {error}
+                    </Alert>
                 )}
 
                 {renderContent()}
-            </Layout.Content>
+            </Box>
 
             {roomState && <RoomSettingsModal onClose={closeSettings} open={settingsOpen} />}
 
-            <Modal
-                footer={null}
-                onCancel={clearKickedMessage}
+            <Dialog
+                onClose={clearKickedMessage}
                 open={Boolean(kickedMessage)}
-                title={t('notice.title')}
-                width={480}
+                slotProps={{ paper: { sx: { width: theme.spacing(NOTICE_DIALOG_WIDTH) } } }}
             >
-                <Result
-                    extra={
-                        <Button onClick={clearKickedMessage} type="primary">
-                            {t('notice.ok')}
-                        </Button>
-                    }
-                    status="warning"
-                    subTitle={kickedMessage}
-                />
-            </Modal>
-        </Layout>
+                <DialogTitle>{t('notice.title')}</DialogTitle>
+                <DialogContent>
+                    <Typography component="p" variant="body1">
+                        {kickedMessage}
+                    </Typography>
+                </DialogContent>
+                <DialogActions>
+                    <Button onClick={clearKickedMessage} variant="contained">
+                        {t('notice.ok')}
+                    </Button>
+                </DialogActions>
+            </Dialog>
+        </Box>
     );
 };
