@@ -161,6 +161,8 @@ Project conventions previously in GEMINI.md:
 
 ## Styling (Ant Design only)
 
+> **Migration in progress (#112):** the client is moving to MUI with the shadcn dark theme (direction A) on the `feat/mui-replatform` branch. MUI code is the target; Ant Design code is legacy until the replatform completes. New screens use `apps/client/src/theme/theme.ts`; do not add new Ant Design components. This note disappears when the replatform lands on `main`.
+
 The client is styled exclusively with [Ant Design](https://ant.design) 6 components. There are no CSS files, CSS Modules, `*.theme.ts` files, or CSS-in-JS layers, and no `styled()` wrappers.
 
 ### Structure

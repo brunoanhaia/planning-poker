@@ -8,7 +8,7 @@ name: Conventional commits
 
 on:
     pull_request:
-        branches: [main]
+        branches: [main, feat/mui-replatform]
         # `edited` re-runs the title check after a rename; without it a passing
         # check survives an invalid title that the squash merge would use.
         types: [opened, synchronize, reopened, edited]
