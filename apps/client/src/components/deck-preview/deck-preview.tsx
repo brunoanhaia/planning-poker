@@ -9,8 +9,9 @@ import { useTranslation } from '../../i18n/use-translation';
 /** Height of a showcase card, in pixels. */
 const LARGE_CARD_HEIGHT = 64;
 
-/** Minimum width of a showcase card, in pixels. */
-const LARGE_CARD_MIN_WIDTH = 44;
+/** Width of a showcase card, in pixels. Every card takes the same footprint,
+ *  so the showcase reads as a deck instead of a row of content-sized chips. */
+const LARGE_CARD_WIDTH = 56;
 
 export interface DeckPreviewProps {
     /** Cards to render, in deck order. */
@@ -55,8 +56,10 @@ export const DeckPreview: React.FC<DeckPreviewProps> = ({ values, variant = 'sma
                             ? {
                                   fontSize: theme.typography.h5.fontSize,
                                   height: LARGE_CARD_HEIGHT,
-                                  minWidth: LARGE_CARD_MIN_WIDTH,
-                                  px: 1.25,
+                                  justifyContent: 'center',
+                                  lineHeight: 1,
+                                  px: 0,
+                                  width: LARGE_CARD_WIDTH,
                               }
                             : undefined
                     }
