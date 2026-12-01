@@ -4,7 +4,7 @@ title: Visual theme
 
 # Visual theme
 
-> **Last verified:** 2026-12-01 against commit `f2c42bb`.
+> **Last verified:** 2026-12-01 against commit `a588336`.
 
 The client is rendered with **MUI 9** wearing the shadcn dark theme (direction A): primary is
 the light neutral, so the primary button is white with dark text, and colour lives only where
@@ -63,6 +63,9 @@ The rest of the contract is measured and pinned: the primary label is `#fafafa`/
   On form controls the ring sits on the visible box, not on the raw input: the
   `MuiOutlinedInput` wrapper and the switch track. MUI keeps an inner input, and outlining
   that draws a second box through a floating label and a rectangle wider than the switch.
+  Material's persistent focus ripple is disabled (`disableFocusRipple` on buttons, icon
+  buttons and tabs) because on a full-width action its disc leaves the ends bare; clicking
+  still ripples.
 - Component overrides live in `createTheme` (`MuiButton` variants, `MuiCard`, `MuiChip`,
   `MuiSwitch`, `MuiTabs`, `MuiLinearProgress`, `MuiOutlinedInput`, `MuiPaper`), each with a
   comment at the config site.

@@ -149,6 +149,32 @@ test.describe('MUI theme tokens', () => {
             ).toBeGreaterThanOrEqual(RING_MIN_CONTRAST);
         });
 
+        test(`replaces the focus ripple with the ring in the ${scheme.label} scheme`, async ({
+            page,
+        }) => {
+            await openLobby(page, scheme.mode);
+
+            // Material marks keyboard focus with a persistent ripple disc. On a
+            // wide action it leaves the ends bare, so the theme keeps only the
+            // ring; a pointer press must still ripple.
+            await tabTo(page, '[aria-label^="Select avatar"]');
+            const focusRipples = await page.evaluate(
+                () =>
+                    document.activeElement?.querySelectorAll('.MuiTouchRipple-ripple').length ?? -1
+            );
+            expect(focusRipples).toBe(0);
+
+            const avatar = page.getByRole('button', { name: /^Select avatar/ }).first();
+            await avatar.hover();
+            await page.mouse.down();
+            await page.waitForTimeout(150);
+            const pressRipples = await avatar.evaluate(
+                (element) => element.querySelectorAll('.MuiTouchRipple-ripple').length
+            );
+            await page.mouse.up();
+            expect(pressRipples).toBeGreaterThan(0);
+        });
+
         test(`keeps the primary action label readable in the ${scheme.label} scheme`, async ({
             page,
         }) => {

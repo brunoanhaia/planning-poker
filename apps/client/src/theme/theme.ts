@@ -138,6 +138,12 @@ export const createAppTheme = (mode: ColorMode): Theme => {
                 },
             },
             MuiButton: {
+                // Material marks keyboard focus with a persistent ripple, a
+                // translucent disc sized to the button. On a full-width action
+                // it leaves two bare ends and reads as a broken highlight, and
+                // the theme already paints a focus ring on every control. Only
+                // the focus ripple goes; clicking still ripples.
+                defaultProps: { disableFocusRipple: true },
                 styleOverrides: {
                     root: { paddingInline: 16 },
                 },
@@ -171,6 +177,10 @@ export const createAppTheme = (mode: ColorMode): Theme => {
                         style: { color: palette.mutedForeground },
                     },
                 ],
+            },
+            MuiIconButton: {
+                // Same trade as MuiButton: the ring replaces the focus ripple.
+                defaultProps: { disableFocusRipple: true },
             },
             MuiCard: {
                 styleOverrides: {
@@ -248,6 +258,11 @@ export const createAppTheme = (mode: ColorMode): Theme => {
                         },
                     },
                 },
+            },
+            MuiTab: {
+                // The underline and the shared focus ring already mark the
+                // active tab; the ripple only adds a moving disc on focus.
+                defaultProps: { disableFocusRipple: true },
             },
             MuiTabs: {
                 styleOverrides: {
