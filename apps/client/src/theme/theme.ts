@@ -96,9 +96,21 @@ export const createAppTheme = (mode: ColorMode): Theme => {
         },
         shape: { borderRadius: 8 },
         typography: {
-            button: { fontWeight: 500, textTransform: 'none' },
+            // A compact scale. The interface is dense — roster rows, vote
+            // cards, statistics, dialogs — and MUI's stock sizes ran about a
+            // step larger than the previous UI, which made every screen feel
+            // oversized. Line heights stay relative, so they shrink with the
+            // font.
+            body1: { fontSize: '0.875rem' }, // 14px
+            body2: { fontSize: '0.8125rem' }, // 13px
+            button: { fontSize: '0.8125rem', fontWeight: 500, textTransform: 'none' }, // 13px
+            h4: { fontSize: '1.625rem' }, // 26px
+            h5: { fontSize: '1.25rem' }, // 20px
+            h6: { fontSize: '1.0625rem' }, // 17px
             fontFamily: '"Inter Variable", "Inter", "Helvetica", "Arial", sans-serif',
             overline: { color: palette.mutedForeground, letterSpacing: '0.08em' },
+            subtitle1: { fontSize: '0.875rem' }, // 14px
+            subtitle2: { fontSize: '0.8125rem' }, // 13px
         },
         components: {
             MuiCssBaseline: {

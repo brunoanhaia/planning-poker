@@ -4,7 +4,7 @@ title: Visual theme
 
 # Visual theme
 
-> **Last verified:** 2026-12-01 against commit `a588336`.
+> **Last verified:** 2026-12-01 against commit `ebc32b9`.
 
 The client is rendered with **MUI 9** wearing the shadcn dark theme (direction A): primary is
 the light neutral, so the primary button is white with dark text, and colour lives only where
@@ -55,6 +55,10 @@ The rest of the contract is measured and pinned: the primary label is `#fafafa`/
 ## Shape, type and overrides
 
 - Radius 8, Inter (`@fontsource-variable/inter`), button labels sentence-case at weight 500.
+- Type runs one step below MUI's stock scale because the interface is dense: body 14px,
+  secondary text and buttons 13px, headings 17px (`h6`), 20px (`h5`) and 26px (`h4`). The
+  components read every size from `theme.typography`, so the scale is the one place to
+  change it.
 - Cards and raised surfaces: 1px border plus a quiet shadow (`0 1px 3px rgba(0,0,0,0.4)`) and
   the 2% top-light gradient on `Paper`.
 - Keyboard focus paints one ring everywhere: `outline: 2px solid #71717a`, offset 2px. MUI
