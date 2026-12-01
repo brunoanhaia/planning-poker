@@ -39,10 +39,7 @@ test.describe('Room Setup', () => {
 
             await adminPage.locator('#setup-deck').click();
             await adminPage.getByRole('option', { name: 'Powers of 2' }).click();
-            await expect(adminPage.locator('.ant-select-content')).toHaveAttribute(
-                'title',
-                'Powers of 2'
-            );
+            await expect(adminPage.locator('#setup-deck')).toContainText('Powers of 2');
 
             // First story through the single-story form, second through the bulk field.
             await adminPage.locator('#setup-story-title').fill('Checkout flow');

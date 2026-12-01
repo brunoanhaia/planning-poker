@@ -1,5 +1,6 @@
+import Button from '@mui/material/Button';
+import Stack from '@mui/material/Stack';
 import { CardValue } from '@planitpoker/shared';
-import { Button, Flex } from 'antd';
 import React from 'react';
 
 import { useTranslation } from '../../i18n/use-translation';
@@ -25,7 +26,14 @@ export const DeckChipPicker: React.FC<DeckChipPickerProps> = ({ activeValue, dec
     const { t } = useTranslation();
 
     return (
-        <Flex aria-label={t('deck.aria.cards')} gap={8} role="group" wrap>
+        <Stack
+            aria-label={t('deck.aria.cards')}
+            direction="row"
+            role="group"
+            spacing={1}
+            sx={{ flexWrap: 'wrap' }}
+            useFlexGap
+        >
             {deck.map((value) => (
                 <Button
                     aria-label={t('deck.aria.select', { value })}
@@ -33,11 +41,11 @@ export const DeckChipPicker: React.FC<DeckChipPickerProps> = ({ activeValue, dec
                     key={String(value)}
                     onClick={() => onSelect(value)}
                     size="small"
-                    type={activeValue === String(value) ? 'primary' : 'default'}
+                    variant={activeValue === String(value) ? 'contained' : 'outlined'}
                 >
                     {value}
                 </Button>
             ))}
-        </Flex>
+        </Stack>
     );
 };

@@ -27,9 +27,7 @@ describe('Home room creation', () => {
             target: { value: ' Sprint ' },
         });
         fireEvent.mouseDown(screen.getByLabelText('Estimation Deck Type'));
-        fireEvent.click(
-            await screen.findByText('Custom Deck', { selector: '.ant-select-item-option-content' })
-        );
+        fireEvent.click(await screen.findByRole('option', { name: 'Custom Deck' }));
         const cards = screen.getByLabelText('Comma-Separated Custom Cards');
         const submit = screen.getByRole('button', { name: /Enter Room/ });
         for (const value of [

@@ -1,9 +1,21 @@
+import Box from '@mui/material/Box';
+import Button from '@mui/material/Button';
+import Stack from '@mui/material/Stack';
+import { useTheme } from '@mui/material/styles';
+import TextField from '@mui/material/TextField';
+import Tooltip from '@mui/material/Tooltip';
+import Typography from '@mui/material/Typography';
 import { AVATAR_COLORS, AVATARS, MAX_NAME_LENGTH } from '@planitpoker/shared';
-import { Badge, Button, Flex, Input, theme, Tooltip, Typography } from 'antd';
 import React from 'react';
 
 import { useTranslation } from '../../i18n/use-translation';
 import { COLOR_NAME_KEYS } from './participant-profile.utils';
+
+/** Diameter of the round avatar and swatch controls, matching the previous 32 px button. */
+const PICKER_BUTTON_SIZE = 32;
+
+/** Diameter of the colour dot drawn inside a swatch button. */
+const COLOR_DOT_SIZE = 12;
 
 export interface ParticipantProfileProps {
     avatar: string;
@@ -29,7 +41,7 @@ export const ParticipantProfile: React.FC<ParticipantProfileProps> = ({
     onDone,
 }) => {
     const { t } = useTranslation();
-    const { token } = theme.useToken();
+    const theme = useTheme();
 
     /**
      * Selection ring for a swatch.
@@ -41,44 +53,74 @@ export const ParticipantProfile: React.FC<ParticipantProfileProps> = ({
      * one.
      */
     const selectedRing = () => ({
-        borderColor: token.colorBorder,
-        boxShadow: `0 0 0 2px ${token.colorBgContainer}, 0 0 0 4px ${token.colorBorder}`,
+        borderColor: theme.palette.divider,
+        boxShadow: `0 0 0 2px ${theme.palette.background.paper}, 0 0 0 4px ${theme.palette.divider}`,
     });
 
+    /** Geometry shared by the avatar and colour controls. */
+    const pickerButtonSx = {
+        borderRadius: '50%',
+        height: PICKER_BUTTON_SIZE,
+        minWidth: PICKER_BUTTON_SIZE,
+        padding: 0,
+        width: PICKER_BUTTON_SIZE,
+    };
+
     return (
-        <Flex gap={12} vertical>
+        <Stack spacing={1.5}>
             <div>
                 <label htmlFor="profile-display-name">{t('profile.name.aria')}</label>
-                <Input
+                <TextField
+                    fullWidth
                     id="profile-display-name"
-                    maxLength={MAX_NAME_LENGTH}
                     onChange={(event) => onDisplayNameChange(event.target.value)}
                     placeholder={t('profile.name.placeholder')}
+                    size="small"
+                    slotProps={{ htmlInput: { maxLength: MAX_NAME_LENGTH } }}
                     value={displayName}
+                    variant="outlined"
                 />
             </div>
 
-            <Flex gap={8} vertical>
-                <Typography.Text id="profile-avatar-label">{t('profile.avatar')}</Typography.Text>
-                <Flex aria-labelledby="profile-avatar-label" gap={8} role="group" wrap>
+            <Stack spacing={1}>
+                <Typography component="span" id="profile-avatar-label">
+                    {t('profile.avatar')}
+                </Typography>
+                <Stack
+                    aria-labelledby="profile-avatar-label"
+                    direction="row"
+                    role="group"
+                    spacing={1}
+                    sx={{ flexWrap: 'wrap' }}
+                    useFlexGap
+                >
                     {AVATARS.map((option) => (
                         <Button
                             aria-label={t('profile.avatar.aria', { avatar: option })}
                             aria-pressed={avatar === option}
                             key={option}
                             onClick={() => onAvatarChange(option)}
-                            shape="circle"
-                            type={avatar === option ? 'primary' : 'default'}
+                            sx={pickerButtonSx}
+                            variant={avatar === option ? 'contained' : 'outlined'}
                         >
                             {option}
                         </Button>
                     ))}
-                </Flex>
-            </Flex>
+                </Stack>
+            </Stack>
 
-            <Flex gap={8} vertical>
-                <Typography.Text id="profile-color-label">{t('profile.color')}</Typography.Text>
-                <Flex aria-labelledby="profile-color-label" gap={8} role="group" wrap>
+            <Stack spacing={1}>
+                <Typography component="span" id="profile-color-label">
+                    {t('profile.color')}
+                </Typography>
+                <Stack
+                    aria-labelledby="profile-color-label"
+                    direction="row"
+                    role="group"
+                    spacing={1}
+                    sx={{ flexWrap: 'wrap' }}
+                    useFlexGap
+                >
                     {AVATAR_COLORS.map((option) => {
                         const optionName = t(COLOR_NAME_KEYS[option]);
                         const isSelected = color === option;
@@ -89,22 +131,40 @@ export const ParticipantProfile: React.FC<ParticipantProfileProps> = ({
                                     aria-label={t('profile.color.aria', { color: optionName })}
                                     aria-pressed={isSelected}
                                     onClick={() => onColorChange(option)}
-                                    shape="circle"
-                                    style={isSelected ? selectedRing() : undefined}
+                                    sx={{
+                                        ...pickerButtonSx,
+                                        ...(isSelected ? selectedRing() : {}),
+                                    }}
+                                    variant="outlined"
                                 >
-                                    <Badge color={option} />
+                                    {/* A plain dot rather than a MUI Badge: the colour
+                                        is the control's only content, not an overlay on
+                                        an anchored icon. */}
+                                    <Box
+                                        sx={{
+                                            bgcolor: option,
+                                            borderRadius: '50%',
+                                            height: COLOR_DOT_SIZE,
+                                            width: COLOR_DOT_SIZE,
+                                        }}
+                                    />
                                 </Button>
                             </Tooltip>
                         );
                     })}
-                </Flex>
-            </Flex>
+                </Stack>
+            </Stack>
 
             {onDone && (
-                <Button block disabled={displayName.trim().length === 0} onClick={onDone}>
+                <Button
+                    disabled={displayName.trim().length === 0}
+                    fullWidth
+                    onClick={onDone}
+                    variant="outlined"
+                >
                     {t('profile.compact.done')}
                 </Button>
             )}
-        </Flex>
+        </Stack>
     );
 };

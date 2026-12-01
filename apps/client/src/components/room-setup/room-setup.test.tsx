@@ -40,12 +40,10 @@ const stageStory = (title: string, description?: string) => {
     fireEvent.click(screen.getByRole('button', { name: 'Add Story' }));
 };
 
-/** Picks a deck through the Ant Design select. */
+/** Picks a deck through the MUI select. */
 const pickDeck = async (label: string) => {
-    fireEvent.mouseDown(screen.getByLabelText('Estimation Deck Type'));
-    fireEvent.click(
-        await screen.findByText(label, { selector: '.ant-select-item-option-content' })
-    );
+    fireEvent.mouseDown(screen.getByRole('combobox', { name: 'Estimation Deck Type' }));
+    fireEvent.click(await screen.findByRole('option', { name: label }));
 };
 
 describe('RoomSetup', () => {

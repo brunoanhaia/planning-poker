@@ -1,4 +1,6 @@
-import { Button, Flex, Input } from 'antd';
+import Button from '@mui/material/Button';
+import Stack from '@mui/material/Stack';
+import TextField from '@mui/material/TextField';
 import React, { useState } from 'react';
 
 import { useTranslation } from '../../i18n/use-translation';
@@ -35,34 +37,39 @@ export const JoinSessionForm: React.FC<JoinSessionFormProps> = ({
 
     return (
         <form onSubmit={handleSubmit}>
-            <Flex gap={12} vertical>
-                <div>
+            <Stack spacing={1.5}>
+                <Stack spacing={0.5}>
                     <label htmlFor="join-session-room-code">
                         {t('join.code', { length: ROOM_CODE_LENGTH })}
                     </label>
-                    <Input
-                        autoCapitalize="characters"
-                        autoComplete="off"
+                    <TextField
                         id="join-session-room-code"
-                        maxLength={ROOM_CODE_LENGTH}
                         onChange={(event) => setRoomCode(event.target.value.toUpperCase())}
                         placeholder={t('join.placeholder')}
-                        spellCheck={false}
+                        size="small"
+                        slotProps={{
+                            htmlInput: {
+                                autoCapitalize: 'characters',
+                                autoComplete: 'off',
+                                maxLength: ROOM_CODE_LENGTH,
+                                spellCheck: false,
+                            },
+                        }}
                         value={roomCode}
                     />
-                </div>
+                </Stack>
 
                 <Button
-                    block
                     disabled={!isComplete}
-                    htmlType="submit"
+                    fullWidth
                     loading={loading}
                     size="large"
-                    type="primary"
+                    type="submit"
+                    variant="contained"
                 >
                     {t('join.submit')}
                 </Button>
-            </Flex>
+            </Stack>
         </form>
     );
 };

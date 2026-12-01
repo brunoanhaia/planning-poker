@@ -1,5 +1,9 @@
 import { EditOutlined } from '@ant-design/icons';
-import { Avatar, Button, Flex, Typography } from 'antd';
+import Avatar from '@mui/material/Avatar';
+import Button from '@mui/material/Button';
+import Stack from '@mui/material/Stack';
+import Tooltip from '@mui/material/Tooltip';
+import Typography from '@mui/material/Typography';
 import React from 'react';
 
 import { useTranslation } from '../../i18n/use-translation';
@@ -28,25 +32,32 @@ export const ProfileSummary: React.FC<ProfileSummaryProps> = ({
     const { t } = useTranslation();
 
     return (
-        <Flex
-            align="center"
+        <Stack
             aria-label={t('profile.compact.aria', { name: displayName })}
-            gap={8}
-            justify="space-between"
+            direction="row"
             role="group"
+            spacing={1}
+            sx={{ alignItems: 'center', justifyContent: 'space-between' }}
         >
-            <Flex align="center" gap={8} style={{ flex: 1, minWidth: 0 }}>
-                <Avatar aria-hidden style={{ backgroundColor: color }}>
+            <Stack direction="row" spacing={1} sx={{ alignItems: 'center', flex: 1, minWidth: 0 }}>
+                <Avatar aria-hidden sx={{ bgcolor: color }}>
                     {avatar}
                 </Avatar>
-                <Typography.Text ellipsis={{ tooltip: displayName }} strong>
-                    {displayName}
-                </Typography.Text>
-            </Flex>
+                <Tooltip title={displayName}>
+                    <Typography noWrap sx={{ fontWeight: 600, minWidth: 0 }} variant="body2">
+                        {displayName}
+                    </Typography>
+                </Tooltip>
+            </Stack>
 
-            <Button icon={<EditOutlined aria-hidden />} id="profile-edit" onClick={onEdit}>
+            <Button
+                id="profile-edit"
+                onClick={onEdit}
+                startIcon={<EditOutlined aria-hidden />}
+                variant="outlined"
+            >
                 {t('profile.compact.edit')}
             </Button>
-        </Flex>
+        </Stack>
     );
 };

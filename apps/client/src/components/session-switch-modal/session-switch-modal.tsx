@@ -1,4 +1,11 @@
-import { Button, Flex, Modal } from 'antd';
+import { CloseOutlined } from '@ant-design/icons';
+import Button from '@mui/material/Button';
+import Dialog from '@mui/material/Dialog';
+import DialogActions from '@mui/material/DialogActions';
+import DialogContent from '@mui/material/DialogContent';
+import DialogContentText from '@mui/material/DialogContentText';
+import DialogTitle from '@mui/material/DialogTitle';
+import IconButton from '@mui/material/IconButton';
 import React from 'react';
 
 import { useTranslation } from '../../i18n/use-translation';
@@ -32,22 +39,33 @@ export const SessionSwitchModal: React.FC<SessionSwitchModalProps> = ({
     const { t } = useTranslation();
 
     return (
-        <Modal
-            footer={
-                <Flex gap={8} justify="end">
-                    <Button onClick={onRejoin}>
-                        {t('session.switch.rejoin', { roomId: activeRoomId })}
-                    </Button>
-                    <Button danger onClick={onProceed} type="primary">
-                        {t('session.switch.proceed')}
-                    </Button>
-                </Flex>
-            }
-            onCancel={onDismiss}
-            open={open}
-            title={t('session.switch.title')}
-        >
-            {t('session.switch.body', { roomId: activeRoomId })}
-        </Modal>
+        <Dialog fullWidth maxWidth="xs" onClose={onDismiss} open={open}>
+            <DialogTitle
+                sx={{
+                    alignItems: 'center',
+                    display: 'flex',
+                    gap: 1,
+                    justifyContent: 'space-between',
+                }}
+            >
+                {t('session.switch.title')}
+                <IconButton aria-label={t('common.close')} onClick={onDismiss} size="small">
+                    <CloseOutlined aria-hidden />
+                </IconButton>
+            </DialogTitle>
+            <DialogContent>
+                <DialogContentText>
+                    {t('session.switch.body', { roomId: activeRoomId })}
+                </DialogContentText>
+            </DialogContent>
+            <DialogActions>
+                <Button onClick={onRejoin} variant="outlined">
+                    {t('session.switch.rejoin', { roomId: activeRoomId })}
+                </Button>
+                <Button color="error" onClick={onProceed} variant="contained">
+                    {t('session.switch.proceed')}
+                </Button>
+            </DialogActions>
+        </Dialog>
     );
 };

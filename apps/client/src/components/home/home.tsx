@@ -1,5 +1,15 @@
+import Alert from '@mui/material/Alert';
+import Avatar from '@mui/material/Avatar';
+import Box from '@mui/material/Box';
+import Card from '@mui/material/Card';
+import CardContent from '@mui/material/CardContent';
+import Grid from '@mui/material/Grid';
+import Stack from '@mui/material/Stack';
+import { useTheme } from '@mui/material/styles';
+import Tab from '@mui/material/Tab';
+import Tabs from '@mui/material/Tabs';
+import Typography from '@mui/material/Typography';
 import { AVATAR_COLORS, AVATARS, DeckType } from '@planitpoker/shared';
-import { Alert, Avatar, Card, Col, Flex, Row, Tabs, theme, Typography } from 'antd';
 import React, { useEffect, useRef, useState } from 'react';
 
 import { useSocket } from '../../context/socket-context/use-socket';
@@ -27,6 +37,9 @@ const SHOWCASE_CARDS = [3, 5, 8, 13, '?', '☕'] as const;
 /** The three-step flow beside the form, shown from `lg` upwards. */
 const HOW_IT_WORKS = ['home.how.one', 'home.how.two', 'home.how.three'] as const;
 
+/** Diameter of the numbered step marker, matching the previous 24 px badge. */
+const STEP_MARKER_SIZE = 24;
+
 /** Reads the remembered display name; an empty string means a first visit. */
 const readStoredName = (): string => localStorage.getItem(NAME_STORAGE_KEY) || '';
 
@@ -45,7 +58,7 @@ const readRoomCodeFromHash = (): string => {
 export const Home: React.FC = () => {
     const { createRoom, joinRoom, error, clearError, pendingEntry, storedRoomStatus } = useSocket();
     const { t } = useTranslation();
-    const { token } = theme.useToken();
+    const theme = useTheme();
     const isNarrow = useIsNarrowLobby();
 
     const roomCodeFromHash = readRoomCodeFromHash();
@@ -89,11 +102,20 @@ export const Home: React.FC = () => {
     const isCheckingStoredRoom = storedRoomStatus === 'checking';
 
     /** Compact heading shared by the two numbered lobby steps. */
-    const stepTitleStyle = {
-        fontSize: token.fontSizeHeading5,
-        lineHeight: token.lineHeightHeading5,
+    const stepTitleSx = {
+        fontSize: theme.typography.subtitle1.fontSize,
+        fontWeight: 600,
+        lineHeight: theme.typography.h6.lineHeight,
         marginBlock: 0,
-    } as const;
+    };
+
+    /** The hero title drops one type step on a phone, as the Ant Design heading did. */
+    const heroTitleSx = isNarrow
+        ? {
+              fontSize: theme.typography.h5.fontSize,
+              lineHeight: theme.typography.h5.lineHeight,
+          }
+        : undefined;
 
     const persistProfile = () => {
         localStorage.setItem(NAME_STORAGE_KEY, displayName);
@@ -150,165 +172,183 @@ export const Home: React.FC = () => {
         setPendingSwitch(null);
     };
 
+    const handleTabChange = (_event: React.SyntheticEvent, value: string) => {
+        setActiveTab(value);
+    };
+
     return (
         <>
-            <Row align="middle" gutter={[isNarrow ? 16 : 32, isNarrow ? 16 : 32]} justify="center">
-                <Col lg={12} xl={11} xs={24}>
-                    <Flex gap={24} vertical>
-                        <Flex gap={8} vertical>
-                            <Typography.Title
-                                level={1}
-                                style={
-                                    isNarrow
-                                        ? {
-                                              fontSize: token.fontSizeHeading3,
-                                              lineHeight: token.lineHeightHeading3,
-                                          }
-                                        : undefined
-                                }
-                            >
+            <Grid
+                container
+                spacing={isNarrow ? 2 : 4}
+                sx={{ alignItems: 'center', justifyContent: 'center' }}
+            >
+                <Grid size={{ lg: 6, xl: 5, xs: 12 }}>
+                    <Stack spacing={3}>
+                        <Stack spacing={1}>
+                            <Typography component="h1" sx={heroTitleSx} variant="h4">
                                 {t('app.title')}
-                            </Typography.Title>
-                            <Typography.Paragraph type="secondary">
-                                {t('app.subtitle')}
-                            </Typography.Paragraph>
-                        </Flex>
+                            </Typography>
+                            <Typography color="text.secondary">{t('app.subtitle')}</Typography>
+                        </Stack>
 
                         {/* An illustration of the product, not a control: it is
                             hidden below lg so the form stays close to the hero on
                             a phone. */}
-                        <Row>
-                            <Col lg={24} xs={0}>
-                                <Flex gap={24} vertical>
-                                    <Flex gap={12} vertical>
-                                        <Typography.Text type="secondary">
-                                            {t('deck.aria.cards')}
-                                        </Typography.Text>
-                                        <DeckPreview values={SHOWCASE_CARDS} variant="large" />
-                                    </Flex>
+                        <Box sx={{ display: { lg: 'block', xs: 'none' } }}>
+                            <Stack spacing={3}>
+                                <Stack spacing={1.5}>
+                                    <Typography color="text.secondary" variant="body2">
+                                        {t('deck.aria.cards')}
+                                    </Typography>
+                                    <DeckPreview values={SHOWCASE_CARDS} variant="large" />
+                                </Stack>
 
-                                    <Flex gap={12} vertical>
-                                        <Typography.Text strong>
-                                            {t('home.how.title')}
-                                        </Typography.Text>
-                                        {HOW_IT_WORKS.map((key, index) => (
-                                            <Flex align="flex-start" gap={8} key={key}>
-                                                <Avatar
-                                                    aria-hidden
-                                                    size={24}
-                                                    style={{
-                                                        backgroundColor: token.colorPrimary,
-                                                        color: token.colorWhite,
-                                                        flex: '0 0 auto',
-                                                    }}
-                                                >
-                                                    {index + 1}
-                                                </Avatar>
-                                                <Typography.Text>{t(key)}</Typography.Text>
-                                            </Flex>
-                                        ))}
-                                    </Flex>
-                                </Flex>
-                            </Col>
-                        </Row>
-                    </Flex>
-                </Col>
+                                <Stack spacing={1.5}>
+                                    <Typography sx={{ fontWeight: 600 }}>
+                                        {t('home.how.title')}
+                                    </Typography>
+                                    {HOW_IT_WORKS.map((key, index) => (
+                                        <Stack
+                                            direction="row"
+                                            key={key}
+                                            spacing={1}
+                                            sx={{ alignItems: 'flex-start' }}
+                                        >
+                                            <Avatar
+                                                aria-hidden
+                                                sx={{
+                                                    bgcolor: 'primary.main',
+                                                    color: 'primary.contrastText',
+                                                    flex: '0 0 auto',
+                                                    fontSize: theme.typography.caption.fontSize,
+                                                    height: STEP_MARKER_SIZE,
+                                                    width: STEP_MARKER_SIZE,
+                                                }}
+                                            >
+                                                {index + 1}
+                                            </Avatar>
+                                            <Typography>{t(key)}</Typography>
+                                        </Stack>
+                                    ))}
+                                </Stack>
+                            </Stack>
+                        </Box>
+                    </Stack>
+                </Grid>
 
-                <Col lg={12} md={16} sm={20} xl={10} xs={24}>
-                    <Flex gap={16} vertical>
+                <Grid size={{ lg: 6, md: 8, sm: 10, xl: 5, xs: 12 }}>
+                    <Stack spacing={2}>
                         {error && (
-                            <Alert closable={{ onClose: clearError }} title={error} type="error" />
+                            <Alert onClose={clearError} severity="error">
+                                {error}
+                            </Alert>
                         )}
 
-                        <Card styles={isNarrow ? { body: { padding: 16 } } : undefined}>
-                            <Flex gap={isNarrow ? 12 : 16} vertical>
-                                {/* Level 2 keeps the outline descending under the page h1
-                                (Lighthouse heading-order); the size stays the compact
-                                heading-5 token so the step label is unchanged. */}
-                                <Typography.Title level={2} style={stepTitleStyle}>
-                                    {t('home.profile')}
-                                </Typography.Title>
+                        <Card>
+                            <CardContent sx={{ p: isNarrow ? 2 : 3 }}>
+                                <Stack spacing={isNarrow ? 1.5 : 2}>
+                                    {/* Level 2 keeps the outline descending under the page h1
+                                    (Lighthouse heading-order); the size stays the compact
+                                    heading-5 token so the step label is unchanged. */}
+                                    <Typography component="h2" sx={stepTitleSx} variant="h5">
+                                        {t('home.profile')}
+                                    </Typography>
 
-                                {isProfileExpanded ? (
-                                    <ParticipantProfile
-                                        avatar={avatar}
-                                        color={color}
-                                        displayName={displayName}
-                                        onAvatarChange={setAvatar}
-                                        onColorChange={setColor}
-                                        onDisplayNameChange={setDisplayName}
-                                        onDone={() => {
-                                            focusTargetRef.current = 'edit';
-                                            setIsProfileExpanded(false);
-                                        }}
-                                    />
-                                ) : (
-                                    <ProfileSummary
-                                        avatar={avatar}
-                                        color={color}
-                                        displayName={displayName}
-                                        onEdit={() => {
-                                            focusTargetRef.current = 'name';
-                                            setIsProfileExpanded(true);
-                                        }}
-                                    />
-                                )}
+                                    {isProfileExpanded ? (
+                                        <ParticipantProfile
+                                            avatar={avatar}
+                                            color={color}
+                                            displayName={displayName}
+                                            onAvatarChange={setAvatar}
+                                            onColorChange={setColor}
+                                            onDisplayNameChange={setDisplayName}
+                                            onDone={() => {
+                                                focusTargetRef.current = 'edit';
+                                                setIsProfileExpanded(false);
+                                            }}
+                                        />
+                                    ) : (
+                                        <ProfileSummary
+                                            avatar={avatar}
+                                            color={color}
+                                            displayName={displayName}
+                                            onEdit={() => {
+                                                focusTargetRef.current = 'name';
+                                                setIsProfileExpanded(true);
+                                            }}
+                                        />
+                                    )}
 
-                                <Flex gap={4} vertical>
-                                    <Typography.Title level={2} style={stepTitleStyle}>
-                                        {t('home.entry')}
-                                    </Typography.Title>
-                                    {/* The live region is always mounted so the message
-                                    that appears after the first render is announced;
-                                    an empty region occupies no visual space. */}
-                                    <Typography.Text
-                                        aria-live="polite"
-                                        role="status"
-                                        type="secondary"
+                                    <Stack spacing={0.5}>
+                                        <Typography component="h2" sx={stepTitleSx} variant="h5">
+                                            {t('home.entry')}
+                                        </Typography>
+                                        {/* The live region is always mounted so the message
+                                        that appears after the first render is announced;
+                                        an empty region occupies no visual space. */}
+                                        <Typography
+                                            aria-live="polite"
+                                            color="text.secondary"
+                                            role="status"
+                                        >
+                                            {isCheckingStoredRoom ? t('home.entry.checking') : ''}
+                                        </Typography>
+                                    </Stack>
+
+                                    <Tabs onChange={handleTabChange} value={activeTab}>
+                                        <Tab
+                                            aria-controls="lobby-tabpanel-create"
+                                            id="lobby-tab-create"
+                                            label={t('home.tab.create')}
+                                            value="create"
+                                        />
+                                        <Tab
+                                            aria-controls="lobby-tabpanel-join"
+                                            id="lobby-tab-join"
+                                            label={t('home.tab.join')}
+                                            value="join"
+                                        />
+                                    </Tabs>
+
+                                    {/* Both panels stay mounted, as they did under Ant
+                                        Design tabs: switching away must not discard what
+                                        either form had already collected. */}
+                                    <Box
+                                        aria-labelledby="lobby-tab-create"
+                                        hidden={activeTab !== 'create'}
+                                        id="lobby-tabpanel-create"
+                                        role="tabpanel"
                                     >
-                                        {isCheckingStoredRoom ? t('home.entry.checking') : ''}
-                                    </Typography.Text>
-                                </Flex>
+                                        <CreateSessionForm
+                                            disabled={!hasDisplayName}
+                                            loading={
+                                                isCheckingStoredRoom || pendingEntry === 'create'
+                                            }
+                                            onSubmit={handleCreate}
+                                        />
+                                    </Box>
 
-                                <Tabs
-                                    activeKey={activeTab}
-                                    items={[
-                                        {
-                                            children: (
-                                                <CreateSessionForm
-                                                    disabled={!hasDisplayName}
-                                                    loading={
-                                                        isCheckingStoredRoom ||
-                                                        pendingEntry === 'create'
-                                                    }
-                                                    onSubmit={handleCreate}
-                                                />
-                                            ),
-                                            key: 'create',
-                                            label: t('home.tab.create'),
-                                        },
-                                        {
-                                            children: (
-                                                <JoinSessionForm
-                                                    initialRoomCode={roomCodeFromHash}
-                                                    loading={
-                                                        isCheckingStoredRoom ||
-                                                        pendingEntry === 'join'
-                                                    }
-                                                    onSubmit={handleJoin}
-                                                />
-                                            ),
-                                            key: 'join',
-                                            label: t('home.tab.join'),
-                                        },
-                                    ]}
-                                    onChange={setActiveTab}
-                                />
-                            </Flex>
+                                    <Box
+                                        aria-labelledby="lobby-tab-join"
+                                        hidden={activeTab !== 'join'}
+                                        id="lobby-tabpanel-join"
+                                        role="tabpanel"
+                                    >
+                                        <JoinSessionForm
+                                            initialRoomCode={roomCodeFromHash}
+                                            loading={
+                                                isCheckingStoredRoom || pendingEntry === 'join'
+                                            }
+                                            onSubmit={handleJoin}
+                                        />
+                                    </Box>
+                                </Stack>
+                            </CardContent>
                         </Card>
-                    </Flex>
-                </Col>
-            </Row>
+                    </Stack>
+                </Grid>
+            </Grid>
             <SessionSwitchModal
                 activeRoomId={pendingSwitch?.activeRoomId ?? ''}
                 onDismiss={() => {
