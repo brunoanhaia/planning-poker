@@ -13,6 +13,14 @@ const LARGE_CARD_HEIGHT = 64;
  *  so the showcase reads as a deck instead of a row of content-sized chips. */
 const LARGE_CARD_WIDTH = 56;
 
+/** Height of an inline preview chip, in pixels. */
+const SMALL_CARD_HEIGHT = 24;
+
+/** Minimum width of an inline preview chip, in pixels. Preset cards top out at
+ *  three characters, so one width keeps the row even; the single custom-deck
+ *  chip is free to grow to its label. */
+const SMALL_CARD_WIDTH = 32;
+
 export interface DeckPreviewProps {
     /** Cards to render, in deck order. */
     values: readonly CardValue[];
@@ -41,7 +49,7 @@ export const DeckPreview: React.FC<DeckPreviewProps> = ({ values, variant = 'sma
             aria-label={t('deck.aria.cards')}
             direction="row"
             role="list"
-            spacing={isLarge ? 1 : 0.5}
+            spacing={isLarge ? 1 : 0.25}
             sx={{ flexWrap: 'wrap' }}
             useFlexGap
         >
@@ -61,7 +69,16 @@ export const DeckPreview: React.FC<DeckPreviewProps> = ({ values, variant = 'sma
                                   px: 0,
                                   width: LARGE_CARD_WIDTH,
                               }
-                            : undefined
+                            : {
+                                  height: SMALL_CARD_HEIGHT,
+                                  justifyContent: 'center',
+                                  lineHeight: 1,
+                                  minWidth: SMALL_CARD_WIDTH,
+                                  px: 0,
+                                  // The stock 7px label padding is what made the
+                                  // three-character cards overflow a 32px chip.
+                                  '& .MuiChip-label': { px: 0.25 },
+                              }
                     }
                     variant="outlined"
                 />
