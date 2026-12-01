@@ -1,5 +1,4 @@
 import { Participant } from '@planitpoker/shared';
-import { MenuProps } from 'antd';
 import React from 'react';
 
 import { Translate } from '../../i18n/i18n-context';
@@ -16,7 +15,16 @@ export const PARTICIPANT_MENU_ACTIONS: readonly string[] = [
 export type ParticipantMenuAction = 'kick' | 'toggle-co-admin' | 'toggle-role' | 'transfer-host';
 
 /**
- * Narrows a menu key reported by Ant Design back to a roster action.
+ * One entry of the roster action menu, in render order.
+ *
+ * The shape is renderer-neutral on purpose: the panel turns it into MUI menu
+ * items, so the socket commands stay independent of the component library.
+ */
+export type ParticipantMenuItem =
+    { danger?: boolean; key: ParticipantMenuAction; label: string } | { type: 'divider' };
+
+/**
+ * Narrows a menu key reported by the action menu back to a roster action.
  *
  * @param key - The key of the clicked menu item.
  * @returns `true` when the key belongs to the roster action menu.
@@ -35,7 +43,7 @@ export interface BuildParticipantMenuItemsArgs {
 }
 
 /** Actions every administrator may take on a participant. */
-const rosterActions = (participant: Participant, t: Translate): NonNullable<MenuProps['items']> => [
+const rosterActions = (participant: Participant, t: Translate): ParticipantMenuItem[] => [
     {
         key: 'toggle-role',
         label: participant.isSpectator
@@ -63,11 +71,15 @@ export const buildParticipantMenuItems = ({
     canTransferHost,
     participant,
     t,
-}: BuildParticipantMenuItemsArgs): MenuProps['items'] => [
-    ...rosterActions(participant, t),
-    ...(canTransferHost
+}: BuildParticipantMenuItemsArgs): ParticipantMenuItem[] => {
+    const handOver: ParticipantMenuItem[] = canTransferHost
         ? [{ key: 'transfer-host', label: t('participants.menu.transfer') }]
-        : ([] as NonNullable<MenuProps['items']>)),
-    { type: 'divider' },
-    { danger: true, key: 'kick', label: t('participants.menu.kick') },
-];
+        : [];
+
+    return [
+        ...rosterActions(participant, t),
+        ...handOver,
+        { type: 'divider' },
+        { danger: true, key: 'kick', label: t('participants.menu.kick') },
+    ];
+};

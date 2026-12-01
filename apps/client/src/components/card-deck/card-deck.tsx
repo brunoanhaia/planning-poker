@@ -1,9 +1,22 @@
 import { EyeOutlined } from '@ant-design/icons';
-import { Alert, Button, Flex, Typography } from 'antd';
+import Alert from '@mui/material/Alert';
+import Button from '@mui/material/Button';
+import Stack from '@mui/material/Stack';
+import Typography from '@mui/material/Typography';
 import React from 'react';
 
 import { useSocket } from '../../context/socket-context/use-socket';
 import { useTranslation } from '../../i18n/use-translation';
+
+/** Width of one vote card, so the deck wraps as a uniform grid. */
+const CARD_WIDTH = 64;
+
+/** Geometry shared by every vote card. */
+const CARD_SX = {
+    minWidth: CARD_WIDTH,
+    px: 1,
+    width: CARD_WIDTH,
+};
 
 /**
  * The voting deck.
@@ -26,22 +39,33 @@ export const CardDeck: React.FC = () => {
         return (
             <Alert
                 action={
-                    <Button icon={<EyeOutlined />} onClick={toggleSpectator} type="primary">
+                    <Button
+                        onClick={toggleSpectator}
+                        startIcon={<EyeOutlined aria-hidden />}
+                        variant="contained"
+                    >
                         {t('deck.switchToVoter')}
                     </Button>
                 }
-                description={t('deck.observer.desc')}
-                showIcon
-                title={t('deck.observer.title')}
-                type="info"
-            />
+                severity="info"
+            >
+                <Typography sx={{ fontWeight: 600 }}>{t('deck.observer.title')}</Typography>
+                <Typography variant="body2">{t('deck.observer.desc')}</Typography>
+            </Alert>
         );
     }
 
     return (
-        <Flex gap={8} vertical>
-            <Typography.Text type="secondary">{t('deck.select')}</Typography.Text>
-            <Flex gap={8} role="group" aria-label={t('deck.aria.cards')} wrap>
+        <Stack spacing={1}>
+            <Typography color="text.secondary">{t('deck.select')}</Typography>
+            <Stack
+                aria-label={t('deck.aria.cards')}
+                direction="row"
+                role="group"
+                spacing={1}
+                sx={{ flexWrap: 'wrap', justifyContent: 'center' }}
+                useFlexGap
+            >
                 {roomState.activeDeck.map((value) => {
                     const isSelected = currentUser?.vote === value;
 
@@ -54,13 +78,15 @@ export const CardDeck: React.FC = () => {
                             disabled={roomState.isEnded}
                             key={String(value)}
                             onClick={() => submitVote(value)}
-                            type={isSelected ? 'primary' : 'default'}
+                            size="small"
+                            sx={CARD_SX}
+                            variant={isSelected ? 'contained' : 'outlined'}
                         >
                             {value}
                         </Button>
                     );
                 })}
-            </Flex>
-        </Flex>
+            </Stack>
+        </Stack>
     );
 };
