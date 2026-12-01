@@ -1,6 +1,16 @@
 import { CloseOutlined } from '@ant-design/icons';
+import Alert from '@mui/material/Alert';
+import Box from '@mui/material/Box';
+import Button from '@mui/material/Button';
+import Card from '@mui/material/Card';
+import CardContent from '@mui/material/CardContent';
+import Divider from '@mui/material/Divider';
+import IconButton from '@mui/material/IconButton';
+import Stack from '@mui/material/Stack';
+import TextField from '@mui/material/TextField';
+import Tooltip from '@mui/material/Tooltip';
+import Typography from '@mui/material/Typography';
 import { MAX_DESCRIPTION_LENGTH, MAX_TITLE_LENGTH } from '@planitpoker/shared';
-import { Alert, Button, Card, Divider, Empty, Flex, Input, Typography } from 'antd';
 import React from 'react';
 
 import { useTranslation } from '../../i18n/use-translation';
@@ -25,157 +35,186 @@ export const RoomSetup: React.FC<RoomSetupProps> = ({ onOpenSettings }) => {
     if (!model.isAdmin) {
         return (
             <Card>
-                <Empty
-                    description={
-                        <Flex gap={4} vertical>
-                            <Typography.Text strong>{t('setup.waiting.title')}</Typography.Text>
-                            <Typography.Text type="secondary">
-                                {t('setup.waiting.desc')}
-                            </Typography.Text>
-                        </Flex>
-                    }
-                />
+                <CardContent>
+                    <Stack spacing={0.5} sx={{ alignItems: 'center', textAlign: 'center' }}>
+                        <Typography sx={{ fontWeight: 600 }}>{t('setup.waiting.title')}</Typography>
+                        <Typography color="text.secondary">{t('setup.waiting.desc')}</Typography>
+                    </Stack>
+                </CardContent>
             </Card>
         );
     }
 
     return (
         <Card>
-            <Flex gap={12} vertical>
-                <div>
-                    <Typography.Title level={4} style={{ margin: 0 }}>
-                        {t('setup.title')}
-                    </Typography.Title>
-                    <Typography.Text type="secondary">{t('setup.subtitle')}</Typography.Text>
-                </div>
+            <CardContent>
+                <Stack spacing={1.5}>
+                    <Stack spacing={0.5}>
+                        <Typography component="h2" sx={{ m: 0 }} variant="h6">
+                            {t('setup.title')}
+                        </Typography>
+                        <Typography color="text.secondary">{t('setup.subtitle')}</Typography>
+                    </Stack>
 
-                <div>
-                    <label htmlFor="setup-room-title">{t('setup.room.title')}</label>
-                    <Input
-                        id="setup-room-title"
-                        maxLength={MAX_TITLE_LENGTH}
-                        onChange={(event) => model.setRoomTitle(event.target.value)}
-                        placeholder={t('create.title.placeholder')}
-                        value={model.roomTitle}
+                    <Stack spacing={0.5}>
+                        <label htmlFor="setup-room-title">{t('setup.room.title')}</label>
+                        <TextField
+                            fullWidth
+                            id="setup-room-title"
+                            onChange={(event) => model.setRoomTitle(event.target.value)}
+                            placeholder={t('create.title.placeholder')}
+                            size="small"
+                            slotProps={{ htmlInput: { maxLength: MAX_TITLE_LENGTH } }}
+                            value={model.roomTitle}
+                        />
+                    </Stack>
+
+                    <DeckSelect
+                        customDeck={model.customDeck}
+                        customDeckError={model.customDeckError}
+                        customDeckId="setup-custom-deck"
+                        customLabel={t('setup.customDeck')}
+                        deckId="setup-deck"
+                        deckType={model.deckType}
+                        label={t('setup.deck')}
+                        onCustomDeckChange={model.setCustomDeck}
+                        onDeckTypeChange={model.setDeckType}
                     />
-                </div>
 
-                <DeckSelect
-                    customDeck={model.customDeck}
-                    customDeckError={model.customDeckError}
-                    customDeckId="setup-custom-deck"
-                    customLabel={t('setup.customDeck')}
-                    deckId="setup-deck"
-                    deckType={model.deckType}
-                    label={t('setup.deck')}
-                    onCustomDeckChange={model.setCustomDeck}
-                    onDeckTypeChange={model.setDeckType}
-                />
+                    <Divider sx={{ m: 0 }} />
 
-                <Divider style={{ margin: 0 }} />
+                    <Stack spacing={0.5}>
+                        <label htmlFor="setup-story-title">{t('setup.story.title')}</label>
+                        <TextField
+                            fullWidth
+                            id="setup-story-title"
+                            onChange={(event) => model.setStoryTitle(event.target.value)}
+                            placeholder={t('setup.story.title.placeholder')}
+                            size="small"
+                            slotProps={{ htmlInput: { maxLength: MAX_TITLE_LENGTH } }}
+                            value={model.storyTitle}
+                        />
+                    </Stack>
 
-                <div>
-                    <label htmlFor="setup-story-title">{t('setup.story.title')}</label>
-                    <Input
-                        id="setup-story-title"
-                        maxLength={MAX_TITLE_LENGTH}
-                        onChange={(event) => model.setStoryTitle(event.target.value)}
-                        placeholder={t('setup.story.title.placeholder')}
-                        value={model.storyTitle}
-                    />
-                </div>
+                    <Stack spacing={0.5}>
+                        <label htmlFor="setup-story-description">
+                            {t('setup.story.description')}
+                        </label>
+                        <TextField
+                            fullWidth
+                            id="setup-story-description"
+                            multiline
+                            onChange={(event) => model.setStoryDescription(event.target.value)}
+                            placeholder={t('setup.story.description.placeholder')}
+                            rows={2}
+                            size="small"
+                            slotProps={{ htmlInput: { maxLength: MAX_DESCRIPTION_LENGTH } }}
+                            value={model.storyDescription}
+                        />
+                    </Stack>
 
-                <div>
-                    <label htmlFor="setup-story-description">{t('setup.story.description')}</label>
-                    <Input.TextArea
-                        id="setup-story-description"
-                        maxLength={MAX_DESCRIPTION_LENGTH}
-                        onChange={(event) => model.setStoryDescription(event.target.value)}
-                        placeholder={t('setup.story.description.placeholder')}
-                        rows={2}
-                        value={model.storyDescription}
-                    />
-                </div>
-
-                <Button onClick={model.addStagedStory}>{t('setup.story.add')}</Button>
-
-                <Divider style={{ margin: 0 }} />
-
-                <div>
-                    <label htmlFor="setup-bulk-stories">{t('setup.bulk.label')}</label>
-                    <Input.TextArea
-                        id="setup-bulk-stories"
-                        onChange={(event) => model.setBulkText(event.target.value)}
-                        placeholder={t('backlog.import.placeholder')}
-                        rows={3}
-                        value={model.bulkText}
-                    />
-                </div>
-
-                <Button onClick={model.addStoriesFromBulk}>{t('setup.bulk.add')}</Button>
-
-                <Divider style={{ margin: 0 }} />
-
-                <div>
-                    <Typography.Text strong>{t('setup.staged')}</Typography.Text>
-                    {model.stagedStories.length === 0 ? (
-                        <Typography.Paragraph type="secondary" style={{ marginBlockEnd: 0 }}>
-                            {t('setup.staged.empty')}
-                        </Typography.Paragraph>
-                    ) : (
-                        <ul style={{ listStyle: 'none', margin: 0, padding: 0 }}>
-                            {model.stagedStories.map((story, index) => (
-                                <li key={story.key}>
-                                    <Flex align="center" gap={8} justify="space-between">
-                                        <div style={{ flex: 1, minWidth: 0 }}>
-                                            <Typography.Text
-                                                ellipsis={{ tooltip: story.title }}
-                                                style={{ display: 'block' }}
-                                            >
-                                                {story.title}
-                                            </Typography.Text>
-                                            {story.description && (
-                                                <Typography.Text
-                                                    ellipsis={{ tooltip: story.description }}
-                                                    style={{ display: 'block' }}
-                                                    type="secondary"
-                                                >
-                                                    {story.description}
-                                                </Typography.Text>
-                                            )}
-                                        </div>
-                                        <Button
-                                            aria-label={t('setup.story.remove', {
-                                                title: story.title,
-                                            })}
-                                            danger
-                                            icon={<CloseOutlined />}
-                                            onClick={() => model.removeStagedStory(index)}
-                                            size="small"
-                                            type="text"
-                                        />
-                                    </Flex>
-                                </li>
-                            ))}
-                        </ul>
-                    )}
-                </div>
-
-                {model.notice && (
-                    <Alert showIcon title={model.notice.message} type={model.notice.kind} />
-                )}
-
-                <Flex gap={8} justify="space-between" wrap>
-                    <Button onClick={onOpenSettings}>{t('setup.settings')}</Button>
-                    <Button
-                        disabled={model.stagedStories.length === 0 || model.isStarting}
-                        onClick={model.startEstimating}
-                        type="primary"
-                    >
-                        {t('setup.start')}
+                    <Button onClick={model.addStagedStory} variant="outlined">
+                        {t('setup.story.add')}
                     </Button>
-                </Flex>
-            </Flex>
+
+                    <Divider sx={{ m: 0 }} />
+
+                    <Stack spacing={0.5}>
+                        <label htmlFor="setup-bulk-stories">{t('setup.bulk.label')}</label>
+                        <TextField
+                            fullWidth
+                            id="setup-bulk-stories"
+                            multiline
+                            onChange={(event) => model.setBulkText(event.target.value)}
+                            placeholder={t('backlog.import.placeholder')}
+                            rows={3}
+                            size="small"
+                            value={model.bulkText}
+                        />
+                    </Stack>
+
+                    <Button onClick={model.addStoriesFromBulk} variant="outlined">
+                        {t('setup.bulk.add')}
+                    </Button>
+
+                    <Divider sx={{ m: 0 }} />
+
+                    <Stack spacing={0.5}>
+                        <Typography sx={{ fontWeight: 600 }}>{t('setup.staged')}</Typography>
+                        {model.stagedStories.length === 0 ? (
+                            <Typography color="text.secondary">
+                                {t('setup.staged.empty')}
+                            </Typography>
+                        ) : (
+                            <Box component="ul" sx={{ listStyle: 'none', m: 0, p: 0 }}>
+                                {model.stagedStories.map((story, index) => (
+                                    <Box component="li" key={story.key}>
+                                        <Stack
+                                            direction="row"
+                                            spacing={1}
+                                            sx={{
+                                                alignItems: 'center',
+                                                justifyContent: 'space-between',
+                                            }}
+                                        >
+                                            <Stack sx={{ flex: 1, minWidth: 0 }}>
+                                                <Tooltip title={story.title}>
+                                                    <Typography noWrap sx={{ display: 'block' }}>
+                                                        {story.title}
+                                                    </Typography>
+                                                </Tooltip>
+                                                {story.description && (
+                                                    <Tooltip title={story.description}>
+                                                        <Typography
+                                                            color="text.secondary"
+                                                            noWrap
+                                                            sx={{ display: 'block' }}
+                                                        >
+                                                            {story.description}
+                                                        </Typography>
+                                                    </Tooltip>
+                                                )}
+                                            </Stack>
+                                            <IconButton
+                                                aria-label={t('setup.story.remove', {
+                                                    title: story.title,
+                                                })}
+                                                color="error"
+                                                onClick={() => model.removeStagedStory(index)}
+                                                size="small"
+                                            >
+                                                <CloseOutlined aria-hidden />
+                                            </IconButton>
+                                        </Stack>
+                                    </Box>
+                                ))}
+                            </Box>
+                        )}
+                    </Stack>
+
+                    {model.notice && (
+                        <Alert severity={model.notice.kind}>{model.notice.message}</Alert>
+                    )}
+
+                    <Stack
+                        direction="row"
+                        spacing={1}
+                        sx={{ flexWrap: 'wrap', justifyContent: 'space-between' }}
+                        useFlexGap
+                    >
+                        <Button onClick={onOpenSettings} variant="outlined">
+                            {t('setup.settings')}
+                        </Button>
+                        <Button
+                            disabled={model.stagedStories.length === 0 || model.isStarting}
+                            onClick={model.startEstimating}
+                            variant="contained"
+                        >
+                            {t('setup.start')}
+                        </Button>
+                    </Stack>
+                </Stack>
+            </CardContent>
         </Card>
     );
 };

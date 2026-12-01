@@ -62,15 +62,11 @@ describe('RoomSettingsModal', () => {
         const { rerender } = render(<RoomSettingsModal onClose={vi.fn()} open />);
 
         const selectedDeck = () =>
-            document.querySelector('.ant-select-content')?.textContent ?? null;
+            screen.getByRole('combobox', { name: 'Estimation Deck Type' }).textContent ?? null;
         expect(selectedDeck()).toBe('Fibonacci');
 
-        fireEvent.mouseDown(screen.getByLabelText('Estimation Deck Type'));
-        fireEvent.click(
-            await screen.findByText('T-Shirt Sizes', {
-                selector: '.ant-select-item-option-content',
-            })
-        );
+        fireEvent.mouseDown(screen.getByRole('combobox', { name: 'Estimation Deck Type' }));
+        fireEvent.click(await screen.findByRole('option', { name: 'T-Shirt Sizes' }));
         expect(selectedDeck()).toBe('T-Shirt Sizes');
 
         fireEvent.click(screen.getByRole('button', { name: 'Apply Settings' }));
@@ -115,12 +111,8 @@ describe('RoomSettingsModal', () => {
         const onClose = vi.fn();
         render(<RoomSettingsModal onClose={onClose} open />);
 
-        fireEvent.mouseDown(screen.getByLabelText('Estimation Deck Type'));
-        fireEvent.click(
-            await screen.findByText('Custom Deck', {
-                selector: '.ant-select-item-option-content',
-            })
-        );
+        fireEvent.mouseDown(screen.getByRole('combobox', { name: 'Estimation Deck Type' }));
+        fireEvent.click(await screen.findByRole('option', { name: 'Custom Deck' }));
 
         // The field starts on a usable deck; clearing it is what used to fall
         // back to `[1, 2, 3, 5, 8]` without telling the administrator.
@@ -142,12 +134,17 @@ describe('RoomSettingsModal', () => {
 
         expect(screen.getByRole('button', { name: 'Apply Settings' })).toBeDisabled();
         expect(screen.getByLabelText('Room / Sprint Title')).toBeDisabled();
-        expect(screen.getByLabelText('Estimation Deck Type')).toBeDisabled();
+        // MUI's select is a non-native combobox, so it marks a disabled state
+        // through `aria-disabled` instead of the native attribute.
+        expect(screen.getByLabelText('Estimation Deck Type')).toHaveAttribute(
+            'aria-disabled',
+            'true'
+        );
         expect(screen.getByRole('switch', { name: 'Auto-Reveal Votes' })).toBeDisabled();
         expect(screen.getByRole('switch', { name: 'Lock Room' })).toBeDisabled();
     });
 
-    it('confirms ending the session with an Ant Design Popconfirm', async () => {
+    it('confirms ending the session in a dialog', async () => {
         const socket = createMockSocketValue({ roomState: buildRoomState() });
         vi.spyOn(SocketContextModule, 'useSocket').mockReturnValue(socket);
         const onClose = vi.fn();

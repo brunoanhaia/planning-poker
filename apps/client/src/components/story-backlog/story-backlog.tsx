@@ -7,25 +7,28 @@ import {
     ProfileOutlined,
     UploadOutlined,
 } from '@ant-design/icons';
+import Alert from '@mui/material/Alert';
+import Box from '@mui/material/Box';
+import Button from '@mui/material/Button';
+import Card from '@mui/material/Card';
+import CardContent from '@mui/material/CardContent';
+import CardHeader from '@mui/material/CardHeader';
+import Chip from '@mui/material/Chip';
+import Dialog from '@mui/material/Dialog';
+import DialogActions from '@mui/material/DialogActions';
+import DialogContent from '@mui/material/DialogContent';
+import DialogTitle from '@mui/material/DialogTitle';
+import IconButton from '@mui/material/IconButton';
+import Snackbar from '@mui/material/Snackbar';
+import Stack from '@mui/material/Stack';
+import TextField from '@mui/material/TextField';
+import Tooltip from '@mui/material/Tooltip';
+import Typography from '@mui/material/Typography';
 import { EstimateValue, MAX_STORIES_PER_ROOM, RoomState, Story } from '@planitpoker/shared';
-import {
-    App as AntApp,
-    Badge,
-    Button,
-    Card,
-    Empty,
-    Flex,
-    Input,
-    Modal,
-    Space,
-    Tag,
-    theme,
-    Tooltip,
-    Typography,
-} from 'antd';
 import React, { useState } from 'react';
 
 import { useSocket } from '../../context/socket-context/use-socket';
+import { TranslationKey } from '../../i18n/dictionary';
 import { Translate } from '../../i18n/i18n-context';
 import { useTranslation } from '../../i18n/use-translation';
 import { DeckChipPicker } from '../deck-chip-picker/deck-chip-picker';
@@ -43,11 +46,37 @@ const PANEL_PADDING = 16;
  *  glyphs, since `ch` is derived from that glyph's advance. */
 const STORY_TITLE_MAX_WIDTH = 'min(28ch, 220px)';
 
+/** Diameter of the status dot drawn before a story status label, in pixels. */
+const STATUS_DOT_SIZE = 8;
+
+/** How long a bulk-import report stays visible, in milliseconds. */
+const SNACK_DURATION = 4000;
+
+/** Palette token painting the dot that precedes each story status label. */
+const STATUS_DOT_COLORS: Record<Story['status'], string> = {
+    completed: 'success.main',
+    estimating: 'info.main',
+    pending: 'text.disabled',
+};
+
+/** Dictionary keys naming each story status. */
+const STATUS_LABEL_KEYS: Record<Story['status'], TranslationKey> = {
+    completed: 'backlog.status.done',
+    estimating: 'backlog.status.estimating',
+    pending: 'backlog.status.pending',
+};
+
 /** The story whose score is currently being edited, plus its draft value. */
 interface ScoreDraft {
     currentScore: EstimateValue | undefined;
     id: string;
     title: string;
+}
+
+/** A bulk-import report shown in the local snackbar. */
+interface SnackMessage {
+    severity: 'success' | 'warning';
+    text: string;
 }
 
 /** Converts a draft value to the number or string the server expects. */
@@ -56,16 +85,23 @@ const toFinalEstimate = (value: string): number | string => {
     return Number.isNaN(parsed) ? value : parsed;
 };
 
-/** Renders the story lifecycle as a status badge. */
-const renderStoryStatus = (status: Story['status'], t: Translate): React.ReactNode => {
-    if (status === 'completed') {
-        return <Badge status="success" text={t('backlog.status.done')} />;
-    }
-    if (status === 'estimating') {
-        return <Badge status="processing" text={t('backlog.status.estimating')} />;
-    }
-    return <Badge status="default" text={t('backlog.status.pending')} />;
-};
+/** Renders the story lifecycle as a status dot and its label. */
+const renderStoryStatus = (status: Story['status'], t: Translate): React.ReactNode => (
+    <Stack direction="row" spacing={0.5} sx={{ alignItems: 'center' }}>
+        <Box
+            sx={{
+                bgcolor: STATUS_DOT_COLORS[status],
+                borderRadius: '50%',
+                flex: '0 0 auto',
+                height: STATUS_DOT_SIZE,
+                width: STATUS_DOT_SIZE,
+            }}
+        />
+        <Typography color="text.secondary" variant="body2">
+            {t(STATUS_LABEL_KEYS[status])}
+        </Typography>
+    </Stack>
+);
 
 /** Triggers a client side CSV download for the whole backlog. */
 const downloadBacklogCsv = (room: RoomState): void => {
@@ -103,8 +139,6 @@ interface StoryRowProps {
     isAdmin: boolean;
     isEnded: boolean;
     isFirst: boolean;
-    /** Colour of the separator drawn above a row that follows another one. */
-    separatorColor: string;
     showDelete: boolean;
     story: Story;
     t: Translate;
@@ -118,7 +152,6 @@ const renderStoryRow = ({
     isAdmin,
     isEnded,
     isFirst,
-    separatorColor,
     showDelete,
     story,
     t,
@@ -126,101 +159,109 @@ const renderStoryRow = ({
     const hasEstimate = story.finalEstimate !== undefined && story.finalEstimate !== null;
 
     return (
-        <Flex
-            align="center"
+        <Stack
             component="li"
-            gap={8}
-            justify="space-between"
+            direction="row"
             key={story.id}
-            style={{
-                borderTop: isFirst ? undefined : `1px solid ${separatorColor}`,
-                padding: PANEL_PADDING,
+            spacing={1}
+            sx={{
+                alignItems: 'center',
+                borderColor: 'divider',
+                borderTop: isFirst ? undefined : '1px solid',
+                flexWrap: 'wrap',
+                justifyContent: 'space-between',
+                p: `${PANEL_PADDING}px`,
             }}
-            wrap
+            useFlexGap
         >
-            <Flex gap={4} style={{ flex: 1, minWidth: 0 }} vertical>
-                <Space align="center" size={4} wrap>
-                    <Typography.Text
-                        ellipsis={{ tooltip: story.title }}
-                        strong
-                        style={{ maxWidth: STORY_TITLE_MAX_WIDTH }}
-                    >
-                        {`${index + 1}. ${story.title}`}
-                    </Typography.Text>
+            <Stack spacing={0.5} sx={{ flex: 1, minWidth: 0 }}>
+                <Stack
+                    direction="row"
+                    spacing={0.5}
+                    sx={{ alignItems: 'center', flexWrap: 'wrap' }}
+                    useFlexGap
+                >
+                    <Tooltip title={story.title}>
+                        <Typography noWrap sx={{ maxWidth: STORY_TITLE_MAX_WIDTH }}>
+                            {`${index + 1}. ${story.title}`}
+                        </Typography>
+                    </Tooltip>
                     {renderStoryStatus(story.status, t)}
                     {hasEstimate && (
-                        <Tag>
-                            {t('backlog.score', {
+                        <Chip
+                            label={t('backlog.score', {
                                 value: String(story.finalEstimate),
                             })}
-                        </Tag>
+                            size="small"
+                        />
                     )}
                     {story.rounds.length > 0 && (
-                        <Tag>
-                            {t('backlog.rounds', {
+                        <Chip
+                            label={t('backlog.rounds', {
                                 count: story.rounds.length,
                             })}
-                        </Tag>
+                            size="small"
+                        />
                     )}
-                </Space>
+                </Stack>
                 {story.description && (
-                    <Typography.Text type="secondary">{story.description}</Typography.Text>
+                    <Typography color="text.secondary">{story.description}</Typography>
                 )}
-            </Flex>
+            </Stack>
 
-            <Space size={4}>
+            <Stack direction="row" spacing={0.5}>
                 <Tooltip title={t('backlog.breakdown')}>
-                    <Button
+                    <IconButton
                         aria-label={t('backlog.breakdown')}
-                        icon={<ProfileOutlined />}
                         onClick={() => actions.onBreakdown(story.id)}
                         size="small"
-                        type="text"
-                    />
+                    >
+                        <ProfileOutlined aria-hidden />
+                    </IconButton>
                 </Tooltip>
 
                 {isAdmin && !isEnded && (
                     <>
                         <Tooltip title={t('backlog.edit.aria', { title: story.title })}>
-                            <Button
+                            <IconButton
                                 aria-label={t('backlog.edit.aria', { title: story.title })}
-                                icon={<EditOutlined />}
                                 onClick={() => actions.onEdit(story)}
                                 size="small"
-                                type="text"
-                            />
+                            >
+                                <EditOutlined aria-hidden />
+                            </IconButton>
                         </Tooltip>
                         {!isActive && (
                             <Tooltip title={t('backlog.estimate.aria', { title: story.title })}>
-                                <Button
+                                <IconButton
                                     aria-label={t('backlog.estimate.aria', {
                                         title: story.title,
                                     })}
-                                    icon={<PlayCircleOutlined />}
                                     onClick={() => actions.onEstimate(index)}
                                     size="small"
-                                    type="text"
-                                />
+                                >
+                                    <PlayCircleOutlined aria-hidden />
+                                </IconButton>
                             </Tooltip>
                         )}
                         {showDelete && (
                             <Tooltip title={t('backlog.delete.aria', { title: story.title })}>
-                                <Button
+                                <IconButton
                                     aria-label={t('backlog.delete.aria', {
                                         title: story.title,
                                     })}
-                                    danger
-                                    icon={<DeleteOutlined />}
+                                    color="error"
                                     onClick={() => actions.onDelete(story.id)}
                                     size="small"
-                                    type="text"
-                                />
+                                >
+                                    <DeleteOutlined aria-hidden />
+                                </IconButton>
                             </Tooltip>
                         )}
                     </>
                 )}
-            </Space>
-        </Flex>
+            </Stack>
+        </Stack>
     );
 };
 
@@ -240,9 +281,7 @@ export const StoryBacklog: React.FC = () => {
         setCurrentStory,
         updateStoryEstimate,
     } = useSocket();
-    const { message } = AntApp.useApp();
     const { t } = useTranslation();
-    const { token } = theme.useToken();
 
     const [isAdding, setIsAdding] = useState(false);
     const [title, setTitle] = useState('');
@@ -253,6 +292,7 @@ export const StoryBacklog: React.FC = () => {
     const [bulkText, setBulkText] = useState('');
     const [pendingStoryIndex, setPendingStoryIndex] = useState<null | number>(null);
     const [breakdownStoryId, setBreakdownStoryId] = useState<null | string>(null);
+    const [snack, setSnack] = useState<null | SnackMessage>(null);
 
     if (!roomState) {
         return null;
@@ -296,20 +336,21 @@ export const StoryBacklog: React.FC = () => {
                       max: MAX_STORIES_PER_ROOM,
                       skipped: parsed.length,
                   });
-            void message.warning(warning);
+            setSnack({ severity: 'warning', text: warning });
             return;
         }
         bulkAddStories(stories);
         setBulkText('');
         setIsBulkOpen(false);
-        void message.success(t('backlog.imported', { count: stories.length }));
+        setSnack({ severity: 'success', text: t('backlog.imported', { count: stories.length }) });
         if (parsed.length > stories.length) {
-            void message.warning(
-                t('backlog.imported.skipped', {
+            setSnack({
+                severity: 'warning',
+                text: t('backlog.imported.skipped', {
                     max: MAX_STORIES_PER_ROOM,
                     skipped: parsed.length - stories.length,
-                })
-            );
+                }),
+            });
         }
     };
 
@@ -347,200 +388,265 @@ export const StoryBacklog: React.FC = () => {
 
     return (
         <>
-            <Card
-                styles={{ body: { padding: 0 } }}
-                title={
-                    <Typography.Text>
-                        {t('backlog.title', { total: roomState.stories.length })}
-                    </Typography.Text>
-                }
-            >
-                <Flex gap={8} style={{ padding: PANEL_PADDING }} wrap>
-                    {isAdmin && !roomState.isEnded && (
-                        <>
-                            <Button
-                                icon={<PlusOutlined />}
-                                onClick={() => setIsAdding((previous) => !previous)}
-                                type="primary"
-                            >
-                                {t('backlog.add')}
-                            </Button>
-                            <Tooltip title={t('backlog.bulk')}>
+            <Card>
+                <CardHeader
+                    sx={{ borderBottom: '1px solid', borderColor: 'divider' }}
+                    title={t('backlog.title', { total: roomState.stories.length })}
+                />
+                <CardContent sx={{ p: 0, '&:last-child': { pb: 0 } }}>
+                    <Stack
+                        direction="row"
+                        spacing={1}
+                        sx={{ flexWrap: 'wrap', p: `${PANEL_PADDING}px` }}
+                        useFlexGap
+                    >
+                        {isAdmin && !roomState.isEnded && (
+                            <>
                                 <Button
-                                    aria-label={t('backlog.bulk.aria')}
-                                    icon={<UploadOutlined />}
-                                    onClick={() => setIsBulkOpen(true)}
-                                />
-                            </Tooltip>
-                        </>
+                                    onClick={() => setIsAdding((previous) => !previous)}
+                                    startIcon={<PlusOutlined aria-hidden />}
+                                    variant="contained"
+                                >
+                                    {t('backlog.add')}
+                                </Button>
+                                <Tooltip title={t('backlog.bulk')}>
+                                    <IconButton
+                                        aria-label={t('backlog.bulk.aria')}
+                                        onClick={() => setIsBulkOpen(true)}
+                                    >
+                                        <UploadOutlined aria-hidden />
+                                    </IconButton>
+                                </Tooltip>
+                            </>
+                        )}
+
+                        <Tooltip title={t('backlog.export')}>
+                            <IconButton
+                                aria-label={t('backlog.export.aria')}
+                                onClick={() => downloadBacklogCsv(roomState)}
+                            >
+                                <DownloadOutlined aria-hidden />
+                            </IconButton>
+                        </Tooltip>
+                    </Stack>
+
+                    {isAdding && isAdmin && !roomState.isEnded && (
+                        <form onSubmit={handleCreateStory}>
+                            <Stack spacing={1} sx={{ p: `${PANEL_PADDING}px` }}>
+                                <Typography sx={{ fontWeight: 600 }}>{t('backlog.new')}</Typography>
+
+                                <Stack spacing={0.5}>
+                                    <label htmlFor="backlog-new-story-title">
+                                        {t('backlog.titleLabel')}
+                                    </label>
+                                    <TextField
+                                        fullWidth
+                                        id="backlog-new-story-title"
+                                        onChange={(event) => setTitle(event.target.value)}
+                                        size="small"
+                                        value={title}
+                                    />
+                                </Stack>
+
+                                <Stack spacing={0.5}>
+                                    <label htmlFor="backlog-new-story-description">
+                                        {t('backlog.description')}
+                                    </label>
+                                    <TextField
+                                        fullWidth
+                                        id="backlog-new-story-description"
+                                        multiline
+                                        minRows={2}
+                                        onChange={(event) => setDescription(event.target.value)}
+                                        size="small"
+                                        value={description}
+                                    />
+                                </Stack>
+
+                                <Stack
+                                    direction="row"
+                                    spacing={1}
+                                    sx={{ justifyContent: 'flex-end' }}
+                                >
+                                    <Button onClick={closeAddForm} variant="outlined">
+                                        {t('common.cancel')}
+                                    </Button>
+                                    <Button
+                                        disabled={!title.trim()}
+                                        type="submit"
+                                        variant="contained"
+                                    >
+                                        {t('backlog.save')}
+                                    </Button>
+                                </Stack>
+                            </Stack>
+                        </form>
                     )}
 
-                    <Tooltip title={t('backlog.export')}>
-                        <Button
-                            aria-label={t('backlog.export.aria')}
-                            icon={<DownloadOutlined />}
-                            onClick={() => downloadBacklogCsv(roomState)}
-                        />
-                    </Tooltip>
-                </Flex>
-
-                {isAdding && isAdmin && !roomState.isEnded && (
-                    <form onSubmit={handleCreateStory}>
-                        <Flex gap={8} style={{ padding: PANEL_PADDING }} vertical>
-                            <Typography.Text strong>{t('backlog.new')}</Typography.Text>
-
-                            <div>
-                                <label htmlFor="backlog-new-story-title">
-                                    {t('backlog.titleLabel')}
-                                </label>
-                                <Input
-                                    id="backlog-new-story-title"
-                                    onChange={(event) => setTitle(event.target.value)}
-                                    value={title}
-                                />
-                            </div>
-
-                            <div>
-                                <label htmlFor="backlog-new-story-description">
-                                    {t('backlog.description')}
-                                </label>
-                                <Input.TextArea
-                                    autoSize={{ minRows: 2 }}
-                                    id="backlog-new-story-description"
-                                    onChange={(event) => setDescription(event.target.value)}
-                                    value={description}
-                                />
-                            </div>
-
-                            <Flex gap={8} justify="end">
-                                <Button onClick={closeAddForm}>{t('common.cancel')}</Button>
-                                <Button disabled={!title.trim()} htmlType="submit" type="primary">
-                                    {t('backlog.save')}
-                                </Button>
-                            </Flex>
-                        </Flex>
-                    </form>
-                )}
-
-                {roomState.stories.length === 0 ? (
-                    <Flex justify="center" style={{ padding: PANEL_PADDING }}>
-                        <Empty
-                            description={t('backlog.empty')}
-                            image={Empty.PRESENTED_IMAGE_SIMPLE}
-                        />
-                    </Flex>
-                ) : (
-                    <Flex component="ul" vertical>
-                        {roomState.stories.map((story, index) =>
-                            renderStoryRow({
-                                actions: storyRowActions,
-                                index,
-                                isActive: index === roomState.currentStoryIndex,
-                                isAdmin,
-                                isEnded: roomState.isEnded,
-                                isFirst: index === 0,
-                                separatorColor: token.colorSplit,
-                                showDelete: roomState.stories.length > 1,
-                                story,
-                                t,
-                            })
-                        )}
-                    </Flex>
-                )}
+                    {roomState.stories.length === 0 ? (
+                        <Stack sx={{ alignItems: 'center', p: `${PANEL_PADDING}px` }}>
+                            <Typography color="text.secondary">{t('backlog.empty')}</Typography>
+                        </Stack>
+                    ) : (
+                        <Stack component="ul" sx={{ listStyle: 'none', m: 0, p: 0 }}>
+                            {roomState.stories.map((story, index) =>
+                                renderStoryRow({
+                                    actions: storyRowActions,
+                                    index,
+                                    isActive: index === roomState.currentStoryIndex,
+                                    isAdmin,
+                                    isEnded: roomState.isEnded,
+                                    isFirst: index === 0,
+                                    showDelete: roomState.stories.length > 1,
+                                    story,
+                                    t,
+                                })
+                            )}
+                        </Stack>
+                    )}
+                </CardContent>
             </Card>
 
-            <Modal
-                footer={
-                    <Flex gap={8} justify="space-between" wrap>
-                        <Button
-                            danger
-                            disabled={scoreDraft?.currentScore == null || roomState.isEnded}
-                            onClick={() => {
-                                if (scoreDraft && !roomState.isEnded) {
-                                    updateStoryEstimate(scoreDraft.id, null);
-                                    closeScoreDraft();
-                                }
-                            }}
-                        >
-                            {t('results.resetScore')}
-                        </Button>
-                        <Space>
-                            <Button onClick={closeScoreDraft}>{t('common.cancel')}</Button>
-                            <Button
-                                disabled={!editScoreValue.trim()}
-                                onClick={saveScoreDraft}
-                                type="primary"
-                            >
-                                {t('backlog.saveScore')}
-                            </Button>
-                        </Space>
-                    </Flex>
-                }
-                onCancel={closeScoreDraft}
+            <Dialog
+                fullWidth
+                maxWidth="sm"
+                onClose={closeScoreDraft}
                 open={Boolean(scoreDraft) && !roomState.isEnded}
-                title={t('backlog.edit.title')}
             >
-                <Flex gap={12} vertical>
-                    <Typography.Text type="secondary">
-                        {t('backlog.edit.body', { title: scoreDraft?.title ?? '' })}
-                    </Typography.Text>
+                <DialogTitle>{t('backlog.edit.title')}</DialogTitle>
+                <DialogContent>
+                    <Stack spacing={1.5}>
+                        <Typography color="text.secondary">
+                            {t('backlog.edit.body', { title: scoreDraft?.title ?? '' })}
+                        </Typography>
 
-                    <div>
-                        <label htmlFor="backlog-story-score">{t('backlog.edit.label')}</label>
-                        <Input
-                            id="backlog-story-score"
-                            onChange={(event) => setEditScoreValue(event.target.value)}
-                            placeholder={t('backlog.edit.placeholder')}
-                            value={editScoreValue}
+                        <Stack spacing={0.5}>
+                            <label htmlFor="backlog-story-score">{t('backlog.edit.label')}</label>
+                            <TextField
+                                fullWidth
+                                id="backlog-story-score"
+                                onChange={(event) => setEditScoreValue(event.target.value)}
+                                placeholder={t('backlog.edit.placeholder')}
+                                size="small"
+                                value={editScoreValue}
+                            />
+                        </Stack>
+
+                        <DeckChipPicker
+                            activeValue={editScoreValue}
+                            deck={roomState.activeDeck}
+                            onSelect={(value) => setEditScoreValue(String(value))}
                         />
-                    </div>
+                    </Stack>
+                </DialogContent>
+                <DialogActions sx={{ flexWrap: 'wrap', justifyContent: 'space-between' }}>
+                    <Button
+                        color="error"
+                        disabled={scoreDraft?.currentScore == null || roomState.isEnded}
+                        onClick={() => {
+                            if (scoreDraft && !roomState.isEnded) {
+                                updateStoryEstimate(scoreDraft.id, null);
+                                closeScoreDraft();
+                            }
+                        }}
+                        variant="outlined"
+                    >
+                        {t('results.resetScore')}
+                    </Button>
+                    <Stack direction="row" spacing={1}>
+                        <Button onClick={closeScoreDraft} variant="outlined">
+                            {t('common.cancel')}
+                        </Button>
+                        <Button
+                            disabled={!editScoreValue.trim()}
+                            onClick={saveScoreDraft}
+                            variant="contained"
+                        >
+                            {t('backlog.saveScore')}
+                        </Button>
+                    </Stack>
+                </DialogActions>
+            </Dialog>
 
-                    <DeckChipPicker
-                        activeValue={editScoreValue}
-                        deck={roomState.activeDeck}
-                        onSelect={(value) => setEditScoreValue(String(value))}
-                    />
-                </Flex>
-            </Modal>
-
-            <Modal
-                okButtonProps={{ disabled: !bulkText.trim() }}
-                okText={t('backlog.import.button')}
-                onCancel={() => setIsBulkOpen(false)}
-                onOk={handleBulkImport}
+            <Dialog
+                fullWidth
+                maxWidth="sm"
+                onClose={() => setIsBulkOpen(false)}
                 open={isBulkOpen && !roomState.isEnded}
-                title={t('backlog.import.title')}
             >
-                <Flex gap={12} vertical>
-                    <Typography.Text type="secondary">{t('backlog.import.hint')}</Typography.Text>
+                <DialogTitle>{t('backlog.import.title')}</DialogTitle>
+                <DialogContent>
+                    <Stack spacing={1.5}>
+                        <Typography color="text.secondary">{t('backlog.import.hint')}</Typography>
 
-                    <div>
-                        <label htmlFor="backlog-bulk-text">{t('backlog.import.label')}</label>
-                        <Input.TextArea
-                            autoSize={{ minRows: 8 }}
-                            id="backlog-bulk-text"
-                            onChange={(event) => setBulkText(event.target.value)}
-                            placeholder={t('backlog.import.placeholder')}
-                            value={bulkText}
-                        />
-                    </div>
-                </Flex>
-            </Modal>
+                        <Stack spacing={0.5}>
+                            <label htmlFor="backlog-bulk-text">{t('backlog.import.label')}</label>
+                            <TextField
+                                fullWidth
+                                id="backlog-bulk-text"
+                                multiline
+                                minRows={8}
+                                onChange={(event) => setBulkText(event.target.value)}
+                                placeholder={t('backlog.import.placeholder')}
+                                size="small"
+                                value={bulkText}
+                            />
+                        </Stack>
+                    </Stack>
+                </DialogContent>
+                <DialogActions>
+                    <Button onClick={() => setIsBulkOpen(false)} variant="outlined">
+                        {t('common.cancel')}
+                    </Button>
+                    <Button
+                        disabled={!bulkText.trim()}
+                        onClick={handleBulkImport}
+                        variant="contained"
+                    >
+                        {t('backlog.import.button')}
+                    </Button>
+                </DialogActions>
+            </Dialog>
 
-            <Modal
-                okText={t('backlog.change.ok')}
-                onCancel={() => setPendingStoryIndex(null)}
-                onOk={() => {
-                    if (pendingStoryIndex !== null && !roomState.isEnded) {
-                        setCurrentStory(pendingStoryIndex);
-                        setPendingStoryIndex(null);
-                    }
-                }}
+            <Dialog
+                maxWidth="xs"
+                onClose={() => setPendingStoryIndex(null)}
                 open={pendingStoryIndex !== null && !roomState.isEnded}
-                title={t('backlog.change.title')}
             >
-                <Typography.Paragraph>{t('backlog.change.body')}</Typography.Paragraph>
-            </Modal>
+                <DialogTitle>{t('backlog.change.title')}</DialogTitle>
+                <DialogContent>
+                    <Typography>{t('backlog.change.body')}</Typography>
+                </DialogContent>
+                <DialogActions>
+                    <Button onClick={() => setPendingStoryIndex(null)} variant="outlined">
+                        {t('common.cancel')}
+                    </Button>
+                    <Button
+                        onClick={() => {
+                            if (pendingStoryIndex !== null && !roomState.isEnded) {
+                                setCurrentStory(pendingStoryIndex);
+                                setPendingStoryIndex(null);
+                            }
+                        }}
+                        variant="contained"
+                    >
+                        {t('backlog.change.ok')}
+                    </Button>
+                </DialogActions>
+            </Dialog>
+
+            {snack && (
+                <Snackbar
+                    anchorOrigin={{ horizontal: 'center', vertical: 'top' }}
+                    autoHideDuration={SNACK_DURATION}
+                    onClose={() => setSnack(null)}
+                    open
+                >
+                    <Alert onClose={() => setSnack(null)} severity={snack.severity}>
+                        {snack.text}
+                    </Alert>
+                </Snackbar>
+            )}
 
             <StoryBreakdownModal
                 onClose={() => setBreakdownStoryId(null)}

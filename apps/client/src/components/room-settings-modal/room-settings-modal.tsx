@@ -1,17 +1,18 @@
+import { CloseOutlined } from '@ant-design/icons';
+import Alert from '@mui/material/Alert';
+import Button from '@mui/material/Button';
+import Dialog from '@mui/material/Dialog';
+import DialogActions from '@mui/material/DialogActions';
+import DialogContent from '@mui/material/DialogContent';
+import DialogTitle from '@mui/material/DialogTitle';
+import Divider from '@mui/material/Divider';
+import IconButton from '@mui/material/IconButton';
+import MenuItem from '@mui/material/MenuItem';
+import Stack from '@mui/material/Stack';
+import Switch from '@mui/material/Switch';
+import TextField from '@mui/material/TextField';
+import Typography from '@mui/material/Typography';
 import { DECK_TYPES, DeckType, PRESET_DECKS } from '@planitpoker/shared';
-import {
-    Alert,
-    Button,
-    Divider,
-    Flex,
-    Input,
-    InputRef,
-    Modal,
-    Popconfirm,
-    Select,
-    Switch,
-    Typography,
-} from 'antd';
 import React, { useRef, useState } from 'react';
 
 import { useSocket } from '../../context/socket-context/use-socket';
@@ -37,8 +38,8 @@ export interface RoomSettingsModalProps {
 /**
  * Admin-only room configuration: title, deck, auto-reveal and room lock.
  *
- * Switches use `Form.Item` so each one is labelled and reachable by keyboard,
- * and the form stacks so a long deck preview never overlaps the controls.
+ * Each switch is a labelled control reachable by keyboard, and the form stacks
+ * so a long deck preview never overlaps the controls.
  */
 export const RoomSettingsModal: React.FC<RoomSettingsModalProps> = ({ onClose, open }) => {
     const {
@@ -56,7 +57,8 @@ export const RoomSettingsModal: React.FC<RoomSettingsModalProps> = ({ onClose, o
     const [deckTypeDraft, setDeckTypeDraft] = useState<null | DeckType>(null);
     const [customDeckDraft, setCustomDeckDraft] = useState<null | string>(null);
     const [customDeckError, setCustomDeckError] = useState<CustomDeckError | null>(null);
-    const customDeckInputRef = useRef<InputRef>(null);
+    const [isEndConfirmOpen, setIsEndConfirmOpen] = useState(false);
+    const customDeckInputRef = useRef<HTMLInputElement>(null);
 
     if (!roomState || !isAdmin) {
         return null;
@@ -114,10 +116,12 @@ export const RoomSettingsModal: React.FC<RoomSettingsModalProps> = ({ onClose, o
         setDeckTypeDraft(null);
         setCustomDeckDraft(null);
         setCustomDeckError(null);
+        setIsEndConfirmOpen(false);
         onClose();
     };
 
     const handleEndSession = () => {
+        setIsEndConfirmOpen(false);
         endSession();
         onClose();
     };
@@ -125,139 +129,215 @@ export const RoomSettingsModal: React.FC<RoomSettingsModalProps> = ({ onClose, o
     /** Dismisses the dialog and drops a validation error from the previous attempt. */
     const handleCancel = () => {
         setCustomDeckError(null);
+        setIsEndConfirmOpen(false);
         onClose();
     };
 
     return (
-        <Modal
-            footer={
-                <Flex gap={8} justify="end">
-                    <Button onClick={handleCancel}>{t('common.cancel')}</Button>
-                    <Button disabled={isReadOnly} onClick={handleSave} type="primary">
+        <>
+            <Dialog fullWidth maxWidth="sm" onClose={handleCancel} open={open}>
+                <DialogTitle
+                    sx={{
+                        alignItems: 'center',
+                        display: 'flex',
+                        gap: 1,
+                        justifyContent: 'space-between',
+                    }}
+                >
+                    {t('settings.title')}
+                    <IconButton aria-label={t('common.close')} onClick={handleCancel} size="small">
+                        <CloseOutlined aria-hidden />
+                    </IconButton>
+                </DialogTitle>
+                <DialogContent>
+                    <Stack spacing={1.5}>
+                        <Typography color="text.secondary" variant="body2">
+                            {t('settings.description')}
+                        </Typography>
+
+                        {isReadOnly && <Alert severity="info">{t('settings.readOnly')}</Alert>}
+
+                        <Stack spacing={0.5}>
+                            <label htmlFor="room-settings-title">{t('nav.roomTitle')}</label>
+                            <TextField
+                                disabled={isReadOnly}
+                                fullWidth
+                                id="room-settings-title"
+                                onChange={(event) => setTitleDraft(event.target.value)}
+                                size="small"
+                                value={title}
+                            />
+                        </Stack>
+
+                        <Stack spacing={0.5}>
+                            <label htmlFor="room-settings-deck">{t('settings.deck')}</label>
+                            {/* MUI renders every option in the menu, so the whole
+                                list is in the accessibility tree and each
+                                `role="option"` stays queryable in tests. */}
+                            <TextField
+                                disabled={isReadOnly}
+                                fullWidth
+                                id="room-settings-deck"
+                                onChange={(event) => {
+                                    setDeckTypeDraft(event.target.value as DeckType);
+                                    setCustomDeckError(null);
+                                }}
+                                select
+                                size="small"
+                                slotProps={{
+                                    select: {
+                                        inputProps: { 'aria-label': t('settings.deck') },
+                                    },
+                                }}
+                                value={deckType}
+                            >
+                                {DECK_TYPES.map((option) => (
+                                    <MenuItem key={option} value={option}>
+                                        {t(deckLabelKey(option))}
+                                    </MenuItem>
+                                ))}
+                            </TextField>
+                        </Stack>
+
+                        {deckType === 'custom' ? (
+                            <Stack spacing={0.5}>
+                                <label htmlFor="room-settings-custom-deck">
+                                    {t('settings.customCards')}
+                                </label>
+                                <TextField
+                                    disabled={isReadOnly}
+                                    error={Boolean(customDeckError)}
+                                    fullWidth
+                                    id="room-settings-custom-deck"
+                                    inputRef={customDeckInputRef}
+                                    onChange={(event) => {
+                                        setCustomDeckDraft(event.target.value);
+                                        setCustomDeckError(null);
+                                    }}
+                                    placeholder={t('settings.customCards.placeholder')}
+                                    size="small"
+                                    slotProps={{
+                                        htmlInput: {
+                                            'aria-describedby': customDeckError
+                                                ? 'room-settings-custom-deck-error'
+                                                : undefined,
+                                            'aria-invalid': Boolean(customDeckError),
+                                        },
+                                    }}
+                                    value={customDeck}
+                                />
+                                {/* The live region stays mounted: a region
+                                    inserted with its content already inside is
+                                    often skipped by screen readers, so only the
+                                    message is conditional. */}
+                                <Typography
+                                    color="error"
+                                    component="span"
+                                    id="room-settings-custom-deck-error"
+                                    role="alert"
+                                    variant="body2"
+                                >
+                                    {customDeckError
+                                        ? t(customDeckError.key, customDeckError.params)
+                                        : ''}
+                                </Typography>
+                            </Stack>
+                        ) : (
+                            <Typography color="text.secondary" variant="body2">
+                                {t('settings.preview', {
+                                    cards: PRESET_DECKS[deckType].join('  ·  '),
+                                })}
+                            </Typography>
+                        )}
+
+                        <Divider />
+
+                        <Stack
+                            direction="row"
+                            spacing={1}
+                            sx={{
+                                alignItems: 'center',
+                                flexWrap: 'wrap',
+                                justifyContent: 'space-between',
+                            }}
+                            useFlexGap
+                        >
+                            <Stack spacing={0.25}>
+                                <Typography>{t('settings.autoReveal')}</Typography>
+                                <Typography color="text.secondary" variant="body2">
+                                    {t('settings.autoReveal.hint')}
+                                </Typography>
+                            </Stack>
+                            <Switch
+                                checked={roomState.autoReveal}
+                                disabled={isReadOnly}
+                                onChange={toggleAutoReveal}
+                                slotProps={{
+                                    input: { 'aria-label': t('settings.autoReveal') },
+                                }}
+                            />
+                        </Stack>
+
+                        <Stack
+                            direction="row"
+                            spacing={1}
+                            sx={{
+                                alignItems: 'center',
+                                flexWrap: 'wrap',
+                                justifyContent: 'space-between',
+                            }}
+                            useFlexGap
+                        >
+                            <Stack spacing={0.25}>
+                                <Typography>{t('settings.lock')}</Typography>
+                                <Typography color="text.secondary" variant="body2">
+                                    {t('settings.lock.hint')}
+                                </Typography>
+                            </Stack>
+                            <Switch
+                                checked={roomState.isLocked}
+                                disabled={isReadOnly}
+                                onChange={toggleLockRoom}
+                                slotProps={{ input: { 'aria-label': t('settings.lock') } }}
+                            />
+                        </Stack>
+
+                        <Divider />
+
+                        {!roomState.isEnded && (
+                            <Stack direction="row">
+                                <Button
+                                    color="error"
+                                    onClick={() => setIsEndConfirmOpen(true)}
+                                    variant="outlined"
+                                >
+                                    {t('settings.end')}
+                                </Button>
+                            </Stack>
+                        )}
+                    </Stack>
+                </DialogContent>
+                <DialogActions>
+                    <Button onClick={handleCancel} variant="outlined">
+                        {t('common.cancel')}
+                    </Button>
+                    <Button disabled={isReadOnly} onClick={handleSave} variant="contained">
                         {t('settings.apply')}
                     </Button>
-                </Flex>
-            }
-            onCancel={handleCancel}
-            open={open}
-            title={t('settings.title')}
-        >
-            <Flex gap={12} vertical>
-                <Typography.Text type="secondary">{t('settings.description')}</Typography.Text>
+                </DialogActions>
+            </Dialog>
 
-                {isReadOnly && <Alert showIcon title={t('settings.readOnly')} type="info" />}
-
-                <div>
-                    <label htmlFor="room-settings-title">{t('nav.roomTitle')}</label>
-                    <Input
-                        disabled={isReadOnly}
-                        id="room-settings-title"
-                        onChange={(event) => setTitleDraft(event.target.value)}
-                        value={title}
-                    />
-                </div>
-
-                <div>
-                    <label htmlFor="room-settings-deck">{t('settings.deck')}</label>
-                    <Select<DeckType>
-                        disabled={isReadOnly}
-                        id="room-settings-deck"
-                        onChange={(value) => {
-                            setDeckTypeDraft(value);
-                            setCustomDeckError(null);
-                        }}
-                        options={DECK_TYPES.map((option) => ({
-                            label: t(deckLabelKey(option)),
-                            value: option,
-                        }))}
-                        style={{ width: '100%' }}
-                        value={deckType}
-                    />
-                </div>
-
-                {deckType === 'custom' ? (
-                    <div>
-                        <label htmlFor="room-settings-custom-deck">
-                            {t('settings.customCards')}
-                        </label>
-                        <Input
-                            aria-describedby={
-                                customDeckError ? 'room-settings-custom-deck-error' : undefined
-                            }
-                            aria-invalid={Boolean(customDeckError)}
-                            disabled={isReadOnly}
-                            id="room-settings-custom-deck"
-                            onChange={(event) => {
-                                setCustomDeckDraft(event.target.value);
-                                setCustomDeckError(null);
-                            }}
-                            placeholder={t('settings.customCards.placeholder')}
-                            ref={customDeckInputRef}
-                            status={customDeckError ? 'error' : undefined}
-                            value={customDeck}
-                        />
-                        {/* The live region stays mounted: a region inserted with
-                            its content already inside is often skipped by screen
-                            readers, so only the message is conditional. */}
-                        <Typography.Text
-                            id="room-settings-custom-deck-error"
-                            role="alert"
-                            type="danger"
-                        >
-                            {customDeckError ? t(customDeckError.key, customDeckError.params) : ''}
-                        </Typography.Text>
-                    </div>
-                ) : (
-                    <Typography.Text type="secondary">
-                        {t('settings.preview', { cards: PRESET_DECKS[deckType].join('  ·  ') })}
-                    </Typography.Text>
-                )}
-
-                <Divider style={{ margin: 0 }} />
-
-                <Flex align="center" gap={8} justify="space-between" wrap>
-                    <Flex gap={2} vertical>
-                        <Typography.Text>{t('settings.autoReveal')}</Typography.Text>
-                        <Typography.Text type="secondary">
-                            {t('settings.autoReveal.hint')}
-                        </Typography.Text>
-                    </Flex>
-                    <Switch
-                        aria-label={t('settings.autoReveal')}
-                        checked={roomState.autoReveal}
-                        disabled={isReadOnly}
-                        onChange={toggleAutoReveal}
-                    />
-                </Flex>
-
-                <Flex align="center" gap={8} justify="space-between" wrap>
-                    <Flex gap={2} vertical>
-                        <Typography.Text>{t('settings.lock')}</Typography.Text>
-                        <Typography.Text type="secondary">
-                            {t('settings.lock.hint')}
-                        </Typography.Text>
-                    </Flex>
-                    <Switch
-                        aria-label={t('settings.lock')}
-                        checked={roomState.isLocked}
-                        disabled={isReadOnly}
-                        onChange={toggleLockRoom}
-                    />
-                </Flex>
-
-                <Divider style={{ margin: 0 }} />
-
-                {!roomState.isEnded && (
-                    <Popconfirm
-                        onConfirm={handleEndSession}
-                        okButtonProps={{ danger: true }}
-                        okText={t('settings.end.ok')}
-                        title={t('settings.end.confirm')}
-                    >
-                        <Button danger>{t('settings.end')}</Button>
-                    </Popconfirm>
-                )}
-            </Flex>
-        </Modal>
+            <Dialog onClose={() => setIsEndConfirmOpen(false)} open={open && isEndConfirmOpen}>
+                <DialogTitle>{t('settings.end.confirm')}</DialogTitle>
+                <DialogActions>
+                    <Button onClick={() => setIsEndConfirmOpen(false)} variant="text">
+                        {t('common.cancel')}
+                    </Button>
+                    <Button color="error" onClick={handleEndSession} variant="contained">
+                        {t('settings.end.ok')}
+                    </Button>
+                </DialogActions>
+            </Dialog>
+        </>
     );
 };
