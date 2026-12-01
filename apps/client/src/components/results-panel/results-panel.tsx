@@ -1,21 +1,23 @@
-import { EditOutlined, SaveOutlined } from '@ant-design/icons';
-import {
-    App as AntApp,
-    Badge,
-    Button,
-    Card,
-    Col,
-    Flex,
-    Input,
-    Modal,
-    Progress,
-    Row,
-    Space,
-    Statistic,
-    Tag,
-    Tooltip,
-    Typography,
-} from 'antd';
+import { CloseOutlined, EditOutlined, SaveOutlined } from '@ant-design/icons';
+import Alert from '@mui/material/Alert';
+import Box from '@mui/material/Box';
+import Button from '@mui/material/Button';
+import Card from '@mui/material/Card';
+import CardContent from '@mui/material/CardContent';
+import CardHeader from '@mui/material/CardHeader';
+import Chip from '@mui/material/Chip';
+import Dialog from '@mui/material/Dialog';
+import DialogActions from '@mui/material/DialogActions';
+import DialogContent from '@mui/material/DialogContent';
+import DialogTitle from '@mui/material/DialogTitle';
+import Grid from '@mui/material/Grid';
+import IconButton from '@mui/material/IconButton';
+import LinearProgress from '@mui/material/LinearProgress';
+import Snackbar from '@mui/material/Snackbar';
+import Stack from '@mui/material/Stack';
+import TextField from '@mui/material/TextField';
+import Tooltip from '@mui/material/Tooltip';
+import Typography from '@mui/material/Typography';
 import React, { useState } from 'react';
 
 import { useSocket } from '../../context/socket-context/use-socket';
@@ -29,6 +31,34 @@ const toFinalEstimate = (value: number | string): number | string => {
     return Number.isNaN(parsed) ? value : parsed;
 };
 
+/** Diameter of the consensus dot, in pixels. */
+const CONSENSUS_DOT_SIZE = 8;
+
+/** How long the snackbar stays visible, in milliseconds. */
+const SNACK_DURATION = 4000;
+
+/** A message shown in the local snackbar. */
+interface SnackMessage {
+    severity: 'success';
+    text: string;
+}
+
+/** Renders the consensus as a token-coloured dot plus its label. */
+const renderConsensusBadge = (label: string): React.ReactNode => (
+    <Stack direction="row" spacing={0.5} sx={{ alignItems: 'center' }}>
+        <Box
+            sx={{
+                bgcolor: 'success.main',
+                borderRadius: '50%',
+                flex: '0 0 auto',
+                height: CONSENSUS_DOT_SIZE,
+                width: CONSENSUS_DOT_SIZE,
+            }}
+        />
+        <Typography variant="body2">{label}</Typography>
+    </Stack>
+);
+
 /**
  * Revealed votes for the active story, with the actions the host can take next.
  *
@@ -37,13 +67,13 @@ const toFinalEstimate = (value: number | string): number | string => {
  */
 export const ResultsPanel: React.FC = () => {
     const { isAdmin, roomState, setCurrentStory, updateStoryEstimate } = useSocket();
-    const { message } = AntApp.useApp();
     const { t } = useTranslation();
 
     const [isManualEditOpen, setIsManualEditOpen] = useState(false);
     const [manualScore, setManualScore] = useState('');
     const [isConfirmOpen, setIsConfirmOpen] = useState(false);
     const [pendingEstimate, setPendingEstimate] = useState<number | string | undefined>(undefined);
+    const [snack, setSnack] = useState<null | SnackMessage>(null);
 
     const {
         averageText,
@@ -70,7 +100,9 @@ export const ResultsPanel: React.FC = () => {
     if (totalVotes === 0) {
         return (
             <Card>
-                <Typography.Text type="secondary">{t('results.noVotes')}</Typography.Text>
+                <CardContent>
+                    <Typography color="text.secondary">{t('results.noVotes')}</Typography>
+                </CardContent>
             </Card>
         );
     }
@@ -105,7 +137,7 @@ export const ResultsPanel: React.FC = () => {
         if (nextIndex < roomState.stories.length) {
             setCurrentStory(nextIndex);
         } else {
-            void message.success(t('results.allEstimated'));
+            setSnack({ severity: 'success', text: t('results.allEstimated') });
         }
 
         setIsConfirmOpen(false);
@@ -119,232 +151,320 @@ export const ResultsPanel: React.FC = () => {
         setIsManualEditOpen(false);
     };
 
+    // Each figure is rendered verbatim: a formatter would split `5.0` into
+    // integer and decimal parts and group thousands, which is wrong for poker
+    // estimates.
+    const statistics = [
+        { label: t('results.average'), value: averageText },
+        { label: t('results.median'), value: medianText },
+        { label: t('results.stdev'), value: deviationText },
+        { label: t('results.consensus'), value: `${consensusPercentage}%` },
+        { label: t('results.topVote'), value: String(modeVote ?? '-') },
+        { label: t('results.voters'), value: String(totalVotes) },
+    ];
+
     return (
         <>
-            <Card
-                className="results-panel"
-                extra={
-                    <Flex align="center" gap={8} wrap>
-                        {roundNumber > 0 && (
-                            <Tag>{t('estimation.round', { round: roundNumber })}</Tag>
-                        )}
-                        {isFullConsensus && (
-                            <Badge status="success" text={t('results.consensus.full')} />
-                        )}
-                    </Flex>
-                }
-                title={t('results.title')}
-            >
-                <Flex gap={16} vertical>
-                    {isFinalized ? (
-                        <Flex gap={8} justify="end" wrap>
-                            <Tag color="success">
-                                {t('results.finalScore', { value: finalEstimate })}
-                            </Tag>
-                        </Flex>
-                    ) : (
-                        // A closed session is read-only: the accepted score is
-                        // final, so neither a manual override nor a new accept
-                        // would be applied by the server.
-                        isAdmin &&
-                        !roomState.isEnded && (
-                            <Flex gap={8} justify="end" wrap>
-                                <Button
-                                    icon={<EditOutlined />}
-                                    onClick={() => {
-                                        setManualScore(String(suggestedEstimate));
-                                        setIsManualEditOpen(true);
-                                    }}
-                                >
-                                    {t('results.customScore')}
-                                </Button>
-                                <Button
-                                    icon={<SaveOutlined />}
-                                    onClick={() => promptSaveEstimate()}
-                                    type="primary"
-                                >
-                                    {t('results.accept', {
-                                        strategy: hasNumeric
-                                            ? t('results.accept.average')
-                                            : t('results.accept.mode'),
-                                        value: suggestedEstimate,
-                                    })}
-                                </Button>
-                            </Flex>
-                        )
-                    )}
-
-                    {/*
-                     * `String` renders each statistic verbatim: without a formatter
-                     * Ant Design splits `5.0` into integer and decimal spans and
-                     * groups thousands, which is wrong for poker estimates.
-                     */}
-                    <Row gutter={[16, 16]}>
-                        <Col xs={12} md={8} xl={4}>
-                            <Statistic
-                                formatter={String}
-                                title={t('results.average')}
-                                value={averageText}
-                            />
-                        </Col>
-                        <Col xs={12} md={8} xl={4}>
-                            <Statistic
-                                formatter={String}
-                                title={t('results.median')}
-                                value={medianText}
-                            />
-                        </Col>
-                        <Col xs={12} md={8} xl={4}>
-                            <Statistic
-                                formatter={String}
-                                title={t('results.stdev')}
-                                value={deviationText}
-                            />
-                        </Col>
-                        <Col xs={12} md={8} xl={4}>
-                            <Statistic
-                                formatter={String}
-                                suffix="%"
-                                title={t('results.consensus')}
-                                value={consensusPercentage}
-                            />
-                        </Col>
-                        <Col xs={12} md={8} xl={4}>
-                            <Statistic
-                                formatter={String}
-                                title={t('results.topVote')}
-                                value={modeVote ?? '-'}
-                            />
-                        </Col>
-                        <Col xs={12} md={8} xl={4}>
-                            <Statistic
-                                formatter={String}
-                                title={t('results.voters')}
-                                value={totalVotes}
-                            />
-                        </Col>
-                    </Row>
-
-                    <Flex gap={8} vertical>
-                        <Flex align="center" gap={8} wrap>
-                            <Typography.Text strong>{t('results.outliers')}</Typography.Text>
-                            <Tooltip title={t('results.outliers.hint')}>
-                                <Typography.Text type="secondary">
-                                    {t('results.outliers.range')}
-                                </Typography.Text>
-                            </Tooltip>
-                        </Flex>
-                        {outliers.length === 0 ? (
-                            <Typography.Text type="secondary">
-                                {t('results.outliers.none')}
-                            </Typography.Text>
+            <Card className="results-panel">
+                <CardHeader
+                    action={
+                        <Stack
+                            direction="row"
+                            spacing={1}
+                            sx={{ alignItems: 'center', flexWrap: 'wrap' }}
+                            useFlexGap
+                        >
+                            {roundNumber > 0 && (
+                                <Chip
+                                    label={t('estimation.round', { round: roundNumber })}
+                                    size="small"
+                                />
+                            )}
+                            {isFullConsensus && renderConsensusBadge(t('results.consensus.full'))}
+                        </Stack>
+                    }
+                    title={t('results.title')}
+                />
+                <CardContent>
+                    <Stack spacing={2}>
+                        {isFinalized ? (
+                            <Stack
+                                direction="row"
+                                spacing={1}
+                                sx={{ flexWrap: 'wrap', justifyContent: 'flex-end' }}
+                                useFlexGap
+                            >
+                                <Chip
+                                    color="success"
+                                    label={t('results.finalScore', { value: finalEstimate })}
+                                    size="small"
+                                />
+                            </Stack>
                         ) : (
-                            <Flex gap={4} wrap>
-                                {outliers.map((outlier) => (
-                                    <Tag key={`${outlier.name}-${outlier.vote}`}>
-                                        {`${outlier.name}: ${outlier.vote}`}
-                                    </Tag>
-                                ))}
-                            </Flex>
+                            // A closed session is read-only: the accepted score is
+                            // final, so neither a manual override nor a new accept
+                            // would be applied by the server.
+                            isAdmin &&
+                            !roomState.isEnded && (
+                                <Stack
+                                    direction="row"
+                                    spacing={1}
+                                    sx={{ flexWrap: 'wrap', justifyContent: 'flex-end' }}
+                                    useFlexGap
+                                >
+                                    <Button
+                                        onClick={() => {
+                                            setManualScore(String(suggestedEstimate));
+                                            setIsManualEditOpen(true);
+                                        }}
+                                        startIcon={<EditOutlined aria-hidden />}
+                                        variant="outlined"
+                                    >
+                                        {t('results.customScore')}
+                                    </Button>
+                                    <Button
+                                        onClick={() => promptSaveEstimate()}
+                                        startIcon={<SaveOutlined aria-hidden />}
+                                        variant="contained"
+                                    >
+                                        {t('results.accept', {
+                                            strategy: hasNumeric
+                                                ? t('results.accept.average')
+                                                : t('results.accept.mode'),
+                                            value: suggestedEstimate,
+                                        })}
+                                    </Button>
+                                </Stack>
+                            )
                         )}
-                    </Flex>
 
-                    <Typography.Title level={5} style={{ margin: 0 }}>
-                        {t('results.distribution')}
-                    </Typography.Title>
+                        <Grid container spacing={2}>
+                            {statistics.map(({ label, value }) => (
+                                <Grid
+                                    aria-label={label}
+                                    key={label}
+                                    role="group"
+                                    size={{ md: 4, xl: 2, xs: 6 }}
+                                >
+                                    <Stack spacing={0.25}>
+                                        <Typography color="text.secondary" variant="body2">
+                                            {label}
+                                        </Typography>
+                                        <Typography variant="h5">{value}</Typography>
+                                    </Stack>
+                                </Grid>
+                            ))}
+                        </Grid>
 
-                    <Flex gap={8} vertical>
-                        {Object.entries(voteCounts).map(([vote, count]) => {
-                            const percent = Math.round((count / totalVotes) * 100);
+                        <Stack spacing={1}>
+                            <Stack
+                                direction="row"
+                                spacing={1}
+                                sx={{ alignItems: 'center', flexWrap: 'wrap' }}
+                                useFlexGap
+                            >
+                                <Typography sx={{ fontWeight: 600 }}>
+                                    {t('results.outliers')}
+                                </Typography>
+                                <Tooltip title={t('results.outliers.hint')}>
+                                    <Typography color="text.secondary">
+                                        {t('results.outliers.range')}
+                                    </Typography>
+                                </Tooltip>
+                            </Stack>
+                            {outliers.length === 0 ? (
+                                <Typography color="text.secondary">
+                                    {t('results.outliers.none')}
+                                </Typography>
+                            ) : (
+                                <Stack
+                                    direction="row"
+                                    spacing={0.5}
+                                    sx={{ flexWrap: 'wrap' }}
+                                    useFlexGap
+                                >
+                                    {outliers.map((outlier) => (
+                                        <Chip
+                                            key={`${outlier.name}-${outlier.vote}`}
+                                            label={`${outlier.name}: ${outlier.vote}`}
+                                            size="small"
+                                        />
+                                    ))}
+                                </Stack>
+                            )}
+                        </Stack>
 
-                            return (
-                                <Row align="middle" gutter={[8, 8]} key={vote} wrap>
-                                    <Col flex="64px">
-                                        <Tag>{vote}</Tag>
-                                    </Col>
-                                    <Col flex="auto">
-                                        <Flex gap={8} vertical>
-                                            <Flex gap={8} justify="space-between" wrap>
-                                                <Typography.Text>
+                        <Typography component="h6" sx={{ fontWeight: 600 }} variant="subtitle1">
+                            {t('results.distribution')}
+                        </Typography>
+
+                        <Stack spacing={1}>
+                            {Object.entries(voteCounts).map(([vote, count]) => {
+                                const percent = Math.round((count / totalVotes) * 100);
+
+                                return (
+                                    <Stack
+                                        direction="row"
+                                        key={vote}
+                                        spacing={1}
+                                        sx={{ alignItems: 'center' }}
+                                    >
+                                        <Box sx={{ flex: '0 0 auto', minWidth: 64 }}>
+                                            <Chip label={vote} size="small" />
+                                        </Box>
+                                        <Stack spacing={1} sx={{ flex: 1, minWidth: 0 }}>
+                                            <Stack
+                                                direction="row"
+                                                spacing={1}
+                                                sx={{
+                                                    flexWrap: 'wrap',
+                                                    justifyContent: 'space-between',
+                                                }}
+                                                useFlexGap
+                                            >
+                                                <Typography variant="body2">
                                                     {t('results.votes', { count })}
-                                                </Typography.Text>
-                                                <Typography.Text type="secondary">
+                                                </Typography>
+                                                <Typography color="text.secondary" variant="body2">
                                                     {`${percent}%`}
-                                                </Typography.Text>
-                                            </Flex>
-                                            <Progress
+                                                </Typography>
+                                            </Stack>
+                                            <LinearProgress
                                                 aria-label={t('results.share.aria', {
                                                     vote,
                                                 })}
-                                                percent={percent}
-                                                showInfo={false}
-                                                size="small"
+                                                value={percent}
+                                                variant="determinate"
                                             />
-                                        </Flex>
-                                    </Col>
-                                </Row>
-                            );
-                        })}
-                    </Flex>
-                </Flex>
+                                        </Stack>
+                                    </Stack>
+                                );
+                            })}
+                        </Stack>
+                    </Stack>
+                </CardContent>
             </Card>
 
-            <Modal
-                footer={
-                    <Flex gap={8} justify="space-between" wrap>
-                        <Button danger onClick={resetManualScore}>
-                            {t('results.resetScore')}
-                        </Button>
-                        <Space>
-                            <Button onClick={() => setIsManualEditOpen(false)}>
-                                {t('common.cancel')}
-                            </Button>
-                            <Button
-                                disabled={!manualScore.trim()}
-                                onClick={() => promptSaveEstimate(manualScore.trim())}
-                                type="primary"
-                            >
-                                {t('results.saveNext')}
-                            </Button>
-                        </Space>
-                    </Flex>
-                }
-                onCancel={() => setIsManualEditOpen(false)}
+            <Dialog
+                aria-labelledby="results-manual-score-title"
+                fullWidth
+                maxWidth="sm"
+                onClose={() => setIsManualEditOpen(false)}
                 open={isManualEditOpen && !roomState.isEnded}
-                title={t('results.custom.title')}
             >
-                <Flex gap={12} vertical>
-                    <Typography.Text type="secondary">
-                        {t('results.custom.body', { title: currentStory?.title ?? '' })}
-                    </Typography.Text>
+                <DialogTitle
+                    id="results-manual-score-title"
+                    sx={{
+                        alignItems: 'center',
+                        display: 'flex',
+                        gap: 1,
+                        justifyContent: 'space-between',
+                    }}
+                >
+                    {t('results.custom.title')}
+                    <IconButton
+                        aria-label={t('common.close')}
+                        onClick={() => setIsManualEditOpen(false)}
+                        size="small"
+                    >
+                        <CloseOutlined aria-hidden />
+                    </IconButton>
+                </DialogTitle>
+                <DialogContent>
+                    <Stack spacing={1.5}>
+                        <Typography color="text.secondary">
+                            {t('results.custom.body', { title: currentStory?.title ?? '' })}
+                        </Typography>
 
-                    <div>
-                        <label htmlFor="results-custom-score">{t('results.custom.label')}</label>
-                        <Input
-                            id="results-custom-score"
-                            onChange={(event) => setManualScore(event.target.value)}
-                            placeholder={t('results.custom.placeholder')}
-                            value={manualScore}
+                        <Stack spacing={0.5}>
+                            <label htmlFor="results-custom-score">
+                                {t('results.custom.label')}
+                            </label>
+                            <TextField
+                                fullWidth
+                                id="results-custom-score"
+                                onChange={(event) => setManualScore(event.target.value)}
+                                placeholder={t('results.custom.placeholder')}
+                                size="small"
+                                value={manualScore}
+                            />
+                        </Stack>
+
+                        <DeckChipPicker
+                            activeValue={manualScore}
+                            deck={roomState.activeDeck}
+                            onSelect={(value) => setManualScore(String(value))}
                         />
-                    </div>
+                    </Stack>
+                </DialogContent>
+                <DialogActions sx={{ flexWrap: 'wrap', justifyContent: 'space-between' }}>
+                    <Button color="error" onClick={resetManualScore} variant="outlined">
+                        {t('results.resetScore')}
+                    </Button>
+                    <Stack direction="row" spacing={1}>
+                        <Button onClick={() => setIsManualEditOpen(false)} variant="outlined">
+                            {t('common.cancel')}
+                        </Button>
+                        <Button
+                            disabled={!manualScore.trim()}
+                            onClick={() => promptSaveEstimate(manualScore.trim())}
+                            variant="contained"
+                        >
+                            {t('results.saveNext')}
+                        </Button>
+                    </Stack>
+                </DialogActions>
+            </Dialog>
 
-                    <DeckChipPicker
-                        activeValue={manualScore}
-                        deck={roomState.activeDeck}
-                        onSelect={(value) => setManualScore(String(value))}
-                    />
-                </Flex>
-            </Modal>
-
-            <Modal
-                okText={t('results.confirm.ok')}
-                onCancel={() => setIsConfirmOpen(false)}
-                onOk={confirmSaveEstimate}
+            <Dialog
+                aria-labelledby="results-confirm-title"
+                maxWidth="xs"
+                onClose={() => setIsConfirmOpen(false)}
                 open={isConfirmOpen && !roomState.isEnded}
-                title={t('results.confirm.title')}
             >
-                <Typography.Paragraph>{t('results.confirm.body')}</Typography.Paragraph>
-            </Modal>
+                <DialogTitle
+                    id="results-confirm-title"
+                    sx={{
+                        alignItems: 'center',
+                        display: 'flex',
+                        gap: 1,
+                        justifyContent: 'space-between',
+                    }}
+                >
+                    {t('results.confirm.title')}
+                    <IconButton
+                        aria-label={t('common.close')}
+                        onClick={() => setIsConfirmOpen(false)}
+                        size="small"
+                    >
+                        <CloseOutlined aria-hidden />
+                    </IconButton>
+                </DialogTitle>
+                <DialogContent>
+                    <Typography>{t('results.confirm.body')}</Typography>
+                </DialogContent>
+                <DialogActions>
+                    <Button onClick={() => setIsConfirmOpen(false)} variant="outlined">
+                        {t('common.cancel')}
+                    </Button>
+                    <Button onClick={confirmSaveEstimate} variant="contained">
+                        {t('results.confirm.ok')}
+                    </Button>
+                </DialogActions>
+            </Dialog>
+
+            {snack && (
+                <Snackbar
+                    anchorOrigin={{ horizontal: 'center', vertical: 'top' }}
+                    autoHideDuration={SNACK_DURATION}
+                    onClose={() => setSnack(null)}
+                    open
+                >
+                    <Alert onClose={() => setSnack(null)} severity={snack.severity}>
+                        {snack.text}
+                    </Alert>
+                </Snackbar>
+            )}
         </>
     );
 };

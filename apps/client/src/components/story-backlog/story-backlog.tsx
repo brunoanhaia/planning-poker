@@ -508,12 +508,13 @@ export const StoryBacklog: React.FC = () => {
             </Card>
 
             <Dialog
+                aria-labelledby="backlog-edit-title"
                 fullWidth
                 maxWidth="sm"
                 onClose={closeScoreDraft}
                 open={Boolean(scoreDraft) && !roomState.isEnded}
             >
-                <DialogTitle>{t('backlog.edit.title')}</DialogTitle>
+                <DialogTitle id="backlog-edit-title">{t('backlog.edit.title')}</DialogTitle>
                 <DialogContent>
                     <Stack spacing={1.5}>
                         <Typography color="text.secondary">
@@ -569,12 +570,13 @@ export const StoryBacklog: React.FC = () => {
             </Dialog>
 
             <Dialog
+                aria-labelledby="backlog-import-title"
                 fullWidth
                 maxWidth="sm"
                 onClose={() => setIsBulkOpen(false)}
                 open={isBulkOpen && !roomState.isEnded}
             >
-                <DialogTitle>{t('backlog.import.title')}</DialogTitle>
+                <DialogTitle id="backlog-import-title">{t('backlog.import.title')}</DialogTitle>
                 <DialogContent>
                     <Stack spacing={1.5}>
                         <Typography color="text.secondary">{t('backlog.import.hint')}</Typography>
@@ -609,11 +611,12 @@ export const StoryBacklog: React.FC = () => {
             </Dialog>
 
             <Dialog
+                aria-labelledby="backlog-change-title"
                 maxWidth="xs"
                 onClose={() => setPendingStoryIndex(null)}
                 open={pendingStoryIndex !== null && !roomState.isEnded}
             >
-                <DialogTitle>{t('backlog.change.title')}</DialogTitle>
+                <DialogTitle id="backlog-change-title">{t('backlog.change.title')}</DialogTitle>
                 <DialogContent>
                     <Typography>{t('backlog.change.body')}</Typography>
                 </DialogContent>

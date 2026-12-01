@@ -66,6 +66,7 @@ export default defineConfig({
                 {
                     items: [
                         { slug: 'onboarding', label: 'Onboarding' },
+                        { slug: 'visual-theme', label: 'Visual theme' },
                         { slug: 'testing-strategy', label: 'Testing strategy' },
                         { slug: 'adding-a-language', label: 'Adding a language' },
                         { slug: 'decisions', label: 'Decisions' },

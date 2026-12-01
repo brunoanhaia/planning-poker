@@ -14,7 +14,7 @@ Executable config outranks prose, including this file: when a script or `tsconfi
 
 npm workspaces monorepo:
 
-- `apps/client` — React 19 + Vite + Ant Design 6, package name `@planitpoker/client`
+- `apps/client` — React 19 + Vite + MUI 9, package name `@planitpoker/client`
 - `apps/server` — Node + Express + native `ws`, package name `@planitpoker/server`
 - `apps/e2e` — Playwright + Axe-core, package name `@planitpoker/e2e`
 - `apps/docs` — Astro/Starlight site that renders `docs/` for humans, package name `@planitpoker/docs`
@@ -159,18 +159,16 @@ Project conventions previously in GEMINI.md:
   attachment endpoint. Never commit images to the repository.
   If the user asks for a text-only description, skip the screenshots through that exception.
 
-## Styling (Ant Design only)
+## Styling (MUI only)
 
-> **Migration in progress (#112):** the client is moving to MUI with the shadcn dark theme (direction A) on the `feat/mui-replatform` branch. MUI code is the target; Ant Design code is legacy until the replatform completes. New screens use `apps/client/src/theme/theme.ts`; do not add new Ant Design components. This note disappears when the replatform lands on `main`.
-
-The client is styled exclusively with [Ant Design](https://ant.design) 6 components. There are no CSS files, CSS Modules, `*.theme.ts` files, or CSS-in-JS layers, and no `styled()` wrappers.
+The client is styled exclusively with [MUI](https://mui.com/material-ui/) 9 components and its `createTheme` tokens. There are no CSS files, CSS Modules or `styled()` wrappers; Emotion is the one documented CSS-in-JS engine, and it is reached only through `createTheme`.
 
 ### Structure
 
 ```text
 apps/client/src/
-├── app/app.tsx                     # I18nProvider + ConfigProvider + AntApp + SocketProvider
-├── theme/app-theme.ts              # the only ConfigProvider config in the repo
+├── app/app.tsx                     # I18nProvider + ThemeProvider + CssBaseline + SocketProvider
+├── theme/theme.ts                  # the only createTheme config in the repo
 ├── i18n/                           # dictionary.ts (en + pt-BR: Brazilian Portuguese), provider, useTranslation
 ├── context/socket-context/         # socket-context.ts, socket-provider.tsx, use-socket.ts
 ├── utils/                          # bulk-import.ts, estimation-stats.ts
@@ -184,29 +182,26 @@ apps/client/src/
 
 ### Rules
 
-1. **All theming goes through `theme/app-theme.ts`.** It is the single `ConfigProvider` configuration and the only place `ThemeConfig` is authored.
-2. **Component-scoped overrides must not leak.** A `theme.components.<Name>` entry is only allowed when the fix applies to every instance of that Ant Design component, and must be documented at the config site.
-3. **Read the active theme in components with `theme.useToken()`** — never hard-code a colour. Tokens like `colorBgContainer`, `colorSplit` and `colorPrimary` are how a component adapts to the light/dark scheme.
-   If a token is missing, add it to `app-theme.ts`; that is the exception.
-4. **Prefer Ant Design primitives over hand-rolled markup**: `Flex`/`Space`/`Row`+`Col` for layout, `Card`, `Typography`, `Tag`, `Badge`, `Statistic`, `Progress`, `Modal`, `Tabs`, `Select`, `Switch`, `Empty`.
-5. **`style` is for layout only** — padding, gaps, min-width, flex. Colour and decoration come from components and tokens.
-6. **Never absolutely position sibling content.** Columns are real grid/flex tracks; long text uses `Typography.Text ellipsis`, so it truncates instead of pushing or covering a neighbour.
+1. **All theming goes through `theme/theme.ts`.** `createAppTheme(mode)` is the single `createTheme` call and the only place palette, typography, shape and component overrides are authored.
+2. **Component-scoped overrides must not leak.** A `components.Mui<Name>` entry is only allowed when the fix applies to every instance of that component, and must be documented at the config site.
+3. **Read the active theme in components with `useTheme()`** — never hard-code a colour. Tokens like `palette.background.paper`, `palette.divider` and `palette.primary.main` are how a component adapts to the light/dark scheme.
+   If a token is missing, add it to `theme.ts`; that is the exception.
+4. **Prefer MUI primitives over hand-rolled markup**: `Stack`/`Box`/`Grid` for layout, `Card`, `Typography`, `Chip`, `Badge`, `Dialog`, `Tabs`, `Menu`, `TextField`, `Switch`, `LinearProgress`.
+5. **`sx` is for layout only** — padding, gaps, min-width, flex. Colour and decoration come from components and theme tokens.
+6. **Never absolutely position sibling content.** Columns are real grid/flex tracks; long text uses `Typography noWrap` inside a `Tooltip`, so it truncates instead of pushing or covering a neighbour.
 
-    Tooltips and modal layers are the exception, because Ant Design positions those itself. `Layout.Header` is not used for the app bar: its fixed 64px height overflows once the bar wraps.
+    Tooltips and modal layers are the exception, because MUI positions those itself.
 
-7. **Colour contrast must clear WCAG (Web Content Accessibility Guidelines) AA (4.5:1)**, and Ant Design's stock palettes are no exception. They fail in four places:
+7. **Colour contrast must clear WCAG (Web Content Accessibility Guidelines) AA (4.5:1 text, 3:1 for focus rings and control borders)**, and the shadcn stock palette is no exception. Two stock values fail and must not be restored:
 
-    - the dark description text (`4.42:1`)
-    - the selected tab label (`3.55:1` / `4.10:1`)
-    - white text on the light primary button (`4.10:1`)
-    - every coloured `Tag` in light mode (`2.20:1`–`3.37:1`)
+    - the dark input border (`rgba(250,250,250,0.15)`) composites to `1.56:1` — the theme uses `#6b6b6b` (`3.32:1`);
+    - the light focus ring (`#a1a1aa`) measures `2.58:1` on white — the theme uses `#71717a` (`4.88:1`).
 
-    The overrides in `app-theme.ts` and the use of `Badge status` instead of coloured tags exist for exactly this reason.
-    Do not "restore" the stock values; the one exception is a palette Ant Design has already fixed upstream.
+    The measured pairs live in `theme.test.ts`; a change to a palette value must keep them green.
 
-8. **No deprecated Ant Design APIs.** antd 6.6 deprecates `List` (use `Listy` or flex rows), `Space.direction` (use `orientation`), `Alert.message` (use `title`), `Progress.trailColor` and `Dropdown.dropdownRender`. `List` is deliberately not used: `Listy` is a virtual list and the rosters are 2–20 rows.
+8. **No deprecated MUI APIs.** MUI 9 removed the legacy `Grid` `item`/`container` props (use `size`), `Hidden`, and the `components`/`componentsProps` naming (use `slots`/`slotProps`). The app uses `TextField` instead of `Input` for labelled fields and `LinearProgress` instead of the removed `Progress`.
 9. **If a tool call to `create_file` fails, scaffold the file with a terminal heredoc.**
-10. **Icons** come from `@ant-design/icons`. Decorative icons inside an interactive control need `aria-hidden` (or the control needs an explicit `aria-label`) so they stay out of the accessible name.
+10. **Icons** still come from `@ant-design/icons` (plain SVG components, not Ant Design widgets); they are the only package from that family left in the client. Decorative icons inside an interactive control need `aria-hidden` (or the control needs an explicit `aria-label`) so they stay out of the accessible name.
 11. **No hard-coded copy in components.** Every user-visible string is a key in the JSON catalogs (`apps/client/src/assets/locales/<code>.json`), read through `useTranslation()`.
 
     `Dictionary` is derived from the English catalog, so an untranslated key fails `tsc`. Use the library's interpolation defaults (`{{name}}`) instead of formatting strings by hand.
@@ -219,20 +214,22 @@ apps/client/src/
 
 13. **New languages are data, not code.** English is inline (it is the fallback) and so is Brazilian Portuguese; every other catalog lives in `assets/locales/<code>.json`, is registered in `LOCALE_LOADERS`, and ships as its own chunk.
 
-    To add a language, add the code to `Language`/`LANGUAGES` in `apps/client/src/i18n/languages.ts` and the Ant Design locale in `app/app.tsx`. Add the native name under `language.<code>` everywhere.
+    To add a language, add the code to `Language`/`LANGUAGES` in `apps/client/src/i18n/languages.ts`. Add the native name under `language.<code>` everywhere.
     The folder is excluded from the Sonar scan as a whole, so keep it JSON-only; the client i18n spec enforces that.
 
 14. **Language changes never reconnect the socket.** They do re-translate notices: the handlers store the raw notice (`ErrorCode`, dictionary key or server message).
 
     `SocketProvider` translates it while building the context value. The exception is an explicit reconnect after the socket closes.
 
-    `t` is bound to the active language, so that memo recomputes. The choice persists under `planit_language`, is read once before anything writes to it, and drives `ConfigProvider locale`.
+    `t` is bound to the active language, so that memo recomputes. The choice persists under `planit_language`, is read once before anything writes to it, and drives the catalogs.
 
 ### Verification
 
 - `apps/e2e/tests/overlap-axe.spec.ts` is the styling safety net: 4 viewports × 2 colour schemes × 3 states (lobby, room, revealed results), asserting **zero** axe `wcag2a`/`wcag2aa` violations and **zero** overlapping text or interactive elements.
+- `apps/e2e/tests/design-tokens.spec.ts` is the theme gate: keyboard focus on a button, an input, a tab and the switch, measuring the indicator against the resolved background in both schemes (≥3:1 ring, ≥4.5:1 label).
+- `apps/client/src/theme/theme.test.ts` pins the palette pairs; a colour change must keep it green.
 - Any layout or colour change needs the full e2e suite from the command reference.
-- Restart the Vite dev server after moving or recreating files — a long-lived server can hold a stale module graph and serve a blank page to tests.
+- Restart the Vite dev server after moving or recreating files — a long-lived server can hold a stale module graph and serve a blank page to tests. A large batch of component moves makes this mandatory, not advisory.
 
 ## Tools: Skills and Playbooks
 
@@ -243,7 +240,6 @@ Custom skills live in `.agents/skills/` and custom rules in `.agents/rules/`. On
 - Skills are loaded **on demand**: the `description` is matched against the request, and the full `SKILL.md` is read only on a hit.
   The directory name must match the frontmatter `name`; a mismatch is an exception the loader does not tolerate, so rename one of them.
     - UI / architecture: `accessible-ui-components`, `isolated-component-design`, `modular-css-architecture`, `react-clean-architecture`
-    - UI / Ant Design 6: `ant-design` (decision guide for tokens, theming, a11y, migration) and `antd` (offline `@ant-design/cli` lookups; needs `npm i -g @ant-design/cli`)
     - Code quality: `clean-code-refactoring`
     - Typing: `typescript-advanced-types` (generics and conditional types for the shared socket contract)
     - Testing: `playwright-best-practices` (E2E including axe and WebSockets) and `vitest`
@@ -273,7 +269,7 @@ Each third-party skill is pinned in `skills-lock.json` by `commit` and `computed
 - `.github/workflows/skills-lock.yml` fails when a vendored folder no longer matches its hash.
 - Editing a `SKILL.md` by hand needs a matching lockfile update, not just the file change.
 
-Version alignment matters: `ant-design` targets antd 6.x and React 18–19, `vitest` is generated from Vitest 5.1, and `antd` reads its metadata offline, so re-check a recommendation against the installed version before applying it.
+Version alignment matters: `vitest` is generated from Vitest 5.1, and the React skills assume React 18+; re-check a recommendation against the installed version before applying it.
 
 ### Rule Playbooks
 

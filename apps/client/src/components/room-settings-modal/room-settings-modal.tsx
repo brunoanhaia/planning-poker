@@ -135,8 +135,15 @@ export const RoomSettingsModal: React.FC<RoomSettingsModalProps> = ({ onClose, o
 
     return (
         <>
-            <Dialog fullWidth maxWidth="sm" onClose={handleCancel} open={open}>
+            <Dialog
+                aria-labelledby="room-settings-dialog-title"
+                fullWidth
+                maxWidth="sm"
+                onClose={handleCancel}
+                open={open}
+            >
                 <DialogTitle
+                    id="room-settings-dialog-title"
                     sx={{
                         alignItems: 'center',
                         display: 'flex',
@@ -327,8 +334,14 @@ export const RoomSettingsModal: React.FC<RoomSettingsModalProps> = ({ onClose, o
                 </DialogActions>
             </Dialog>
 
-            <Dialog onClose={() => setIsEndConfirmOpen(false)} open={open && isEndConfirmOpen}>
-                <DialogTitle>{t('settings.end.confirm')}</DialogTitle>
+            <Dialog
+                aria-labelledby="room-settings-end-confirm-title"
+                onClose={() => setIsEndConfirmOpen(false)}
+                open={open && isEndConfirmOpen}
+            >
+                <DialogTitle id="room-settings-end-confirm-title">
+                    {t('settings.end.confirm')}
+                </DialogTitle>
                 <DialogActions>
                     <Button onClick={() => setIsEndConfirmOpen(false)} variant="text">
                         {t('common.cancel')}

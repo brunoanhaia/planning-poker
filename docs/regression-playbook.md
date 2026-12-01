@@ -4,6 +4,8 @@ title: Regression playbook
 
 # Regression Playbook — PlanItPoker 1.0
 
+> **Last verified:** 2026-11-30 against commit `47e7d0f`.
+
 The release gate for this repository: the automated suites that must be green, the chaos
 experiments that prove the transport and deployment survive faults, and the exploratory
 charters that cover what no assertion owns. Run it before a release and after any change to
@@ -102,7 +104,7 @@ Charter results from the same run, measured against the compose stack:
   zero violations on the lobby and on a live room, and `overlap-axe` covers eight (320 px–4K)
   viewports in two colour schemes.
 - F4 keyboard-only create (`Tab` to the submit button, `Enter`) enters a room; focus is
-  visible on every button and tab stop (3 px outline or Ant Design shadow ring);
+  visible on every button and tab stop (2px outline, offset 2px, `#71717a`);
   `Escape` closes the settings, bulk-import and breakdown dialogs; at 200 % zoom on a
   320 px viewport (160 CSS px) `scrollWidth` is 290 against `clientWidth` 160, which is
   the recorded zoom finding below.
@@ -166,7 +168,7 @@ retry.
 | F4  | Keyboard and zoom     | Browser + Axe                                                                   | Tab/Shift+Tab/Enter/Space/Escape through lobby → room → settings; 200 % zoom at 320 px; dark and light | focus order, dialogs, scrollWidth               | trap, lost focus or scroll blocks         |
 | F5  | Review                | `cr` (CodeRabbit)                                                               | review the branch diff                                                                                 | findings triaged against code                   | unauthenticated → BLOCKED, use `reviewer` |
 | F6  | GitHub-side scans     | Actions                                                                         | CodeQL and dependency-review run on PRs only                                                           | check names and conclusions                     | no PR → not run, never "passed"           |
-| F7  | Frontend static audit | Grep + role/state matrix                                                        | deprecated antd APIs, theme leaks, literal copy, role matrix, double-click/Escape/clipboard denial     | file:line findings, screenshots                 | any requirement or layout break blocks    |
+| F7  | Frontend static audit | Grep + role/state matrix                                                        | deprecated MUI APIs, theme leaks, literal copy, role matrix, double-click/Escape/clipboard denial      | file:line findings, screenshots                 | any requirement or layout break blocks    |
 
 F7 role matrix: host, co-admin, voter and spectator × lobby, voting, revealed, ended and
 reconnecting. A control that does not match the role, or a stale value after a transition,

@@ -4,7 +4,7 @@ title: Onboarding
 
 # Onboarding
 
-> **Last verified:** 2026-11-26 against commit `4dd98ef`.
+> **Last verified:** 2026-11-30 against commit `47e7d0f`.
 > The authoritative command list is [`TOOLS.md`](https://github.com/brunoanhaia/planning-poker/blob/main/TOOLS.md)
 > and the contribution process is
 > [`CONTRIBUTING.md`](https://github.com/brunoanhaia/planning-poker/blob/main/CONTRIBUTING.md);
@@ -61,8 +61,8 @@ baked in.
   package.
 - React components are presentation-only; logic lives in colocated hooks, one component per
   folder, kebab-case.
-- All styling through Ant Design tokens (`theme.useToken()`); no hand-rolled CSS, and colour
-  contrast must clear WCAG AA — the e2e axe gate asserts it on every layout change (see
-  [Testing Strategy](./testing-strategy.md)).
+- All styling through MUI theme tokens read with `useTheme()`; no hand-rolled CSS, and
+  colour comes from theme tokens only. Contrast must clear WCAG AA — the e2e axe gate
+  asserts it on every layout change (see [Testing Strategy](./testing-strategy.md)).
 - Real-time code keeps business logic out of socket listeners; thin forwarding is the only
   exception.

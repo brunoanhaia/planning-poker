@@ -311,7 +311,7 @@ Rules:
       between the check and the join.
 - [x] C4/C6 (lobby clarity): the two steps are numbered, the join example has the room-code
       length, colours have translated names and the preflight is announced. Control borders
-      clear 3:1 and placeholders 4.5:1 in both schemes; covered by `app-theme.test.ts`,
+      clear 3:1 and placeholders 4.5:1 in both schemes; covered by `theme.test.ts`,
       `home.test.tsx`, `participant-profile.test.tsx` and `join-session-form.test.tsx`.
 - [ ] C3: public-origin health contract and deployment smoke.
 - [ ] C4/C6: setup discovery, keyboard journeys and per-state axe.

@@ -195,8 +195,8 @@ test.describe('Chaos Network & WebSocket Interception', () => {
 
             await expect(adminPage.locator('li').filter({ hasText: 'Voter 1' })).toHaveCount(1);
             const votersStat = adminPage
-                .locator('.results-panel .ant-statistic')
-                .filter({ hasText: 'Voters' });
+                .locator('.results-panel')
+                .getByRole('group', { name: 'Voters' });
             await expect(votersStat.getByText('1')).toBeVisible();
 
             // A stale action after the reveal is rejected, and the rejection has
@@ -273,7 +273,7 @@ test.describe('Chaos Network & WebSocket Interception', () => {
 
             const resultsPanel = adminPage.locator('.results-panel');
             await expect(resultsPanel).toBeVisible({ timeout: 15000 });
-            const votersStat = resultsPanel.locator('.ant-statistic').filter({ hasText: 'Voters' });
+            const votersStat = resultsPanel.getByRole('group', { name: 'Voters' });
             await expect(votersStat.getByText('1')).toBeVisible({ timeout: 15000 });
         } finally {
             await closeSessions([

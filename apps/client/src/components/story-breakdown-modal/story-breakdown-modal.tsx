@@ -25,6 +25,7 @@ export const StoryBreakdownModal: React.FC<{ onClose: () => void; story: null | 
 
     return (
         <Dialog
+            aria-labelledby="breakdown-title"
             fullWidth
             maxWidth={false}
             onClose={onClose}
@@ -32,6 +33,7 @@ export const StoryBreakdownModal: React.FC<{ onClose: () => void; story: null | 
             sx={{ '& .MuiDialog-paper': { maxWidth: DIALOG_MAX_WIDTH } }}
         >
             <DialogTitle
+                id="breakdown-title"
                 sx={{
                     alignItems: 'center',
                     display: 'flex',

@@ -4,7 +4,7 @@ title: Requirements trace
 
 # Requirements Trace
 
-> **Last verified:** 2026-11-28 against commit `26c9861`.
+> **Last verified:** 2026-11-30 against commit `47e7d0f`.
 > The numbered, canonical list is
 > [`requirements.md`](https://github.com/brunoanhaia/planning-poker/blob/main/requirements.md)
 > in the repository. This page maps every requirement to the docs pages that document it, so
@@ -58,7 +58,7 @@ backs. Run the same check locally with `npm run trace:check`.
 | 3     | Heartbeat detection of dead connections                                     | [Architecture Overview](./architecture-overview.md), [Real Time Protocol](./real-time-protocol.md)           |
 | 4–5   | zod validation, strict typing, no `any`                                     | [Real Time Protocol](./real-time-protocol.md), [Onboarding](./onboarding.md)                                 |
 | 6–7   | Unit, e2e, a11y coverage; modular architecture                              | [Testing Strategy](./testing-strategy.md), [Architecture Overview](./architecture-overview.md)               |
-| 8     | Ant Design only, centralized theme                                          | [Decisions](./decisions.md), [Onboarding](./onboarding.md)                                                   |
+| 8     | MUI only, centralized theme                                                 | [Visual theme](./visual-theme.md), [Decisions](./decisions.md), [Onboarding](./onboarding.md)                |
 | 9–10  | Documentation kept current; containers                                      | this site, [Deploy with Docker](./deploy-with-docker.md)                                                     |
 | 11–13 | HTTP hardening, frame cap, explicit proxy trust                             | [Security Model](./security-model.md), [Deploy with Docker](./deploy-with-docker.md)                         |
 | 14–15 | Bounded memory; auditability without participant data                       | [Limits and Ceilings](./limits-and-ceilings.md), [Operations Runbook](./operations-runbook.md)               |

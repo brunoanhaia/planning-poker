@@ -8,20 +8,6 @@
       "skillPath": "skills/accessibility/SKILL.md",
       "computedHash": "c668809f5df57feb87cc06f1bc37fb340d1d92e26bacb6edbeab9258d22e76a5"
     },
-    "ant-design": {
-      "source": "ant-design/antd-skill",
-      "commit": "e65d2d3da9a2a129885131f5aeffe2c9037f83cb",
-      "sourceType": "github",
-      "skillPath": "skills/ant-design/SKILL.md",
-      "computedHash": "dafacb3003b3e1ac788ad521ab5d3c17521b435350016aa692e5eda07a390ac9"
-    },
-    "antd": {
-      "source": "ant-design/antd-skill",
-      "commit": "e65d2d3da9a2a129885131f5aeffe2c9037f83cb",
-      "sourceType": "github",
-      "skillPath": "skills/antd/SKILL.md",
-      "computedHash": "8fbc642688c38278da459cda82863ac7d97a0b89e98aff4260a9fa3ae909c6b1"
-    },
     "autofix": {
       "source": "coderabbitai/skills",
       "sourceType": "github",

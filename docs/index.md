@@ -22,6 +22,7 @@ The interface ships in English, Brazilian Portuguese and Spanish, works from 320
 | Close a room and export results | [Session Summary and Export](./session-summary-and-export.md)                                |
 | Fix something that went wrong   | [Troubleshooting](./troubleshooting.md)                                                      |
 | Understand the architecture     | [Architecture Overview](./architecture-overview.md)                                          |
+| Understand the visual theme     | [Visual theme](./visual-theme.md)                                                            |
 | Read the wire protocol          | [Real Time Protocol](./real-time-protocol.md)                                                |
 | Know the limits                 | [Limits and Ceilings](./limits-and-ceilings.md)                                              |
 | Deploy and operate it           | [Deploy with Docker](./deploy-with-docker.md), [Operations Runbook](./operations-runbook.md) |

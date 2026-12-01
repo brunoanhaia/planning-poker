@@ -7,14 +7,6 @@ import * as SocketContextModule from '../../context/socket-context/use-socket';
 import { createMockSocketValue } from '../../tests/socket-context.mock';
 import { StoryBacklog } from './story-backlog';
 
-// The real modal keeps its content mounted while the leave animation runs,
-// which jsdom never completes. Shared helper renders only the open modal.
-vi.mock('antd', async (importOriginal) => {
-    const actual = await importOriginal<typeof import('antd')>();
-    const { withOpenOnlyModal } = await import('../../tests/antd-modal-mock');
-    return withOpenOnlyModal(actual);
-});
-
 // The capacity tests only need the boundary, not 200 rendered Ant Design rows.
 // The real ceiling stays enforced and tested on the server.
 vi.mock('@planitpoker/shared', async (importOriginal) => {
