@@ -1,5 +1,9 @@
 import { DownOutlined, UpOutlined } from '@ant-design/icons';
-import { Button, Card, Empty, Flex, Typography } from 'antd';
+import Button from '@mui/material/Button';
+import Card from '@mui/material/Card';
+import CardContent from '@mui/material/CardContent';
+import Stack from '@mui/material/Stack';
+import Typography from '@mui/material/Typography';
 import React, { useRef, useState } from 'react';
 
 import { useSocket } from '../../context/socket-context/use-socket';
@@ -44,7 +48,7 @@ export const ParticipantsPanel: React.FC = () => {
     const { clearOfflineParticipants, currentUserId, isAdmin, isHost, roomState } = useSocket();
     const { t } = useTranslation();
     const [isOfflineOpen, setIsOfflineOpen] = useState(false);
-    const titleRef = useRef<HTMLElement>(null);
+    const titleRef = useRef<HTMLSpanElement>(null);
 
     if (!roomState) {
         return null;
@@ -80,86 +84,95 @@ export const ParticipantsPanel: React.FC = () => {
     };
 
     return (
-        <Card
-            styles={{ body: { padding: 0 } }}
-            title={
-                <Typography.Text id="participants-title" ref={titleRef} tabIndex={-1}>
+        <Card>
+            <CardContent sx={{ p: 0, '&:last-child': { pb: 0 } }}>
+                <Typography
+                    component="span"
+                    id="participants-title"
+                    ref={titleRef}
+                    sx={{ display: 'block', fontWeight: 600, px: 2, pt: 2 }}
+                    tabIndex={-1}
+                    variant="subtitle1"
+                >
                     {hasLeftParticipants
                         ? t('participants.title.online', {
                               online: onlineParticipants.length,
                               total: participants.length,
                           })
                         : t('participants.title', { total: participants.length })}
-                </Typography.Text>
-            }
-        >
-            <span aria-live="polite" role="status" style={VISUALLY_HIDDEN_STYLE}>
-                {hasLeftParticipants
-                    ? t('participants.leftStatus', { count: offlineParticipants.length })
-                    : ''}
-            </span>
+                </Typography>
 
-            {participants.length === 0 ? (
-                <div style={{ padding: EMPTY_STATE_PADDING }}>
-                    <Empty
-                        description={t('participants.empty')}
-                        image={Empty.PRESENTED_IMAGE_SIMPLE}
-                    />
-                </div>
-            ) : (
-                <Flex vertical>
-                    {onlineParticipants.length > 0 && (
-                        <Flex component="ul" style={ROSTER_LIST_STYLE} vertical>
-                            {onlineParticipants.map(renderRow)}
-                        </Flex>
-                    )}
+                <span aria-live="polite" role="status" style={VISUALLY_HIDDEN_STYLE}>
+                    {hasLeftParticipants
+                        ? t('participants.leftStatus', { count: offlineParticipants.length })
+                        : ''}
+                </span>
 
-                    {hasLeftParticipants && (
-                        <Flex vertical>
-                            <Flex
-                                align="center"
-                                gap={8}
-                                justify="space-between"
-                                style={{ padding: `0 ${OFFLINE_SECTION_PADDING}px` }}
-                                wrap
-                            >
-                                <Button
-                                    aria-expanded={isOfflineOpen}
-                                    icon={
-                                        isOfflineOpen ? (
-                                            <UpOutlined aria-hidden />
-                                        ) : (
-                                            <DownOutlined aria-hidden />
-                                        )
-                                    }
-                                    onClick={() => setIsOfflineOpen((previous) => !previous)}
-                                    type="text"
+                {participants.length === 0 ? (
+                    <Stack sx={{ alignItems: 'center', p: `${EMPTY_STATE_PADDING}px` }}>
+                        <Typography color="text.secondary" variant="body2">
+                            {t('participants.empty')}
+                        </Typography>
+                    </Stack>
+                ) : (
+                    <Stack>
+                        {onlineParticipants.length > 0 && (
+                            <Stack component="ul" sx={ROSTER_LIST_STYLE}>
+                                {onlineParticipants.map(renderRow)}
+                            </Stack>
+                        )}
+
+                        {hasLeftParticipants && (
+                            <Stack>
+                                <Stack
+                                    direction="row"
+                                    spacing={1}
+                                    sx={{
+                                        alignItems: 'center',
+                                        flexWrap: 'wrap',
+                                        justifyContent: 'space-between',
+                                        px: `${OFFLINE_SECTION_PADDING}px`,
+                                    }}
+                                    useFlexGap
                                 >
-                                    {t('participants.left', {
-                                        count: offlineParticipants.length,
-                                    })}
-                                </Button>
-                                {isAdmin && isOfflineOpen && (
                                     <Button
-                                        danger
-                                        onClick={handleClearOffline}
-                                        size="small"
-                                        type="link"
+                                        aria-expanded={isOfflineOpen}
+                                        onClick={() => setIsOfflineOpen((previous) => !previous)}
+                                        startIcon={
+                                            isOfflineOpen ? (
+                                                <UpOutlined aria-hidden />
+                                            ) : (
+                                                <DownOutlined aria-hidden />
+                                            )
+                                        }
+                                        variant="text"
                                     >
-                                        {t('participants.clearOffline')}
+                                        {t('participants.left', {
+                                            count: offlineParticipants.length,
+                                        })}
                                     </Button>
-                                )}
-                            </Flex>
+                                    {isAdmin && isOfflineOpen && (
+                                        <Button
+                                            color="error"
+                                            onClick={handleClearOffline}
+                                            size="small"
+                                            variant="text"
+                                        >
+                                            {t('participants.clearOffline')}
+                                        </Button>
+                                    )}
+                                </Stack>
 
-                            {isOfflineOpen && (
-                                <Flex component="ul" style={ROSTER_LIST_STYLE} vertical>
-                                    {offlineParticipants.map(renderRow)}
-                                </Flex>
-                            )}
-                        </Flex>
-                    )}
-                </Flex>
-            )}
+                                {isOfflineOpen && (
+                                    <Stack component="ul" sx={ROSTER_LIST_STYLE}>
+                                        {offlineParticipants.map(renderRow)}
+                                    </Stack>
+                                )}
+                            </Stack>
+                        )}
+                    </Stack>
+                )}
+            </CardContent>
         </Card>
     );
 };
