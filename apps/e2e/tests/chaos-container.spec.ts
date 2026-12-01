@@ -59,8 +59,8 @@ test.describe('Deployment chaos', () => {
             await expect(adminPage.getByText('Voter 1', { exact: true })).toHaveCount(1);
             await expect(
                 adminPage
-                    .locator('.results-panel .ant-statistic')
-                    .filter({ hasText: 'Average' })
+                    .locator('.results-panel')
+                    .getByRole('group', { name: 'Average' })
                     .getByText('5.0')
             ).toBeVisible();
         } finally {

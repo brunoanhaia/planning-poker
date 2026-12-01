@@ -32,8 +32,8 @@ const VIEWPORTS: ViewportConfig[] = [
 /** Both design-token schemes the application ships, exercised on every viewport. */
 const COLOR_MODES = ['dark', 'light'] as const;
 
-/** Ant Design's form item wrapper, whose label is defined to sit with its control. */
-const FORM_ITEM_SELECTOR = '.ant-form-item';
+/** MUI's form control wrapper, whose label is defined to sit with its control. */
+const FORM_ITEM_SELECTOR = '.MuiFormControl-root';
 
 /** Whether the element paints a box: a hidden or empty element cannot overlap. */
 const isVisibleElement = (element: Element): boolean => {

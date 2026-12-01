@@ -4,7 +4,7 @@ title: Decisions
 
 # Decisions
 
-> **Last verified:** 2026-11-28 against commit `26c9861`.
+> **Last verified:** 2026-11-30 against commit `47e7d0f`.
 > Short records of the choices that shaped the system — each entry says what was chosen, why,
 > and what it costs. The code comments cited below are the primary sources.
 
@@ -95,3 +95,17 @@ resolves the source through `paths`.
 **Why:** the runtime contract is exactly what was built, not what happens to be on disk.
 **Cost:** `npm run build:shared` after any contract change — the number-one onboarding trap,
 called out on [Onboarding](./onboarding.md).
+
+## MUI with the shadcn dark theme (supersedes Ant Design)
+
+**Decision:** the client renders exclusively with MUI 9 wearing the shadcn dark theme
+(direction A): the primary is the light neutral, so the primary button is white with dark
+text, colour appears only where it carries data — the vote histogram, role chips and
+semantic states — and elevation and ripple stay native MUI. The replatform happened in #112;
+the palette, the measured contrast pairs and the verification gates are on
+[Visual theme](./visual-theme.md).
+**Why:** one component system with a central `createTheme`, contrast fixed once instead of
+per page, and no second styling engine in the bundle.
+**Cost:** the inherited stock shadcn values that fail WCAG had to be corrected in
+`theme/theme.ts`, and every layout change still has to keep the axe gate green — [Testing
+Strategy](./testing-strategy.md).

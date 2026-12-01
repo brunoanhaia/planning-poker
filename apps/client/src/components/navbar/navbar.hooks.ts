@@ -1,12 +1,11 @@
 import { EyeInvisibleOutlined, EyeOutlined, MoonOutlined, SunOutlined } from '@ant-design/icons';
 import { Participant, RoomState } from '@planitpoker/shared';
-import { App as AntApp } from 'antd';
 import React, { useState } from 'react';
 
 import { useSocket } from '../../context/socket-context/use-socket';
 import { Translate } from '../../i18n/i18n-context';
 import { useTranslation } from '../../i18n/use-translation';
-import { ColorMode } from '../../theme/app-theme';
+import { ColorMode } from '../../theme/theme';
 import { copyText } from '../../utils/clipboard';
 
 /** Builds the deep link another browser can use to join this room. */
@@ -16,6 +15,12 @@ const buildInviteLink = (roomId: string): string => `${window.location.origin}/#
 interface NavbarIconLabel {
     icon: React.ReactNode;
     label: string;
+}
+
+/** A copy-to-clipboard report shown in the bar's local snackbar. */
+export interface NavbarSnack {
+    severity: 'error' | 'success';
+    text: string;
 }
 
 /** Toggle that flips the application to the opposite colour scheme. */
@@ -43,6 +48,7 @@ const getSpectatorHint = (user: Participant | undefined, t: Translate): NavbarIc
 /** Everything the bar renders, plus the actions it dispatches. */
 export interface NavbarModel {
     closeRename: () => void;
+    closeSnack: () => void;
     colorModeToggle: NavbarIconLabel;
     handleCopyLink: () => Promise<void>;
     isAdmin: boolean;
@@ -54,6 +60,7 @@ export interface NavbarModel {
     roomState: RoomState | null;
     saveRename: () => void;
     setNewTitle: (title: string) => void;
+    snack: NavbarSnack | null;
     spectatorHint: NavbarIconLabel | null;
     toggleSpectator: () => void;
 }
@@ -71,9 +78,9 @@ export const useNavbar = (colorMode: ColorMode): NavbarModel => {
     const { currentUserId, isAdmin, leaveRoom, roomState, toggleSpectator, updateRoomTitle } =
         useSocket();
     const { t } = useTranslation();
-    const { message } = AntApp.useApp();
     const [isEditingTitle, setIsEditingTitle] = useState(false);
     const [newTitle, setNewTitle] = useState('');
+    const [snack, setSnack] = useState<null | NavbarSnack>(null);
 
     const currentUser = roomState?.participants.find((p) => p.id === currentUserId);
 
@@ -84,12 +91,14 @@ export const useNavbar = (colorMode: ColorMode): NavbarModel => {
         const copied = await copyText(buildInviteLink(roomState.id));
 
         if (copied) {
-            message.success(t('nav.copy.success'));
+            setSnack({ severity: 'success', text: t('nav.copy.success') });
             return;
         }
 
-        message.error(t('nav.copy.error'));
+        setSnack({ severity: 'error', text: t('nav.copy.error') });
     };
+
+    const closeSnack = (): void => setSnack(null);
 
     const openRename = (): void => {
         if (!isAdmin || !roomState) {
@@ -110,6 +119,7 @@ export const useNavbar = (colorMode: ColorMode): NavbarModel => {
 
     return {
         closeRename,
+        closeSnack,
         colorModeToggle: getColorModeToggle(colorMode, t),
         handleCopyLink,
         isAdmin,
@@ -121,6 +131,7 @@ export const useNavbar = (colorMode: ColorMode): NavbarModel => {
         roomState,
         saveRename,
         setNewTitle,
+        snack,
         spectatorHint: getSpectatorHint(currentUser, t),
         toggleSpectator,
     };

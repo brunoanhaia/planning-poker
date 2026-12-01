@@ -42,8 +42,8 @@ The decisions behind the stack — proxy trust, TLS, the hosted split — are do
 
 ## Monorepo structure
 
-- **`apps/client`** — the frontend: React 19 + Vite + Ant Design 6, styled exclusively through
-  design tokens.
+- **`apps/client`** — the frontend: React 19 + Vite + MUI 9, styled exclusively through a
+  single theme.
 - **`apps/server`** — the backend: Node + Express + native `ws`, rooms held in memory.
 - **`apps/e2e`** — Playwright + Axe-core: end-to-end flows and the zero-violation accessibility
   gate.

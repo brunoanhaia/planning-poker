@@ -4,9 +4,9 @@ title: Adding a language
 
 # Adding a Language
 
-> **Last verified:** 2026-11-26 against commit `4dd98ef`.
+> **Last verified:** 2026-11-30 against commit `47e7d0f`.
 
-A language is data, not code — five small edits and the test suite enforces the rest.
+A language is data, not code — four small edits and the test suite enforces the rest.
 
 ## The architecture in one paragraph
 
@@ -31,9 +31,7 @@ choice persists in `localStorage` under `planit_language`.
    `apps/client/src/i18n/languages.ts` (the order there is the picker's order), to
    `LANGUAGE_SHORT_LABELS` in the same file (a `Record<Language, string>` — the build
    fails without the entry), and to `LOCALE_LOADERS` in `i18n/dictionary.ts`.
-4. **Ant Design's own locale.** Import the matching `antd/locale/<locale>` pack and map it in
-   `ANT_LOCALES` in `app/app.tsx`, so DatePickers and friends follow the language too.
-5. **Name it everywhere.** Add the native name under `language.<code>` in **every** catalog —
+4. **Name it everywhere.** Add the native name under `language.<code>` in **every** catalog —
    including English and Brazilian Portuguese, which are inline.
 
 Then run the client tests: the key-set spec, the plural spec and the provider spec fail

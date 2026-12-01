@@ -1,20 +1,11 @@
 import { RoomState } from '@planitpoker/shared';
-import { fireEvent, render } from '@testing-library/react';
-import { App as AntApp } from 'antd';
+import { fireEvent, render, waitFor } from '@testing-library/react';
 import React from 'react';
 import { describe, expect, it, vi } from 'vitest';
 
 import * as SocketContextModule from '../../context/socket-context/use-socket';
 import { createMockSocketValue } from '../../tests/socket-context.mock';
 import { ResultsPanel } from './results-panel';
-
-// The real modal keeps its content mounted while the leave animation runs,
-// which jsdom never completes. Shared helper renders only the open modal.
-vi.mock('antd', async (importOriginal) => {
-    const actual = await importOriginal<typeof import('antd')>();
-    const { withOpenOnlyModal } = await import('../../tests/antd-modal-mock');
-    return withOpenOnlyModal(actual);
-});
 
 const mockRevealedRoomState: RoomState = {
     activeDeck: [1, 2, 3, 5, 8, 13, 21, 34, 55, 89, '?', '☕'],
@@ -72,11 +63,7 @@ describe('ResultsPanel', () => {
             createMockSocketValue({ roomState: mockRevealedRoomState })
         );
 
-        const screen = render(
-            <AntApp>
-                <ResultsPanel />
-            </AntApp>
-        );
+        const screen = render(<ResultsPanel />);
 
         expect(screen.getByText('Estimation Results')).toBeInTheDocument();
         expect(screen.getByText(/100% Consensus/i)).toBeInTheDocument();
@@ -89,11 +76,7 @@ describe('ResultsPanel', () => {
         const socket = createMockSocketValue({ roomState: mockRevealedRoomState });
         vi.spyOn(SocketContextModule, 'useSocket').mockReturnValue(socket);
 
-        const screen = render(
-            <AntApp>
-                <ResultsPanel />
-            </AntApp>
-        );
+        const screen = render(<ResultsPanel />);
         fireEvent.click(screen.getByRole('button', { name: /Accept Avg/i }));
         fireEvent.click(screen.getByRole('button', { name: /Save & Advance/i }));
 
@@ -106,11 +89,7 @@ describe('ResultsPanel', () => {
     ])('closes the $label dialog when the session ends', async ({ dialog, trigger }) => {
         const socket = createMockSocketValue({ roomState: mockRevealedRoomState });
         const socketSpy = vi.spyOn(SocketContextModule, 'useSocket').mockReturnValue(socket);
-        const view = render(
-            <AntApp>
-                <ResultsPanel />
-            </AntApp>
-        );
+        const view = render(<ResultsPanel />);
 
         fireEvent.click(view.getByRole('button', { name: trigger }));
         expect(await view.findByRole('dialog', { name: dialog })).toBeInTheDocument();
@@ -120,13 +99,14 @@ describe('ResultsPanel', () => {
                 roomState: { ...mockRevealedRoomState, isEnded: true },
             })
         );
-        view.rerender(
-            <AntApp>
-                <ResultsPanel />
-            </AntApp>
-        );
+        view.rerender(<ResultsPanel />);
 
-        expect(view.queryByRole('dialog', { name: dialog })).not.toBeInTheDocument();
+        // MUI keeps the dialog mounted while its leave transition runs, which
+        // jsdom never completes; wait for it to unmount instead of reading the
+        // first frame.
+        await waitFor(() =>
+            expect(view.queryByRole('dialog', { name: dialog })).not.toBeInTheDocument()
+        );
         expect(socket.updateStoryEstimate).not.toHaveBeenCalled();
     });
 
@@ -140,11 +120,7 @@ describe('ResultsPanel', () => {
             })
         );
 
-        const screen = render(
-            <AntApp>
-                <ResultsPanel />
-            </AntApp>
-        );
+        const screen = render(<ResultsPanel />);
 
         expect(screen.getByText('Estimation Results')).toBeInTheDocument();
         expect(screen.queryByRole('button', { name: /Accept Avg/i })).not.toBeInTheDocument();
@@ -166,11 +142,7 @@ describe('ResultsPanel', () => {
             })
         );
 
-        const screen = render(
-            <AntApp>
-                <ResultsPanel />
-            </AntApp>
-        );
+        const screen = render(<ResultsPanel />);
 
         expect(screen.queryByRole('button', { name: /Accept Avg/i })).not.toBeInTheDocument();
         expect(screen.queryByRole('button', { name: /Custom Score/i })).not.toBeInTheDocument();

@@ -41,14 +41,11 @@ test.describe('Rounds and Session Summary', () => {
             await expect(resultsPanel.getByText('Round 1')).toBeVisible();
             await expect(resultsPanel.getByText('Average')).toBeVisible();
             await expect(
-                resultsPanel
-                    .locator('.ant-statistic')
-                    .filter({ hasText: 'Average' })
-                    .getByText('4.0')
+                resultsPanel.getByRole('group', { name: 'Average' }).getByText('4.0')
             ).toBeVisible();
             await expect(resultsPanel.getByText('Voters')).toBeVisible();
             await expect(
-                resultsPanel.locator('.ant-statistic').filter({ hasText: 'Voters' }).getByText('2')
+                resultsPanel.getByRole('group', { name: 'Voters' }).getByText('2')
             ).toBeVisible();
 
             // Story backlog reflects 1 round
@@ -69,13 +66,10 @@ test.describe('Rounds and Session Summary', () => {
             await expect(resultsPanel).toBeVisible();
             await expect(resultsPanel.getByText('Round 2')).toBeVisible();
             await expect(
-                resultsPanel
-                    .locator('.ant-statistic')
-                    .filter({ hasText: 'Average' })
-                    .getByText('10.5')
+                resultsPanel.getByRole('group', { name: 'Average' }).getByText('10.5')
             ).toBeVisible();
             await expect(
-                resultsPanel.locator('.ant-statistic').filter({ hasText: 'Voters' }).getByText('2')
+                resultsPanel.getByRole('group', { name: 'Voters' }).getByText('2')
             ).toBeVisible();
 
             // Assert the first round is preserved server-side (backlog shows 2 rounds)
@@ -133,17 +127,13 @@ test.describe('Rounds and Session Summary', () => {
 
             // Assert totals: estimated stories, total points, rounds, duration
             await expect(
-                summaryDialog.locator('.ant-statistic').filter({ hasText: 'Estimated stories' })
+                summaryDialog.getByRole('group', { name: 'Estimated stories' })
             ).toContainText('1/1');
-            await expect(
-                summaryDialog.locator('.ant-statistic').filter({ hasText: 'Total points' })
-            ).toContainText('5');
-            await expect(
-                summaryDialog.locator('.ant-statistic').filter({ hasText: 'Rounds' })
-            ).toContainText('1');
-            await expect(
-                summaryDialog.locator('.ant-statistic').filter({ hasText: 'Duration' })
-            ).toBeVisible();
+            await expect(summaryDialog.getByRole('group', { name: 'Total points' })).toContainText(
+                '5'
+            );
+            await expect(summaryDialog.getByRole('group', { name: 'Rounds' })).toContainText('1');
+            await expect(summaryDialog.getByRole('group', { name: 'Duration' })).toBeVisible();
 
             // Assert per-story section
             await expect(summaryDialog.getByText('1. First User Story')).toBeVisible();

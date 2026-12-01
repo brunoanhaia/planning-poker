@@ -1,17 +1,17 @@
-import { DownloadOutlined } from '@ant-design/icons';
-import {
-    Button,
-    Card,
-    Col,
-    Collapse,
-    Flex,
-    Modal,
-    Row,
-    Statistic,
-    Tag,
-    Tooltip,
-    Typography,
-} from 'antd';
+import { CloseOutlined, DownloadOutlined, DownOutlined } from '@ant-design/icons';
+import Accordion from '@mui/material/Accordion';
+import AccordionDetails from '@mui/material/AccordionDetails';
+import AccordionSummary from '@mui/material/AccordionSummary';
+import Button from '@mui/material/Button';
+import Chip from '@mui/material/Chip';
+import Dialog from '@mui/material/Dialog';
+import DialogContent from '@mui/material/DialogContent';
+import DialogTitle from '@mui/material/DialogTitle';
+import Grid from '@mui/material/Grid';
+import IconButton from '@mui/material/IconButton';
+import Stack from '@mui/material/Stack';
+import Tooltip from '@mui/material/Tooltip';
+import Typography from '@mui/material/Typography';
 import React from 'react';
 
 import { useSocket } from '../../context/socket-context/use-socket';
@@ -41,6 +41,18 @@ const downloadSummaryCsv = (roomTitle: string, csv: string): void => {
     link.remove();
 };
 
+/** Renders one aggregate as its label stacked above the value. */
+const renderStatistic = (label: string, value: string): React.ReactNode => (
+    <Stack aria-label={label} role="group" spacing={0.5}>
+        <Typography color="text.secondary" variant="body2">
+            {label}
+        </Typography>
+        <Typography component="p" sx={{ fontWeight: 600 }} variant="h6">
+            {value}
+        </Typography>
+    </Stack>
+);
+
 /**
  * End-of-session summary: totals, the full breakdown of every story and the
  * CSV export of what was revealed.
@@ -64,94 +76,131 @@ export const SessionSummary: React.FC<SessionSummaryProps> = ({ onClose, open })
     const unestimated = summary.stories.length - summary.estimatedStories;
 
     return (
-        <Modal footer={null} onCancel={onClose} open={open} title={t('summary.title')} width={860}>
-            <Flex gap={16} vertical>
-                <Flex align="center" gap={8} justify="space-between" wrap>
-                    <Typography.Text type="secondary">
-                        {t('summary.subtitle', { title: roomState.title })}
-                    </Typography.Text>
-                    <Tooltip title={t('backlog.export')}>
-                        <Button
-                            aria-label={t('backlog.export.aria')}
-                            icon={<DownloadOutlined />}
-                            onClick={() =>
-                                downloadSummaryCsv(roomState.title, buildSummaryCsv(summary))
-                            }
-                        >
-                            {t('backlog.export')}
-                        </Button>
-                    </Tooltip>
-                </Flex>
+        <Dialog
+            aria-labelledby="summary-title"
+            fullWidth
+            maxWidth="md"
+            onClose={onClose}
+            open={open}
+        >
+            <DialogTitle
+                id="summary-title"
+                sx={{
+                    alignItems: 'center',
+                    display: 'flex',
+                    gap: 1,
+                    justifyContent: 'space-between',
+                }}
+            >
+                {t('summary.title')}
+                <IconButton aria-label={t('common.close')} onClick={onClose} size="small">
+                    <CloseOutlined aria-hidden />
+                </IconButton>
+            </DialogTitle>
+            <DialogContent>
+                <Stack spacing={2}>
+                    <Stack
+                        direction="row"
+                        spacing={1}
+                        sx={{
+                            alignItems: 'center',
+                            flexWrap: 'wrap',
+                            justifyContent: 'space-between',
+                        }}
+                        useFlexGap
+                    >
+                        <Typography color="text.secondary">
+                            {t('summary.subtitle', { title: roomState.title })}
+                        </Typography>
+                        <Tooltip title={t('backlog.export')}>
+                            <Button
+                                aria-label={t('backlog.export.aria')}
+                                onClick={() =>
+                                    downloadSummaryCsv(roomState.title, buildSummaryCsv(summary))
+                                }
+                                startIcon={<DownloadOutlined aria-hidden />}
+                                variant="outlined"
+                            >
+                                {t('backlog.export')}
+                            </Button>
+                        </Tooltip>
+                    </Stack>
 
-                <Row gutter={[16, 16]}>
-                    <Col md={6} xs={12}>
-                        <Statistic
-                            formatter={String}
-                            title={t('summary.estimated')}
-                            value={`${summary.estimatedStories}/${summary.stories.length}`}
-                        />
-                    </Col>
-                    <Col md={6} xs={12}>
-                        <Statistic
-                            formatter={String}
-                            title={t('summary.points')}
-                            value={summary.totalPoints}
-                        />
-                    </Col>
-                    <Col md={6} xs={12}>
-                        <Statistic
-                            formatter={String}
-                            title={t('summary.rounds')}
-                            value={totalRounds}
-                        />
-                    </Col>
-                    <Col md={6} xs={12}>
-                        <Statistic
-                            formatter={String}
-                            title={t('summary.duration')}
-                            value={formatDuration(summary.durationMs)}
-                        />
-                    </Col>
-                </Row>
+                    <Grid container spacing={2}>
+                        <Grid size={{ md: 3, xs: 6 }}>
+                            {renderStatistic(
+                                t('summary.estimated'),
+                                `${summary.estimatedStories}/${summary.stories.length}`
+                            )}
+                        </Grid>
+                        <Grid size={{ md: 3, xs: 6 }}>
+                            {renderStatistic(t('summary.points'), String(summary.totalPoints))}
+                        </Grid>
+                        <Grid size={{ md: 3, xs: 6 }}>
+                            {renderStatistic(t('summary.rounds'), String(totalRounds))}
+                        </Grid>
+                        <Grid size={{ md: 3, xs: 6 }}>
+                            {renderStatistic(
+                                t('summary.duration'),
+                                formatDuration(summary.durationMs)
+                            )}
+                        </Grid>
+                    </Grid>
 
-                {unestimated > 0 && (
-                    <Typography.Text type="secondary">
-                        {t('summary.unestimated', { total: unestimated })}
-                    </Typography.Text>
-                )}
+                    {unestimated > 0 && (
+                        <Typography color="text.secondary">
+                            {t('summary.unestimated', { total: unestimated })}
+                        </Typography>
+                    )}
 
-                {summary.stories.length === 0 ? (
-                    <Typography.Text type="secondary">{t('summary.empty')}</Typography.Text>
-                ) : (
-                    <Collapse
-                        items={summary.stories.map((story, index) => ({
-                            children: <StoryBreakdown story={roomState.stories[index]} />,
-                            extra: (
-                                <Flex gap={4} wrap>
-                                    {story.rounds.length > 0 && (
-                                        <Tag>
-                                            {t('backlog.rounds', { count: story.rounds.length })}
-                                        </Tag>
-                                    )}
-                                    {story.finalEstimate !== null && (
-                                        <Tag>
-                                            {t('backlog.score', { value: story.finalEstimate })}
-                                        </Tag>
-                                    )}
-                                </Flex>
-                            ),
-                            key: story.storyId,
-                            label: (
-                                <Card size="small" styles={{ body: { padding: 0 } }} type="inner">
-                                    <Typography.Text strong>
-                                        {`${index + 1}. ${story.title}`}
-                                    </Typography.Text>
-                                </Card>
-                            ),
-                        }))}
-                    />
-                )}
-            </Flex>
-        </Modal>
+                    {summary.stories.length === 0 ? (
+                        <Typography color="text.secondary">{t('summary.empty')}</Typography>
+                    ) : (
+                        <Stack spacing={1}>
+                            {summary.stories.map((story, index) => (
+                                <Accordion disableGutters key={story.storyId} variant="outlined">
+                                    <AccordionSummary expandIcon={<DownOutlined aria-hidden />}>
+                                        <Stack
+                                            direction="row"
+                                            spacing={1}
+                                            sx={{
+                                                alignItems: 'center',
+                                                flex: 1,
+                                                flexWrap: 'wrap',
+                                                minWidth: 0,
+                                            }}
+                                            useFlexGap
+                                        >
+                                            <Typography sx={{ fontWeight: 600 }}>
+                                                {`${index + 1}. ${story.title}`}
+                                            </Typography>
+                                            {story.rounds.length > 0 && (
+                                                <Chip
+                                                    label={t('backlog.rounds', {
+                                                        count: story.rounds.length,
+                                                    })}
+                                                    size="small"
+                                                />
+                                            )}
+                                            {story.finalEstimate !== null && (
+                                                <Chip
+                                                    label={t('backlog.score', {
+                                                        value: story.finalEstimate,
+                                                    })}
+                                                    size="small"
+                                                />
+                                            )}
+                                        </Stack>
+                                    </AccordionSummary>
+                                    <AccordionDetails>
+                                        <StoryBreakdown story={roomState.stories[index]} />
+                                    </AccordionDetails>
+                                </Accordion>
+                            ))}
+                        </Stack>
+                    )}
+                </Stack>
+            </DialogContent>
+        </Dialog>
     );
 };

@@ -14,7 +14,7 @@ import React, { useState } from 'react';
 
 import { useSocket } from '../../context/socket-context/use-socket';
 import { useTranslation } from '../../i18n/use-translation';
-import { ColorMode } from '../../theme/app-theme';
+import { ColorMode } from '../../theme/theme';
 import { ConnectionBanner } from '../connection-banner/connection-banner';
 import { EstimationPanel } from '../estimation-panel/estimation-panel';
 import { Home } from '../home/home';
@@ -120,11 +120,12 @@ export const MainContent: React.FC<MainContentProps> = ({ colorMode, onToggleCol
             {roomState && <RoomSettingsModal onClose={closeSettings} open={settingsOpen} />}
 
             <Dialog
+                aria-labelledby="notice-title"
                 onClose={clearKickedMessage}
                 open={Boolean(kickedMessage)}
                 slotProps={{ paper: { sx: { width: theme.spacing(NOTICE_DIALOG_WIDTH) } } }}
             >
-                <DialogTitle>{t('notice.title')}</DialogTitle>
+                <DialogTitle id="notice-title">{t('notice.title')}</DialogTitle>
                 <DialogContent>
                     <Typography component="p" variant="body1">
                         {kickedMessage}

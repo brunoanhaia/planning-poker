@@ -39,8 +39,15 @@ export const SessionSwitchModal: React.FC<SessionSwitchModalProps> = ({
     const { t } = useTranslation();
 
     return (
-        <Dialog fullWidth maxWidth="xs" onClose={onDismiss} open={open}>
+        <Dialog
+            aria-labelledby="session-switch-title"
+            fullWidth
+            maxWidth="xs"
+            onClose={onDismiss}
+            open={open}
+        >
             <DialogTitle
+                id="session-switch-title"
                 sx={{
                     alignItems: 'center',
                     display: 'flex',

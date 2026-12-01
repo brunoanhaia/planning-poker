@@ -68,8 +68,8 @@ test.describe('Voting Flow', () => {
             await adminPage.getByRole('button', { name: /Reveal Votes/i }).click();
 
             const resultsPanel = adminPage.locator('.results-panel');
-            const average = resultsPanel.locator('.ant-statistic').filter({ hasText: 'Average' });
-            const voters = resultsPanel.locator('.ant-statistic').filter({ hasText: 'Voters' });
+            const average = resultsPanel.getByRole('group', { name: 'Average' });
+            const voters = resultsPanel.getByRole('group', { name: 'Voters' });
 
             await expect(resultsPanel).toBeVisible();
             await expect(average).toContainText('4.0');

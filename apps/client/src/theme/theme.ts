@@ -1,6 +1,10 @@
 import { createTheme, Theme } from '@mui/material/styles';
+import { COLOR_MODE_STORAGE_KEY } from '@planitpoker/shared';
 
-import type { ColorMode } from './app-theme';
+/** The colour schemes the application can be rendered in. */
+export type ColorMode = 'dark' | 'light';
+
+export { COLOR_MODE_STORAGE_KEY };
 
 /**
  * The MUI theme for one colour scheme.
@@ -97,6 +101,21 @@ export const createAppTheme = (mode: ColorMode): Theme => {
             overline: { color: palette.mutedForeground, letterSpacing: '0.08em' },
         },
         components: {
+            MuiCssBaseline: {
+                styleOverrides: {
+                    // MUI paints no focus ring on buttons by default (Material
+                    // relies on the ripple), which would leave keyboard users
+                    // with no visible focus anywhere. One rule, one ring, in
+                    // both schemes — the same measured colour the token table
+                    // pins at 3.54:1 (dark) and 4.88:1 (light). The !important
+                    // is required: ButtonBase declares `outline: 0` on :focus
+                    // with higher specificity than a plain universal selector.
+                    '*:focus-visible': {
+                        outline: `2px solid ${palette.ring} !important`,
+                        outlineOffset: 2,
+                    },
+                },
+            },
             MuiButton: {
                 styleOverrides: {
                     root: { paddingInline: 16 },
@@ -219,3 +238,20 @@ export const createAppTheme = (mode: ColorMode): Theme => {
 };
 
 export { CHART_COLORS };
+
+/**
+ * Reads the persisted colour scheme, defaulting to dark when unset or unknown.
+ *
+ * @returns The stored colour scheme, or `dark` when there is nothing valid to read.
+ */
+export const readStoredColorMode = (): ColorMode =>
+    localStorage.getItem(COLOR_MODE_STORAGE_KEY) === 'light' ? 'light' : 'dark';
+
+/**
+ * Persists the colour scheme so it survives a reload.
+ *
+ * @param mode - The colour scheme to persist.
+ */
+export const storeColorMode = (mode: ColorMode): void => {
+    localStorage.setItem(COLOR_MODE_STORAGE_KEY, mode);
+};

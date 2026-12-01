@@ -5,6 +5,7 @@ import {
     LogoutOutlined,
     SettingOutlined,
 } from '@ant-design/icons';
+import Alert from '@mui/material/Alert';
 import Button from '@mui/material/Button';
 import Chip from '@mui/material/Chip';
 import Dialog from '@mui/material/Dialog';
@@ -12,6 +13,7 @@ import DialogActions from '@mui/material/DialogActions';
 import DialogContent from '@mui/material/DialogContent';
 import DialogTitle from '@mui/material/DialogTitle';
 import IconButton from '@mui/material/IconButton';
+import Snackbar from '@mui/material/Snackbar';
 import Stack from '@mui/material/Stack';
 import Switch from '@mui/material/Switch';
 import TextField from '@mui/material/TextField';
@@ -20,7 +22,7 @@ import Typography from '@mui/material/Typography';
 import React from 'react';
 
 import { useTranslation } from '../../i18n/use-translation';
-import { ColorMode } from '../../theme/app-theme';
+import { ColorMode } from '../../theme/theme';
 import { BrandLogo } from '../brand-logo/brand-logo';
 import { LanguageSwitcher } from '../language-switcher/language-switcher';
 import { useNavbar } from './navbar.hooks';
@@ -41,6 +43,9 @@ const ROOM_TITLE_MAX_LENGTH = 80;
  *  The pixel cap keeps the layout stable when a fallback font has wide digit
  *  glyphs, since `ch` is derived from that glyph's advance. */
 const ROOM_TITLE_MAX_WIDTH = 'min(26ch, 200px)';
+
+/** How long a copy result stays visible, in milliseconds. */
+const SNACK_DURATION = 4000;
 
 export interface NavbarProps {
     /** Currently rendered colour scheme. */
@@ -65,6 +70,7 @@ export interface NavbarProps {
 export const Navbar: React.FC<NavbarProps> = ({ colorMode, onOpenSettings, onToggleColorMode }) => {
     const {
         closeRename,
+        closeSnack,
         colorModeToggle,
         handleCopyLink,
         isAdmin,
@@ -76,6 +82,7 @@ export const Navbar: React.FC<NavbarProps> = ({ colorMode, onOpenSettings, onTog
         roomState,
         saveRename,
         setNewTitle,
+        snack,
         spectatorHint,
         toggleSpectator,
     } = useNavbar(colorMode);
@@ -247,8 +254,14 @@ export const Navbar: React.FC<NavbarProps> = ({ colorMode, onOpenSettings, onTog
                 </Stack>
             </Stack>
 
-            <Dialog fullWidth maxWidth="xs" onClose={closeRename} open={isEditingTitle}>
-                <DialogTitle>{t('nav.rename.title')}</DialogTitle>
+            <Dialog
+                aria-labelledby="nav-rename-title"
+                fullWidth
+                maxWidth="xs"
+                onClose={closeRename}
+                open={isEditingTitle}
+            >
+                <DialogTitle id="nav-rename-title">{t('nav.rename.title')}</DialogTitle>
                 <DialogContent>
                     <TextField
                         autoFocus
@@ -272,6 +285,19 @@ export const Navbar: React.FC<NavbarProps> = ({ colorMode, onOpenSettings, onTog
                     </Button>
                 </DialogActions>
             </Dialog>
+
+            {snack && (
+                <Snackbar
+                    anchorOrigin={{ horizontal: 'center', vertical: 'top' }}
+                    autoHideDuration={SNACK_DURATION}
+                    onClose={closeSnack}
+                    open
+                >
+                    <Alert onClose={closeSnack} severity={snack.severity}>
+                        {snack.text}
+                    </Alert>
+                </Snackbar>
+            )}
         </>
     );
 };

@@ -4,7 +4,7 @@ title: Architecture overview
 
 # Architecture Overview
 
-> **Last verified:** 2026-11-26 against commit `4dd98ef`.
+> **Last verified:** 2026-11-30 against commit `47e7d0f`.
 > The exact commands to build, test and run live in the repository: [`TOOLS.md`](https://github.com/brunoanhaia/planning-poker/blob/main/TOOLS.md).
 
 ## The shape
@@ -44,7 +44,7 @@ One process owns the truth, and it is not the browser:
 
 | Workspace         | Role                                                                                                    |
 | ----------------- | ------------------------------------------------------------------------------------------------------- |
-| `apps/client`     | React 19 + Vite + Ant Design 6. Components are "dumb"; hooks own logic; one `ConfigProvider` theme      |
+| `apps/client`     | React 19 + Vite + MUI 9. Components are "dumb"; hooks own logic; one theme in `theme/theme.ts`          |
 | `apps/server`     | Express for the hardened HTTP surface, native `ws` for the rooms. No database — memory is the store     |
 | `apps/e2e`        | Playwright + axe-core: 4 viewports × 2 colour schemes × 3 states, plus chaos and container gates        |
 | `packages/shared` | The contract: types, enums, limits, close codes. Both apps consume it; the docs' numbers come from here |
@@ -81,8 +81,8 @@ rebuild before the dev servers — and the unit suites — see it.
 - **Components** are presentation-only, one per folder, with colocated hooks and utils.
 - **`i18n/`** owns the catalogs; every user-visible string is a key, and notices are stored
   as codes so they re-translate on a language switch.
-- **`theme/app-theme.ts`** is the single `ConfigProvider` configuration; components read
-  tokens via `theme.useToken()`.
+- **`theme/theme.ts`** is the single `createTheme` configuration; components read
+  tokens via `useTheme()`.
 
 ## Background tickers
 
