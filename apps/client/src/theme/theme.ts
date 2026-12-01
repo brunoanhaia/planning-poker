@@ -114,6 +114,27 @@ export const createAppTheme = (mode: ColorMode): Theme => {
                         outline: `2px solid ${palette.ring} !important`,
                         outlineOffset: 2,
                     },
+                    // The ring belongs on the control's visible box, not on the
+                    // raw input MUI keeps inside it: an outline on the inner
+                    // input draws a second box over the field border (straight
+                    // through a floating label), and on the switch it draws a
+                    // 72px rectangle around a 40px track. The wrapper and the
+                    // switch root carry the same measured ring instead.
+                    '.MuiOutlinedInput-root :focus-visible': {
+                        outline: 'none !important',
+                    },
+                    '.MuiOutlinedInput-root:has(:focus-visible)': {
+                        outline: `2px solid ${palette.ring} !important`,
+                        outlineOffset: 2,
+                    },
+                    '.MuiSwitch-root :focus-visible': {
+                        outline: 'none !important',
+                    },
+                    '.MuiSwitch-root:has(.MuiSwitch-switchBase.Mui-focusVisible)': {
+                        borderRadius: '999px',
+                        outline: `2px solid ${palette.ring} !important`,
+                        outlineOffset: 2,
+                    },
                 },
             },
             MuiButton: {

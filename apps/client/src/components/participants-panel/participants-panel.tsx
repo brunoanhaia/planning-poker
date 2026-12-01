@@ -92,7 +92,7 @@ export const ParticipantsPanel: React.FC = () => {
                     ref={titleRef}
                     sx={{ display: 'block', fontWeight: 600, px: 2, pt: 2 }}
                     tabIndex={-1}
-                    variant="subtitle1"
+                    variant="h6"
                 >
                     {hasLeftParticipants
                         ? t('participants.title.online', {

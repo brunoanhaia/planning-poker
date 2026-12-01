@@ -183,6 +183,7 @@ export const ResultsPanel: React.FC = () => {
                             {isFullConsensus && renderConsensusBadge(t('results.consensus.full'))}
                         </Stack>
                     }
+                    slotProps={{ title: { sx: { fontWeight: 600 }, variant: 'h6' } }}
                     title={t('results.title')}
                 />
                 <CardContent>
@@ -244,7 +245,7 @@ export const ResultsPanel: React.FC = () => {
                                     aria-label={label}
                                     key={label}
                                     role="group"
-                                    size={{ md: 4, xl: 2, xs: 6 }}
+                                    size={{ lg: 2, md: 4, xs: 6 }}
                                 >
                                     <Stack spacing={0.25}>
                                         <Typography color="text.secondary" variant="body2">

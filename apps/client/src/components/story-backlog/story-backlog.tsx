@@ -390,6 +390,7 @@ export const StoryBacklog: React.FC = () => {
         <>
             <Card>
                 <CardHeader
+                    slotProps={{ title: { sx: { fontWeight: 600 }, variant: 'h6' } }}
                     sx={{ borderBottom: '1px solid', borderColor: 'divider' }}
                     title={t('backlog.title', { total: roomState.stories.length })}
                 />
