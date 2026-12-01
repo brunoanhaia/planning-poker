@@ -46,7 +46,13 @@ export const StoryBreakdownModal: React.FC<{ onClose: () => void; story: null | 
                     <CloseOutlined aria-hidden />
                 </IconButton>
             </DialogTitle>
-            <DialogContent>
+            <DialogContent
+                // The round cards can outgrow the paper, and this content has
+                // no focusable control of its own: without a tab stop on the
+                // scroll container a keyboard user cannot reach the rounds
+                // below the fold.
+                tabIndex={0}
+            >
                 <StoryBreakdown story={story} />
             </DialogContent>
         </Dialog>

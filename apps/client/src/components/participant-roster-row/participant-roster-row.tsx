@@ -22,8 +22,11 @@ const ROW_PADDING = 12;
 
 /** Width of the participant name before it collapses to an ellipsis.
  *  The pixel cap keeps the layout stable when a fallback font has wide digit
- *  glyphs, since `ch` is derived from that glyph's advance. */
+ *  glyphs, since `ch` is derived from that glyph's advance. The wide-screen cap
+ *  only engages once the roster column itself is wide enough to hold it beside
+ *  the voting state and the menu. */
 const NAME_MAX_WIDTH = 'min(16ch, 128px)';
+const WIDE_NAME_MAX_WIDTH = 'min(24ch, 200px)';
 
 /** Diameter of the voting-state dot, in pixels. */
 const STATUS_DOT_SIZE = 8;
@@ -99,7 +102,13 @@ export const ParticipantRosterRow: React.FC<ParticipantRosterRowProps> = ({
                     {participant.avatar}
                 </Avatar>
                 <Tooltip title={participant.name}>
-                    <Typography noWrap sx={{ maxWidth: NAME_MAX_WIDTH, minWidth: 0 }}>
+                    <Typography
+                        noWrap
+                        sx={{
+                            maxWidth: { xs: NAME_MAX_WIDTH, xl: WIDE_NAME_MAX_WIDTH },
+                            minWidth: 0,
+                        }}
+                    >
                         {participant.name}
                     </Typography>
                 </Tooltip>

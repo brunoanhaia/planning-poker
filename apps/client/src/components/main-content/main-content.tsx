@@ -59,10 +59,10 @@ export const MainContent: React.FC<MainContentProps> = ({ colorMode, onToggleCol
         if (!roomState.isEnded && roomState.stories.length === 0) {
             return (
                 <Grid container spacing={PANEL_GUTTER}>
-                    <Grid size={{ xs: 12, xl: 9 }}>
+                    <Grid size={{ lg: 9, xs: 12 }}>
                         <RoomSetup onOpenSettings={() => setSettingsOpen(true)} />
                     </Grid>
-                    <Grid size={{ xs: 12, xl: 3 }}>
+                    <Grid size={{ lg: 3, xs: 12 }}>
                         <ParticipantsPanel />
                     </Grid>
                 </Grid>
@@ -70,13 +70,13 @@ export const MainContent: React.FC<MainContentProps> = ({ colorMode, onToggleCol
         }
         return (
             <Grid container spacing={PANEL_GUTTER}>
-                <Grid size={{ xs: 12, xl: 3 }}>
+                <Grid size={{ lg: 3, xs: 12 }}>
                     <ParticipantsPanel />
                 </Grid>
-                <Grid size={{ xs: 12, xl: 6 }}>
+                <Grid size={{ lg: 6, xs: 12 }}>
                     <EstimationPanel />
                 </Grid>
-                <Grid size={{ xs: 12, xl: 3 }}>
+                <Grid size={{ lg: 3, xs: 12 }}>
                     <StoryBacklog />
                 </Grid>
             </Grid>

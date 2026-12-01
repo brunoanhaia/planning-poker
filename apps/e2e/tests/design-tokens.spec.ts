@@ -16,8 +16,20 @@ const TEXT_MIN_CONTRAST = 4.5;
 
 /** Schemes, the surface behind the lobby controls, and the focus ring colour. */
 const SCHEMES = [
-    { background: [31, 31, 31], label: 'dark', mode: 'dark', ring: [113, 113, 122] },
-    { background: [255, 255, 255], label: 'light', mode: 'light', ring: [113, 113, 122] },
+    {
+        background: [31, 31, 31],
+        label: 'dark',
+        mode: 'dark',
+        ring: [113, 113, 122],
+        surface: [24, 24, 27],
+    },
+    {
+        background: [255, 255, 255],
+        label: 'light',
+        mode: 'light',
+        ring: [113, 113, 122],
+        surface: [255, 255, 255],
+    },
 ] as const;
 
 /** WCAG relative luminance of an rgb triplet. */
@@ -71,17 +83,31 @@ const tabTo = async (page: Page, selector: string): Promise<void> => {
     throw new Error(`keyboard focus never reached ${selector}`);
 };
 
-/** Reads the focused element's outline as a width and a colour triplet. */
-const readOutline = async (page: Page) =>
-    page.evaluate(() => {
-        const style = getComputedStyle(document.activeElement as Element);
+/** Reads the focused element's outline as a width and a colour triplet.
+ *  MUI keeps the real input inside the visible field, so the ring is measured
+ *  on the ancestor that paints it when one is given. */
+const readOutline = async (page: Page, ancestorSelector?: string) =>
+    page.evaluate((selector) => {
+        const active = document.activeElement as Element;
+        const target = selector ? (active.closest(selector) ?? active) : active;
+        const style = getComputedStyle(target);
         const parsed = style.outlineColor.match(/rgba?\(([^)]+)\)/);
         return {
             color: parsed ? parsed[1].split(',').map(Number).slice(0, 3) : null,
             style: style.outlineStyle,
             width: Number.parseFloat(style.outlineWidth),
         };
-    });
+    }, ancestorSelector);
+
+/** Creates a room from the lobby, so the navbar switch is rendered. */
+const enterRoom = async (page: Page): Promise<void> => {
+    await page.locator('#profile-display-name').fill('Ring');
+    await page.getByRole('button', { name: /^Enter Room$/ }).click();
+    await page
+        .getByText(/^Room: /)
+        .first()
+        .waitFor();
+};
 
 test.describe('MUI theme tokens', () => {
     for (const scheme of SCHEMES) {
@@ -89,7 +115,7 @@ test.describe('MUI theme tokens', () => {
             await openLobby(page, scheme.mode);
 
             await tabTo(page, '#profile-display-name');
-            const input = await readOutline(page);
+            const input = await readOutline(page, '.MuiOutlinedInput-root');
             expect(input.style).toBe('solid');
             expect(input.width).toBeGreaterThanOrEqual(2);
             expect(
@@ -104,6 +130,22 @@ test.describe('MUI theme tokens', () => {
             expect(
                 contrast(tab.color ?? [0, 0, 0], scheme.background),
                 `${scheme.label}/tab ring ${tab.color} on ${scheme.background}`
+            ).toBeGreaterThanOrEqual(RING_MIN_CONTRAST);
+        });
+
+        test(`paints the switch ring on its track in the ${scheme.label} scheme`, async ({
+            page,
+        }) => {
+            await openLobby(page, scheme.mode);
+            await enterRoom(page);
+
+            await tabTo(page, '[role="switch"]');
+            const ring = await readOutline(page, '.MuiSwitch-root');
+            expect(ring.style).toBe('solid');
+            expect(ring.width).toBeGreaterThanOrEqual(2);
+            expect(
+                contrast(ring.color ?? [0, 0, 0], scheme.surface),
+                `${scheme.label}/switch ring ${ring.color} on ${scheme.surface}`
             ).toBeGreaterThanOrEqual(RING_MIN_CONTRAST);
         });
 

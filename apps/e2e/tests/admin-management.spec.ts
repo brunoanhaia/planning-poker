@@ -1,6 +1,30 @@
 import { test, expect } from '@playwright/test';
 
+import { createRoom } from './support/room-session';
+
 test.describe('Admin Management', () => {
+    test('renames the room from the navbar with the keyboard', async ({ browser }) => {
+        const { adminContext, adminPage } = await createRoom(browser, 'Admin', 'Original title', {
+            skipSetup: true,
+        });
+
+        try {
+            await adminPage.getByRole('button', { name: /^Rename room$/ }).click();
+            const dialog = adminPage.getByRole('dialog', { name: /Rename Room/i });
+            await expect(dialog).toBeVisible();
+
+            // Enter must submit and close: closing restores focus to the trigger,
+            // and the keystroke's default action must not activate it again.
+            await adminPage.locator('#room-title-input').fill('Renamed title');
+            await adminPage.locator('#room-title-input').press('Enter');
+
+            await expect(dialog).toBeHidden();
+            await expect(adminPage.getByText('Renamed title', { exact: true })).toBeVisible();
+        } finally {
+            await adminContext.close();
+        }
+    });
+
     test('admin can manage room settings', async ({ browser }) => {
         const adminContext = await browser.newContext();
         const adminPage = await adminContext.newPage();
@@ -21,7 +45,8 @@ test.describe('Admin Management', () => {
         const dialog = adminPage.getByRole('dialog');
         await expect(dialog).toBeVisible();
 
-        // Ant Design's Switch exposes role="switch", not "checkbox"
+        // The theme renders the lock control as a MUI Switch, which exposes
+        // role="switch" rather than "checkbox".
         const lockSwitch = adminPage.getByRole('switch', { name: /Lock Room/i });
         await lockSwitch.click();
 

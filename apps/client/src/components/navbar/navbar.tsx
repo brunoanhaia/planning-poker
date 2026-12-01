@@ -39,10 +39,10 @@ const BRAND_MARK_SIZE = 36;
 /** Maximum characters accepted for a room title. */
 const ROOM_TITLE_MAX_LENGTH = 80;
 
-/** Width of the inline room title before it collapses to an ellipsis.
- *  The pixel cap keeps the layout stable when a fallback font has wide digit
- *  glyphs, since `ch` is derived from that glyph's advance. */
-const ROOM_TITLE_MAX_WIDTH = 'min(26ch, 200px)';
+/** Width of the inline room title before it collapses to an ellipsis. The
+ *  header has room for a longer name once it leaves the single-column phone
+ *  layout, so the title uses it instead of hiding behind a tooltip. */
+const ROOM_TITLE_MAX_WIDTH = { sm: 'min(40ch, 360px)', xs: 'min(26ch, 200px)' };
 
 /** How long a copy result stays visible, in milliseconds. */
 const SNACK_DURATION = 4000;
@@ -89,9 +89,14 @@ export const Navbar: React.FC<NavbarProps> = ({ colorMode, onOpenSettings, onTog
     const { t } = useTranslation();
 
     const submitRename = (event: React.KeyboardEvent): void => {
-        if (event.key === 'Enter') {
-            saveRename();
+        if (event.key !== 'Enter') {
+            return;
         }
+        // Closing the dialog returns focus to its trigger; without this the
+        // browser's default Enter action then activates that button and reopens
+        // the dialog the keystroke just dismissed.
+        event.preventDefault();
+        saveRename();
     };
 
     return (

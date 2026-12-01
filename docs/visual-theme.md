@@ -4,7 +4,7 @@ title: Visual theme
 
 # Visual theme
 
-> **Last verified:** 2026-11-30 against commit `47e7d0f`.
+> **Last verified:** 2026-12-01 against commit `f2c42bb`.
 
 The client is rendered with **MUI 9** wearing the shadcn dark theme (direction A): primary is
 the light neutral, so the primary button is white with dark text, and colour lives only where
@@ -60,6 +60,9 @@ The rest of the contract is measured and pinned: the primary label is `#fafafa`/
 - Keyboard focus paints one ring everywhere: `outline: 2px solid #71717a`, offset 2px. MUI
   draws no button focus ring on its own, so `MuiCssBaseline` carries the rule; the
   `!important` there is required because `ButtonBase` declares `outline: 0` on `:focus`.
+  On form controls the ring sits on the visible box, not on the raw input: the
+  `MuiOutlinedInput` wrapper and the switch track. MUI keeps an inner input, and outlining
+  that draws a second box through a floating label and a rectangle wider than the switch.
 - Component overrides live in `createTheme` (`MuiButton` variants, `MuiCard`, `MuiChip`,
   `MuiSwitch`, `MuiTabs`, `MuiLinearProgress`, `MuiOutlinedInput`, `MuiPaper`), each with a
   comment at the config site.
@@ -68,10 +71,10 @@ The rest of the contract is measured and pinned: the primary label is `#fafafa`/
 
 - `apps/client/src/theme/theme.test.ts` pins every palette pair (text, ring, borders, chips,
   switch, chart ramp) for both schemes.
-- `apps/e2e/tests/design-tokens.spec.ts` measures what the browser paints: keyboard focus on a
-  button, an input and a tab, plus the primary label contrast, in both schemes. It waits 300 ms
-  after focusing — MUI transitions settle late, and reading mid-transition reports a false
-  value.
+- `apps/e2e/tests/design-tokens.spec.ts` measures what the browser paints: keyboard focus on an
+  input, a tab and the spectator switch, plus the primary label contrast, in both schemes. It
+  waits 300 ms after focusing — MUI settles its focus-visible class and transitions late, and
+  reading mid-transition reports a false value.
 - `apps/e2e/tests/overlap-axe.spec.ts` keeps zero axe violations across four viewports, two
   schemes and three states.
 
