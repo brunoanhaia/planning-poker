@@ -1,6 +1,5 @@
 import { MAX_STORIES_PER_ROOM, RoomState, Story } from '@planitpoker/shared';
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
-import { App as AntApp } from 'antd';
 import React from 'react';
 import { describe, expect, it, vi } from 'vitest';
 
@@ -67,11 +66,7 @@ describe('StoryBacklog bulk import', () => {
                 roomState: { ...roomWithStories(2), isEnded: true },
             })
         );
-        render(
-            <AntApp>
-                <StoryBacklog />
-            </AntApp>
-        );
+        render(<StoryBacklog />);
 
         // The server freezes content changes after the end, so the backlog stops
         // offering them; exporting the result stays available.
@@ -91,11 +86,7 @@ describe('StoryBacklog bulk import', () => {
         const socketSpy = vi
             .spyOn(SocketContextModule, 'useSocket')
             .mockReturnValue(createMockSocketValue({ roomState: roomWithStories(2) }));
-        const view = render(
-            <AntApp>
-                <StoryBacklog />
-            </AntApp>
-        );
+        const view = render(<StoryBacklog />);
 
         fireEvent.click(view.getByRole('button', { name: trigger }));
         expect(await view.findByRole('dialog', { name: dialog })).toBeInTheDocument();
@@ -105,13 +96,11 @@ describe('StoryBacklog bulk import', () => {
                 roomState: { ...roomWithStories(2), isEnded: true },
             })
         );
-        view.rerender(
-            <AntApp>
-                <StoryBacklog />
-            </AntApp>
-        );
+        view.rerender(<StoryBacklog />);
 
-        expect(view.queryByRole('dialog', { name: dialog })).not.toBeInTheDocument();
+        await waitFor(() =>
+            expect(view.queryByRole('dialog', { name: dialog })).not.toBeInTheDocument()
+        );
     });
 
     it('sends a small paste as one import', () => {
@@ -119,11 +108,7 @@ describe('StoryBacklog bulk import', () => {
         vi.spyOn(SocketContextModule, 'useSocket').mockReturnValue(
             createMockSocketValue({ bulkAddStories, roomState: roomWithStories(0) })
         );
-        render(
-            <AntApp>
-                <StoryBacklog />
-            </AntApp>
-        );
+        render(<StoryBacklog />);
 
         runImport('Login API; Implement OAuth\nDashboard; Build widgets');
 
@@ -142,11 +127,7 @@ describe('StoryBacklog bulk import', () => {
                 roomState: roomWithStories(MAX_STORIES_PER_ROOM - 2),
             })
         );
-        render(
-            <AntApp>
-                <StoryBacklog />
-            </AntApp>
-        );
+        render(<StoryBacklog />);
 
         runImport('One\nTwo\nThree\nFour');
 
@@ -161,11 +142,7 @@ describe('StoryBacklog bulk import', () => {
                 roomState: roomWithStories(MAX_STORIES_PER_ROOM),
             })
         );
-        render(
-            <AntApp>
-                <StoryBacklog />
-            </AntApp>
-        );
+        render(<StoryBacklog />);
 
         runImport('One\nTwo');
 
@@ -178,11 +155,7 @@ describe('StoryBacklog bulk import', () => {
         vi.spyOn(SocketContextModule, 'useSocket').mockReturnValue(
             createMockSocketValue({ bulkAddStories, roomState: roomWithStories(0) })
         );
-        render(
-            <AntApp>
-                <StoryBacklog />
-            </AntApp>
-        );
+        render(<StoryBacklog />);
 
         // Lines with no title parse to nothing, which is a different problem from
         // a full backlog and must not be reported as one.
@@ -199,12 +172,7 @@ describe('StoryBacklog breakdown', () => {
         const socket = vi
             .spyOn(SocketContextModule, 'useSocket')
             .mockReturnValue(createMockSocketValue({ roomState }));
-        const backlog = (
-            <AntApp>
-                <StoryBacklog />
-            </AntApp>
-        );
-        const { rerender } = render(backlog);
+        const { rerender } = render(<StoryBacklog />);
 
         fireEvent.click(screen.getAllByRole('button', { name: 'Breakdown' })[0]);
         expect(screen.getByRole('dialog')).toHaveTextContent('Story 0');
@@ -226,11 +194,7 @@ describe('StoryBacklog breakdown', () => {
                 roomState: { ...roomState, stories: [updatedStory, roomState.stories[1]] },
             })
         );
-        rerender(
-            <AntApp>
-                <StoryBacklog />
-            </AntApp>
-        );
+        rerender(<StoryBacklog />);
 
         const dialog = within(screen.getByRole('dialog'));
         expect(dialog.getByText(/Updated story/)).toBeInTheDocument();
@@ -242,11 +206,7 @@ describe('StoryBacklog breakdown', () => {
                 roomState: { ...roomState, stories: [roomState.stories[1]] },
             })
         );
-        rerender(
-            <AntApp>
-                <StoryBacklog />
-            </AntApp>
-        );
+        rerender(<StoryBacklog />);
 
         await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
     });
@@ -255,11 +215,7 @@ describe('StoryBacklog breakdown', () => {
         vi.spyOn(SocketContextModule, 'useSocket').mockReturnValue(
             createMockSocketValue({ roomState: roomWithStories(2) })
         );
-        render(
-            <AntApp>
-                <StoryBacklog />
-            </AntApp>
-        );
+        render(<StoryBacklog />);
 
         fireEvent.click(screen.getAllByRole('button', { name: 'Breakdown' })[0]);
         fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Close' }));

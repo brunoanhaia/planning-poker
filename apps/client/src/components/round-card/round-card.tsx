@@ -1,5 +1,9 @@
+import Card from '@mui/material/Card';
+import CardContent from '@mui/material/CardContent';
+import Chip from '@mui/material/Chip';
+import Stack from '@mui/material/Stack';
+import Typography from '@mui/material/Typography';
 import { VotingRound } from '@planitpoker/shared';
-import { Card, Flex, Space, Statistic, Tag, Typography } from 'antd';
 import React from 'react';
 
 import { useTranslation } from '../../i18n/use-translation';
@@ -27,64 +31,99 @@ export const RoundCard: React.FC<{ index: number; round: VotingRound }> = ({ ind
         minute: '2-digit',
     });
 
+    const statistics = [
+        {
+            key: 'average',
+            label: t('results.average'),
+            value: formatStatValue(stats.average, DECIMALS_MEAN),
+        },
+        {
+            key: 'median',
+            label: t('results.median'),
+            value: formatStatValue(stats.median, DECIMALS_MEAN),
+        },
+        {
+            key: 'stdev',
+            label: t('results.stdev'),
+            value: formatStatValue(stats.standardDeviation, DECIMALS_DEVIATION),
+        },
+        {
+            key: 'consensus',
+            label: t('results.consensus'),
+            value: `${stats.consensusPercentage}%`,
+        },
+    ];
+
     return (
-        <Card
-            extra={
-                <Typography.Text type="secondary">
-                    {t('summary.revealed', { time })}
-                </Typography.Text>
-            }
-            size="small"
-            title={t('summary.round', { round: index + 1 })}
-        >
-            <Flex gap={12} vertical>
-                <Flex gap={16} wrap>
-                    <Statistic
-                        formatter={String}
-                        title={t('results.average')}
-                        value={formatStatValue(stats.average, DECIMALS_MEAN)}
-                    />
-                    <Statistic
-                        formatter={String}
-                        title={t('results.median')}
-                        value={formatStatValue(stats.median, DECIMALS_MEAN)}
-                    />
-                    <Statistic
-                        formatter={String}
-                        title={t('results.stdev')}
-                        value={formatStatValue(stats.standardDeviation, DECIMALS_DEVIATION)}
-                    />
-                    <Statistic
-                        formatter={String}
-                        suffix="%"
-                        title={t('results.consensus')}
-                        value={stats.consensusPercentage}
-                    />
-                </Flex>
+        <Card>
+            <CardContent>
+                <Stack spacing={1.5}>
+                    <Stack
+                        direction="row"
+                        spacing={1}
+                        sx={{
+                            alignItems: 'center',
+                            flexWrap: 'wrap',
+                            justifyContent: 'space-between',
+                        }}
+                        useFlexGap
+                    >
+                        <Typography sx={{ fontWeight: 600 }}>
+                            {t('summary.round', { round: index + 1 })}
+                        </Typography>
+                        <Typography color="text.secondary" variant="body2">
+                            {t('summary.revealed', { time })}
+                        </Typography>
+                    </Stack>
 
-                <Space orientation="vertical" size={4}>
-                    <Typography.Text strong>{t('results.outliers')}</Typography.Text>
-                    {stats.outliers.length === 0 ? (
-                        <Typography.Text type="secondary">
-                            {t('results.outliers.none')}
-                        </Typography.Text>
-                    ) : (
-                        <Flex gap={4} wrap>
-                            {stats.outliers.map((outlier) => (
-                                <Tag key={`${outlier.name}-${outlier.vote}`}>
-                                    {`${outlier.name}: ${outlier.vote}`}
-                                </Tag>
-                            ))}
-                        </Flex>
-                    )}
-                </Space>
+                    <Stack direction="row" spacing={2} sx={{ flexWrap: 'wrap' }} useFlexGap>
+                        {statistics.map((statistic) => (
+                            <Stack key={statistic.key} spacing={0.25}>
+                                <Typography color="text.secondary" variant="caption">
+                                    {statistic.label}
+                                </Typography>
+                                <Typography sx={{ fontWeight: 600 }} variant="h6">
+                                    {statistic.value}
+                                </Typography>
+                            </Stack>
+                        ))}
+                    </Stack>
 
-                <Flex gap={4} wrap>
-                    {round.votes.map((vote) => (
-                        <Tag key={vote.participantId}>{`${vote.name}: ${vote.vote}`}</Tag>
-                    ))}
-                </Flex>
-            </Flex>
+                    <Stack spacing={0.5}>
+                        <Typography sx={{ fontWeight: 600 }}>{t('results.outliers')}</Typography>
+                        {stats.outliers.length === 0 ? (
+                            <Typography color="text.secondary" variant="body2">
+                                {t('results.outliers.none')}
+                            </Typography>
+                        ) : (
+                            <Stack
+                                direction="row"
+                                spacing={0.5}
+                                sx={{ flexWrap: 'wrap' }}
+                                useFlexGap
+                            >
+                                {stats.outliers.map((outlier) => (
+                                    <Chip
+                                        key={`${outlier.name}-${outlier.vote}`}
+                                        label={`${outlier.name}: ${outlier.vote}`}
+                                        size="small"
+                                    />
+                                ))}
+                            </Stack>
+                        )}
+                    </Stack>
+
+                    <Stack direction="row" spacing={0.5} sx={{ flexWrap: 'wrap' }} useFlexGap>
+                        {round.votes.map((vote) => (
+                            <Chip
+                                key={vote.participantId}
+                                label={`${vote.name}: ${vote.vote}`}
+                                size="small"
+                            />
+                        ))}
+                    </Stack>
+                </Stack>
+            </CardContent>
         </Card>
     );
 };
