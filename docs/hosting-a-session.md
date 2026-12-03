@@ -4,7 +4,7 @@ title: Hosting a session
 
 # Hosting a Session
 
-> **Last verified:** 2026-12-03 against commit `a0b114a`.
+> **Last verified:** 2026-12-03 against commit `9ed4d5f`.
 
 From an empty browser to a running estimation session, as the host experiences it.
 
