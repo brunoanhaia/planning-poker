@@ -270,7 +270,7 @@ test.describe('UI Overlap & Text Visibility Validation', () => {
 
                 // A new room opens on its setup screen: scan that state before
                 // staging the first story turns it into a voting room.
-                await expect(page.locator('#setup-story-title')).toBeVisible();
+                await expect(page.locator('#setup-room-title')).toBeVisible();
                 await expect(page.getByRole('button', { name: 'Start Estimating' })).toBeDisabled();
                 await expectCleanLayout(page, viewport.name, `${colorMode} setup`);
 

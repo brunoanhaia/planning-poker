@@ -14,8 +14,18 @@ import {
  */
 const DEFAULT_SETUP_STORIES = ['First User Story'] as const;
 
-/** Accessible name of the setup action that stages the drafted story, in every shipped locale. */
-const ADD_STORY_BUTTON = /^(Add Story|Adicionar história|Añadir historia)$/i;
+/** Accessible name of the setup action that opens the bulk story dialog, in every shipped locale. */
+const ADD_STORIES_BUTTON = /^(Add Stories|Adicionar histórias|Añadir historias)$/i;
+
+/** Accessible name of the bulk story dialog, in every shipped locale. */
+const ADD_STORIES_DIALOG = /^(Add Stories|Adicionar histórias|Añadir historias)$/i;
+
+/** Accessible name of the dialog's confirm action, in every shipped locale. */
+const ADD_STORIES_CONFIRM = /^(Add|Adicionar|Añadir)$/i;
+
+/** Accessible name of the paste field inside the bulk story dialog. */
+const BULK_STORIES_FIELD =
+    /User Stories \(One per line\)|Histórias de usuário \(uma por linha\)|Historias de usuario \(una por línea\)/i;
 
 /** Accessible name of the setup action that starts the room, in every shipped locale. */
 const START_SETUP_BUTTON = /^(Start Estimating|Iniciar estimativa|Iniciar estimación)$/i;
@@ -64,23 +74,21 @@ export const completeSetup = async (
     page: Page,
     stories: readonly string[] = DEFAULT_SETUP_STORIES
 ): Promise<void> => {
-    const storyTitle = page.locator('#setup-story-title');
-    await expect(storyTitle).toBeVisible();
+    await page.getByRole('button', { name: ADD_STORIES_BUTTON }).click();
+    const dialog = page.getByRole('dialog', { name: ADD_STORIES_DIALOG });
+    await expect(dialog).toBeVisible();
 
-    // The stories share one input and must be staged in order. Chaining the
-    // promises keeps that order without an await inside a loop.
-    await stories.reduce<Promise<void>>(
-        (previous, story) =>
-            previous.then(async () => {
-                await storyTitle.fill(story);
-                await page.getByRole('button', { name: ADD_STORY_BUTTON }).click();
-                await expect(page.getByText(story, { exact: true }).first()).toBeVisible();
-            }),
-        Promise.resolve()
-    );
+    // Each line is a story; "Title; Description" adds the description.
+    await dialog.getByLabel(BULK_STORIES_FIELD).fill(stories.join('\n'));
+    await dialog.getByRole('button', { name: ADD_STORIES_CONFIRM }).click();
+    await expect(dialog).toBeHidden();
+
+    if (stories.length > 0) {
+        await expect(page.getByText(stories[0], { exact: true }).first()).toBeVisible();
+    }
 
     await page.getByRole('button', { name: START_SETUP_BUTTON }).click();
-    await expect(storyTitle).toBeHidden();
+    await expect(page.locator('#setup-room-title')).toBeHidden();
 };
 
 /**
