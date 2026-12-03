@@ -4,12 +4,15 @@ title: Joining a session
 
 # Joining a Session
 
-> **Last verified:** 2026-11-29 against commit `dad4deb`.
+> **Last verified:** 2026-12-03 against commit `a0b114a`.
 
 ## Getting in
 
 - **The easy way** is the invite link — `https://the-host/#CODE` opens the landing screen
   with the join tab pre-filled and the code already typed in.
+- **The address bar is the link.** Entering a room rewrites the URL to the same
+  `https://the-host/#CODE` form, so anyone inside can copy the address to invite the next
+  person. Leaving the room removes the code again.
 - **The manual way** is the code itself: 8 characters, uppercase-enforced as you type,
   case-insensitive on the wire. The field's example has the same eight characters, so it
   cannot suggest a shorter code. `0`/`O` and `1`/`I` never appear in a code, so a code read

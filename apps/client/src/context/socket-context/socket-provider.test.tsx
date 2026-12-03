@@ -332,6 +332,17 @@ describe('SocketProvider reconnection', () => {
         expect(localStorage.getItem('planit_active_room')).toBeNull();
     });
 
+    it('drops the room code from the address bar when the user leaves', () => {
+        renderProbe();
+        enterRoom();
+
+        act(() => {
+            screen.getByRole('button', { name: 'leave' }).click();
+        });
+
+        expect(window.location.hash).toBe('');
+    });
+
     it('forgets the active room when the user is kicked', () => {
         renderProbe();
         const socket = enterRoom();

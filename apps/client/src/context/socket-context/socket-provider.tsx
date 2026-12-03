@@ -880,11 +880,19 @@ export const SocketProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         if (roomId) {
             forgetActiveRoom(roomId);
         }
+        // Leaving is a choice, so the room code leaves the address bar with
+        // the user. A room taken away (kicked, superseded) keeps it, letting
+        // the lobby prefill the join form for that same room. Cleared before
+        // the room state drops, and without a history entry.
+        window.history.replaceState(
+            null,
+            '',
+            `${window.location.pathname}${window.location.search}`
+        );
         releaseRoom();
         checkedRoomIdRef.current = null;
         clearCheckRoomTimeout();
         setStoredRoomStatus('none');
-        window.location.hash = '';
     }, [clearCheckRoomTimeout, releaseRoom]);
 
     const clearError = useCallback(() => setErrorNotice(null), []);
