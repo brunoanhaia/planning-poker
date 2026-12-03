@@ -1,12 +1,12 @@
 import { EditOutlined } from '@ant-design/icons';
 import Avatar from '@mui/material/Avatar';
-import Button from '@mui/material/Button';
 import Stack from '@mui/material/Stack';
 import Tooltip from '@mui/material/Tooltip';
 import Typography from '@mui/material/Typography';
 import React from 'react';
 
 import { useTranslation } from '../../i18n/use-translation';
+import { AppButton } from '../app-button/app-button';
 
 export interface ProfileSummaryProps {
     avatar: string;
@@ -50,14 +50,14 @@ export const ProfileSummary: React.FC<ProfileSummaryProps> = ({
                 </Tooltip>
             </Stack>
 
-            <Button
+            <AppButton
                 id="profile-edit"
                 onClick={onEdit}
                 startIcon={<EditOutlined aria-hidden />}
                 variant="outlined"
             >
                 {t('profile.compact.edit')}
-            </Button>
+            </AppButton>
         </Stack>
     );
 };

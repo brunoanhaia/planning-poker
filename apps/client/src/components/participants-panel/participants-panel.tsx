@@ -1,5 +1,4 @@
 import { DownOutlined, UpOutlined } from '@ant-design/icons';
-import Button from '@mui/material/Button';
 import Card from '@mui/material/Card';
 import CardContent from '@mui/material/CardContent';
 import Stack from '@mui/material/Stack';
@@ -8,6 +7,7 @@ import React, { useRef, useState } from 'react';
 
 import { useSocket } from '../../context/socket-context/use-socket';
 import { useTranslation } from '../../i18n/use-translation';
+import { AppButton } from '../app-button/app-button';
 import { ParticipantRosterRow } from '../participant-roster-row/participant-roster-row';
 
 /** Empty-state padding of the panel, in pixels. */
@@ -135,7 +135,7 @@ export const ParticipantsPanel: React.FC = () => {
                                     }}
                                     useFlexGap
                                 >
-                                    <Button
+                                    <AppButton
                                         aria-expanded={isOfflineOpen}
                                         onClick={() => setIsOfflineOpen((previous) => !previous)}
                                         startIcon={
@@ -150,16 +150,16 @@ export const ParticipantsPanel: React.FC = () => {
                                         {t('participants.left', {
                                             count: offlineParticipants.length,
                                         })}
-                                    </Button>
+                                    </AppButton>
                                     {isAdmin && isOfflineOpen && (
-                                        <Button
+                                        <AppButton
                                             color="error"
                                             onClick={handleClearOffline}
                                             size="small"
                                             variant="text"
                                         >
                                             {t('participants.clearOffline')}
-                                        </Button>
+                                        </AppButton>
                                     )}
                                 </Stack>
 

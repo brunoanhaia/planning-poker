@@ -1,5 +1,4 @@
 import { CloseOutlined } from '@ant-design/icons';
-import Button from '@mui/material/Button';
 import Dialog from '@mui/material/Dialog';
 import DialogActions from '@mui/material/DialogActions';
 import DialogContent from '@mui/material/DialogContent';
@@ -9,6 +8,7 @@ import IconButton from '@mui/material/IconButton';
 import React from 'react';
 
 import { useTranslation } from '../../i18n/use-translation';
+import { AppButton } from '../app-button/app-button';
 
 export interface SessionSwitchModalProps {
     /** Room this browser is still in, named in the copy and the rejoin action. */
@@ -66,12 +66,12 @@ export const SessionSwitchModal: React.FC<SessionSwitchModalProps> = ({
                 </DialogContentText>
             </DialogContent>
             <DialogActions>
-                <Button onClick={onRejoin} variant="outlined">
+                <AppButton onClick={onRejoin} variant="outlined">
                     {t('session.switch.rejoin', { roomId: activeRoomId })}
-                </Button>
-                <Button color="error" onClick={onProceed} variant="contained">
+                </AppButton>
+                <AppButton color="error" onClick={onProceed} variant="contained">
                     {t('session.switch.proceed')}
-                </Button>
+                </AppButton>
             </DialogActions>
         </Dialog>
     );

@@ -1,7 +1,6 @@
 import { CloseOutlined } from '@ant-design/icons';
 import Alert from '@mui/material/Alert';
 import Box from '@mui/material/Box';
-import Button from '@mui/material/Button';
 import Card from '@mui/material/Card';
 import CardContent from '@mui/material/CardContent';
 import Divider from '@mui/material/Divider';
@@ -15,6 +14,7 @@ import React, { useState } from 'react';
 
 import { useTranslation } from '../../i18n/use-translation';
 import { AddStoriesModal } from '../add-stories-modal/add-stories-modal';
+import { AppButton } from '../app-button/app-button';
 import { useRoomSetup } from './room-setup.hooks';
 
 /**
@@ -92,16 +92,16 @@ export const RoomSetup: React.FC = () => {
                         </Stack>
 
                         <Stack direction="row" spacing={1} sx={{ flexWrap: 'wrap' }} useFlexGap>
-                            <Button
+                            <AppButton
                                 disabled={model.storyTitle.trim().length === 0}
                                 onClick={model.addStagedStory}
                                 variant="contained"
                             >
                                 {t('setup.story.add')}
-                            </Button>
-                            <Button onClick={openAddStories} variant="outlined">
+                            </AppButton>
+                            <AppButton onClick={openAddStories} variant="outlined">
                                 {t('setup.bulk.several')}
-                            </Button>
+                            </AppButton>
                         </Stack>
 
                         <Divider sx={{ m: 0 }} />
@@ -169,13 +169,13 @@ export const RoomSetup: React.FC = () => {
                         )}
 
                         <Stack direction="row" sx={{ justifyContent: 'flex-end' }}>
-                            <Button
+                            <AppButton
                                 disabled={model.stagedStories.length === 0 || model.isStarting}
                                 onClick={model.startEstimating}
                                 variant="contained"
                             >
                                 {t('setup.start')}
-                            </Button>
+                            </AppButton>
                         </Stack>
                     </Stack>
                 </CardContent>

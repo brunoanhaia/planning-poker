@@ -1,9 +1,9 @@
-import Button from '@mui/material/Button';
 import Stack from '@mui/material/Stack';
 import TextField from '@mui/material/TextField';
 import React, { useState } from 'react';
 
 import { useTranslation } from '../../i18n/use-translation';
+import { AppButton } from '../app-button/app-button';
 
 /** Exact length of a room code, and therefore of the join deep link. */
 const ROOM_CODE_LENGTH = 8;
@@ -59,7 +59,7 @@ export const JoinSessionForm: React.FC<JoinSessionFormProps> = ({
                     />
                 </Stack>
 
-                <Button
+                <AppButton
                     disabled={!isComplete}
                     fullWidth
                     loading={loading}
@@ -67,7 +67,7 @@ export const JoinSessionForm: React.FC<JoinSessionFormProps> = ({
                     variant="contained"
                 >
                     {t('join.submit')}
-                </Button>
+                </AppButton>
             </Stack>
         </form>
     );

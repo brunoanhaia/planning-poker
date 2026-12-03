@@ -186,7 +186,7 @@ apps/client/src/
 2. **Component-scoped overrides must not leak.** A `components.Mui<Name>` entry is only allowed when the fix applies to every instance of that component, and must be documented at the config site.
 3. **Read the active theme in components with `useTheme()`** — never hard-code a colour. Tokens like `palette.background.paper`, `palette.divider` and `palette.primary.main` are how a component adapts to the light/dark scheme.
    If a token is missing, add it to `theme.ts`; that is the exception.
-4. **Prefer MUI primitives over hand-rolled markup**: `Stack`/`Box`/`Grid` for layout, `Card`, `Typography`, `Chip`, `Badge`, `Dialog`, `Tabs`, `Menu`, `TextField`, `Switch`, `LinearProgress`.
+4. **Prefer MUI primitives over hand-rolled markup**: `Stack`/`Box`/`Grid` for layout, `Card`, `Typography`, `Chip`, `Badge`, `Dialog`, `Tabs`, `Menu`, `TextField`, `Switch`, `LinearProgress`. Buttons are the exception: every one is `AppButton` (`components/app-button/app-button.tsx`), the single component that pins the shared 36px height — ESLint rejects raw `@mui/material/Button` imports outside it.
 5. **`sx` is for layout only** — padding, gaps, min-width, flex. Colour and decoration come from components and theme tokens.
 6. **Never absolutely position sibling content.** Columns are real grid/flex tracks; long text uses `Typography noWrap` inside a `Tooltip`, so it truncates instead of pushing or covering a neighbour.
 

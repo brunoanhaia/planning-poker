@@ -6,7 +6,6 @@ import {
     SettingOutlined,
 } from '@ant-design/icons';
 import Alert from '@mui/material/Alert';
-import Button from '@mui/material/Button';
 import Chip from '@mui/material/Chip';
 import Dialog from '@mui/material/Dialog';
 import DialogActions from '@mui/material/DialogActions';
@@ -23,6 +22,7 @@ import React from 'react';
 
 import { useTranslation } from '../../i18n/use-translation';
 import { ColorMode } from '../../theme/theme';
+import { AppButton } from '../app-button/app-button';
 import { BrandLogo } from '../brand-logo/brand-logo';
 import { LanguageSwitcher } from '../language-switcher/language-switcher';
 import { useNavbar } from './navbar.hooks';
@@ -186,7 +186,7 @@ export const Navbar: React.FC<NavbarProps> = ({ colorMode, onOpenSettings, onTog
                             focus ring, disabled state and Enter/Space activation
                             are native, so no keyboard handler is needed. */}
                         <Tooltip title={t('nav.copy.hint')}>
-                            <Button
+                            <AppButton
                                 aria-label={t('nav.copy.aria', {
                                     room: t('nav.room', { code: roomState.id }),
                                 })}
@@ -195,7 +195,7 @@ export const Navbar: React.FC<NavbarProps> = ({ colorMode, onOpenSettings, onTog
                                 variant="text"
                             >
                                 {t('nav.room', { code: roomState.id })}
-                            </Button>
+                            </AppButton>
                         </Tooltip>
 
                         {spectatorHint && (
@@ -282,12 +282,12 @@ export const Navbar: React.FC<NavbarProps> = ({ colorMode, onOpenSettings, onTog
                     />
                 </DialogContent>
                 <DialogActions>
-                    <Button onClick={closeRename} variant="text">
+                    <AppButton onClick={closeRename} variant="text">
                         {t('common.cancel')}
-                    </Button>
-                    <Button onClick={saveRename} variant="contained">
+                    </AppButton>
+                    <AppButton onClick={saveRename} variant="contained">
                         {t('common.save')}
-                    </Button>
+                    </AppButton>
                 </DialogActions>
             </Dialog>
 

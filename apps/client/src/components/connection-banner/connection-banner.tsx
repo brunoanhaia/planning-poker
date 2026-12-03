@@ -1,5 +1,4 @@
 import Alert from '@mui/material/Alert';
-import Button from '@mui/material/Button';
 import Typography from '@mui/material/Typography';
 import React from 'react';
 
@@ -7,6 +6,7 @@ import { ConnectionStatus } from '../../context/socket-context/socket-context';
 import { useSocket } from '../../context/socket-context/use-socket';
 import { TranslationKey } from '../../i18n/dictionary';
 import { useTranslation } from '../../i18n/use-translation';
+import { AppButton } from '../app-button/app-button';
 
 /** Copy shown for every non-connected transport state. */
 const MESSAGE_KEYS: Record<Exclude<ConnectionStatus, 'connected'>, TranslationKey> = {
@@ -61,9 +61,9 @@ export const ConnectionBanner: React.FC = () => {
                 <Alert
                     action={
                         connectionStatus !== 'connecting' ? (
-                            <Button onClick={retryConnection} size="small" variant="outlined">
+                            <AppButton onClick={retryConnection} size="small" variant="outlined">
                                 {t('connection.retry')}
-                            </Button>
+                            </AppButton>
                         ) : undefined
                     }
                     severity={ALERT_SEVERITIES[connectionStatus]}

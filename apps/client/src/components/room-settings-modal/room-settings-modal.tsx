@@ -1,6 +1,5 @@
 import { CloseOutlined } from '@ant-design/icons';
 import Alert from '@mui/material/Alert';
-import Button from '@mui/material/Button';
 import Dialog from '@mui/material/Dialog';
 import DialogActions from '@mui/material/DialogActions';
 import DialogContent from '@mui/material/DialogContent';
@@ -18,6 +17,7 @@ import React, { useRef, useState } from 'react';
 import { useSocket } from '../../context/socket-context/use-socket';
 import { deckLabelKey } from '../../i18n/dictionary';
 import { useTranslation } from '../../i18n/use-translation';
+import { AppButton } from '../app-button/app-button';
 import {
     CustomDeckError,
     hasSameCards,
@@ -313,24 +313,24 @@ export const RoomSettingsModal: React.FC<RoomSettingsModalProps> = ({ onClose, o
 
                         {!roomState.isEnded && (
                             <Stack direction="row">
-                                <Button
+                                <AppButton
                                     color="error"
                                     onClick={() => setIsEndConfirmOpen(true)}
                                     variant="outlined"
                                 >
                                     {t('settings.end')}
-                                </Button>
+                                </AppButton>
                             </Stack>
                         )}
                     </Stack>
                 </DialogContent>
                 <DialogActions>
-                    <Button onClick={handleCancel} variant="outlined">
+                    <AppButton onClick={handleCancel} variant="outlined">
                         {t('common.cancel')}
-                    </Button>
-                    <Button disabled={isReadOnly} onClick={handleSave} variant="contained">
+                    </AppButton>
+                    <AppButton disabled={isReadOnly} onClick={handleSave} variant="contained">
                         {t('settings.apply')}
-                    </Button>
+                    </AppButton>
                 </DialogActions>
             </Dialog>
 
@@ -343,12 +343,12 @@ export const RoomSettingsModal: React.FC<RoomSettingsModalProps> = ({ onClose, o
                     {t('settings.end.confirm')}
                 </DialogTitle>
                 <DialogActions>
-                    <Button onClick={() => setIsEndConfirmOpen(false)} variant="text">
+                    <AppButton onClick={() => setIsEndConfirmOpen(false)} variant="text">
                         {t('common.cancel')}
-                    </Button>
-                    <Button color="error" onClick={handleEndSession} variant="contained">
+                    </AppButton>
+                    <AppButton color="error" onClick={handleEndSession} variant="contained">
                         {t('settings.end.ok')}
-                    </Button>
+                    </AppButton>
                 </DialogActions>
             </Dialog>
         </>

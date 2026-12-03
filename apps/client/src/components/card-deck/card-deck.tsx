@@ -1,12 +1,12 @@
 import { EyeOutlined } from '@ant-design/icons';
 import Alert from '@mui/material/Alert';
-import Button from '@mui/material/Button';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import React from 'react';
 
 import { useSocket } from '../../context/socket-context/use-socket';
 import { useTranslation } from '../../i18n/use-translation';
+import { AppButton } from '../app-button/app-button';
 
 /** Width of one vote card, so the deck wraps as a uniform grid. */
 const CARD_WIDTH = 64;
@@ -39,13 +39,13 @@ export const CardDeck: React.FC = () => {
         return (
             <Alert
                 action={
-                    <Button
+                    <AppButton
                         onClick={toggleSpectator}
                         startIcon={<EyeOutlined aria-hidden />}
                         variant="contained"
                     >
                         {t('deck.switchToVoter')}
-                    </Button>
+                    </AppButton>
                 }
                 severity="info"
             >
@@ -70,7 +70,7 @@ export const CardDeck: React.FC = () => {
                     const isSelected = currentUser?.vote === value;
 
                     return (
-                        <Button
+                        <AppButton
                             aria-label={t('deck.aria.select', { value })}
                             aria-pressed={isSelected}
                             // A closed session takes no more votes; the server
@@ -83,7 +83,7 @@ export const CardDeck: React.FC = () => {
                             variant={isSelected ? 'contained' : 'outlined'}
                         >
                             {value}
-                        </Button>
+                        </AppButton>
                     );
                 })}
             </Stack>

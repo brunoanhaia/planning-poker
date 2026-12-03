@@ -4,7 +4,7 @@ title: Visual theme
 
 # Visual theme
 
-> **Last verified:** 2026-12-01 against commit `ebc32b9`.
+> **Last verified:** 2026-12-03 against commit `89e3dbc`.
 
 The client is rendered with **MUI 9** wearing the shadcn dark theme (direction A): primary is
 the light neutral, so the primary button is white with dark text, and colour lives only where
@@ -70,6 +70,9 @@ The rest of the contract is measured and pinned: the primary label is `#fafafa`/
   Material's persistent focus ripple is disabled (`disableFocusRipple` on buttons, icon
   buttons and tabs) because on a full-width action its disc leaves the ends bare; clicking
   still ripples.
+- Every button derives from `AppButton` (`components/app-button/app-button.tsx`), which
+  pins one 36px height for the whole app; ESLint rejects raw `@mui/material/Button` imports
+  outside it.
 - Component overrides live in `createTheme` (`MuiButton` variants, `MuiCard`, `MuiChip`,
   `MuiSwitch`, `MuiTabs`, `MuiLinearProgress`, `MuiOutlinedInput`, `MuiPaper`), each with a
   comment at the config site.
