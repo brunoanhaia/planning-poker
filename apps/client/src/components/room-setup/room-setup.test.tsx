@@ -1,5 +1,5 @@
 import { RoomState } from '@planitpoker/shared';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import React from 'react';
 import { describe, expect, it, vi } from 'vitest';
 
@@ -29,15 +29,25 @@ const buildRoomState = (overrides: Partial<RoomState> = {}): RoomState => ({
 /** Renders the setup screen against a mocked socket session. */
 const renderSetup = () => render(<RoomSetup />);
 
-/** Fills the single-story fields and stages the story. */
-const stageStory = (title: string, description?: string) => {
-    fireEvent.change(screen.getByLabelText('Story Title'), { target: { value: title } });
-    if (description) {
-        fireEvent.change(screen.getByLabelText('Description / Acceptance Criteria'), {
-            target: { value: description },
-        });
-    }
-    fireEvent.click(screen.getByRole('button', { name: 'Add Story' }));
+/** Opens the add-stories dialog, pastes the lines and stages them. */
+const stageStory = async (paste: string) => {
+    fireEvent.click(screen.getByRole('button', { name: 'Add Stories' }));
+    fireEvent.change(screen.getByLabelText('User Stories (One per line)'), {
+        target: { value: paste },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Add' }));
+    // A successful submit closes the dialog; wait for its exit transition so the
+    // page is no longer aria-hidden behind an open modal.
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+};
+
+/** Submits a paste that stages nothing; the dialog stays open with the reason. */
+const submitInvalidPaste = (paste: string) => {
+    fireEvent.click(screen.getByRole('button', { name: 'Add Stories' }));
+    fireEvent.change(screen.getByLabelText('User Stories (One per line)'), {
+        target: { value: paste },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Add' }));
 };
 
 /** Picks a deck through the MUI select. */
@@ -59,13 +69,13 @@ describe('RoomSetup', () => {
         expect(screen.getByRole('button', { name: 'Start Estimating' })).toBeDisabled();
     });
 
-    it('stages a story and removes it again', () => {
+    it('stages a story and removes it again', async () => {
         vi.spyOn(SocketContextModule, 'useSocket').mockReturnValue(
             createMockSocketValue({ roomState: buildRoomState() })
         );
 
         renderSetup();
-        stageStory('Checkout flow', 'Guest checkout works');
+        await stageStory('Checkout flow; Guest checkout works');
 
         expect(screen.getByText('Checkout flow')).toBeInTheDocument();
         expect(screen.getByText('Guest checkout works')).toBeInTheDocument();
@@ -77,7 +87,7 @@ describe('RoomSetup', () => {
         expect(screen.getByRole('button', { name: 'Start Estimating' })).toBeDisabled();
     });
 
-    it('caps a bulk paste at the room capacity and warns when nothing parses', () => {
+    it('caps a bulk paste at the room capacity and warns when nothing parses', async () => {
         const stories = Array.from({ length: 199 }, (_, index) => ({
             id: `story_${index}`,
             rounds: [],
@@ -89,10 +99,7 @@ describe('RoomSetup', () => {
         );
 
         renderSetup();
-        fireEvent.change(screen.getByLabelText('User Stories (One per line)'), {
-            target: { value: 'A\nB\nC' },
-        });
-        fireEvent.click(screen.getByRole('button', { name: 'Add Stories' }));
+        await stageStory('A\nB\nC');
 
         expect(screen.getByText('A')).toBeInTheDocument();
         expect(screen.queryByText('B')).not.toBeInTheDocument();
@@ -100,7 +107,8 @@ describe('RoomSetup', () => {
             screen.getByText('The backlog holds at most 200 stories; 2 were skipped.')
         ).toBeInTheDocument();
 
-        fireEvent.click(screen.getByRole('button', { name: 'Add Stories' }));
+        // A paste that yields no title keeps the dialog open with the reason.
+        submitInvalidPaste(';;');
 
         expect(
             screen.getByText(
@@ -118,7 +126,7 @@ describe('RoomSetup', () => {
             target: { value: 'Sprint 43' },
         });
         await pickDeck('T-Shirt Sizes');
-        stageStory('Checkout flow');
+        await stageStory('Checkout flow');
 
         fireEvent.click(screen.getByRole('button', { name: 'Start Estimating' }));
 
@@ -133,12 +141,12 @@ describe('RoomSetup', () => {
         );
     });
 
-    it('disables Start while the first dispatch is pending', () => {
+    it('disables Start while the first dispatch is pending', async () => {
         const socket = createMockSocketValue({ roomState: buildRoomState() });
         vi.spyOn(SocketContextModule, 'useSocket').mockReturnValue(socket);
 
         renderSetup();
-        stageStory('Checkout flow');
+        await stageStory('Checkout flow');
 
         const start = screen.getByRole('button', { name: 'Start Estimating' });
         fireEvent.click(start);
@@ -148,14 +156,14 @@ describe('RoomSetup', () => {
         expect(socket.bulkAddStories).toHaveBeenCalledTimes(1);
     });
 
-    it('keeps Start disabled across the title broadcast before the stories arrive', () => {
+    it('keeps Start disabled across the title broadcast before the stories arrive', async () => {
         const socket = createMockSocketValue({ roomState: buildRoomState() });
         const useSocket = vi.spyOn(SocketContextModule, 'useSocket').mockReturnValue(socket);
         const { rerender } = renderSetup();
         fireEvent.change(screen.getByLabelText('Room / Sprint Title'), {
             target: { value: 'Sprint 43' },
         });
-        stageStory('Checkout flow');
+        await stageStory('Checkout flow');
 
         fireEvent.click(screen.getByRole('button', { name: 'Start Estimating' }));
 
@@ -171,11 +179,11 @@ describe('RoomSetup', () => {
         expect(socket.bulkAddStories).toHaveBeenCalledTimes(1);
     });
 
-    it('re-enables Start when the server rejects the dispatch', () => {
+    it('re-enables Start when the server rejects the dispatch', async () => {
         const socket = createMockSocketValue({ roomState: buildRoomState() });
         const useSocket = vi.spyOn(SocketContextModule, 'useSocket').mockReturnValue(socket);
         const { rerender } = renderSetup();
-        stageStory('Checkout flow');
+        await stageStory('Checkout flow');
 
         fireEvent.click(screen.getByRole('button', { name: 'Start Estimating' }));
         expect(screen.getByRole('button', { name: 'Start Estimating' })).toBeDisabled();
@@ -186,12 +194,12 @@ describe('RoomSetup', () => {
         expect(screen.getByRole('button', { name: 'Start Estimating' })).toBeEnabled();
     });
 
-    it('skips the title and deck messages when neither changed', () => {
+    it('skips the title and deck messages when neither changed', async () => {
         const socket = createMockSocketValue({ roomState: buildRoomState() });
         vi.spyOn(SocketContextModule, 'useSocket').mockReturnValue(socket);
 
         renderSetup();
-        stageStory('Checkout flow');
+        await stageStory('Checkout flow');
 
         fireEvent.click(screen.getByRole('button', { name: 'Start Estimating' }));
 
@@ -200,11 +208,11 @@ describe('RoomSetup', () => {
         expect(socket.bulkAddStories).toHaveBeenCalledWith([{ title: 'Checkout flow' }]);
     });
 
-    it('picks up title and deck changes made elsewhere instead of reverting them', () => {
+    it('picks up title and deck changes made elsewhere instead of reverting them', async () => {
         const socket = createMockSocketValue({ roomState: buildRoomState() });
         const useSocket = vi.spyOn(SocketContextModule, 'useSocket').mockReturnValue(socket);
         const { rerender } = renderSetup();
-        stageStory('Checkout flow');
+        await stageStory('Checkout flow');
 
         // The settings modal, or a co-host, applies a new title and a custom
         // deck while this screen is open. The setup drafts are still untouched.
@@ -237,11 +245,11 @@ describe('RoomSetup', () => {
         fireEvent.change(screen.getByLabelText('Comma-Separated Custom Cards'), {
             target: { value: '1' },
         });
-        stageStory('Checkout flow');
+        await stageStory('Checkout flow');
 
         fireEvent.click(screen.getByRole('button', { name: 'Start Estimating' }));
 
-        expect(screen.getByRole('alert')).toHaveTextContent('Enter between 2 and 30 cards.');
+        expect(screen.getByText('Enter between 2 and 30 cards.')).toBeInTheDocument();
         expect(socket.changeDeck).not.toHaveBeenCalled();
         expect(socket.bulkAddStories).not.toHaveBeenCalled();
     });

@@ -45,11 +45,10 @@ const isStartPending = (
 
 /** Everything the setup screen renders, plus the actions it dispatches. */
 export interface RoomSetupModel {
-    /** Stages the story currently typed into the single-story fields. */
-    addStagedStory: () => void;
-    /** Parses the bulk field and appends the stories that fit. */
-    addStoriesFromBulk: () => void;
-    bulkText: string;
+    /** Parses the dialog's text and appends the stories that fit. */
+    addStoriesFromBulk: (text: string) => number;
+    /** Clears the last notice, so a reopened dialog starts clean. */
+    clearNotice: () => void;
     customDeck: string;
     customDeckError: null | string;
     deckType: DeckType;
@@ -60,17 +59,12 @@ export interface RoomSetupModel {
     notice: null | SetupNotice;
     removeStagedStory: (index: number) => void;
     roomTitle: string;
-    setBulkText: (value: string) => void;
     setCustomDeck: (value: string) => void;
     setDeckType: (deckType: DeckType) => void;
     setRoomTitle: (value: string) => void;
-    setStoryDescription: (value: string) => void;
-    setStoryTitle: (value: string) => void;
     /** Sends the title, the deck and the staged stories, then lets the room take over. */
     startEstimating: () => void;
     stagedStories: StagedStory[];
-    storyDescription: string;
-    storyTitle: string;
 }
 
 /**
@@ -94,9 +88,6 @@ export const useRoomSetup = (): RoomSetupModel => {
     const [deckTypeDraft, setDeckTypeDraft] = useState<DeckType | null>(null);
     const [customDeckDraft, setCustomDeckDraft] = useState<null | string>(null);
     const [customDeckError, setCustomDeckError] = useState<null | string>(null);
-    const [storyTitle, setStoryTitle] = useState('');
-    const [storyDescription, setStoryDescription] = useState('');
-    const [bulkText, setBulkText] = useState('');
     const [stagedStories, setStagedStories] = useState<StagedStory[]>([]);
     const [notice, setNotice] = useState<null | SetupNotice>(null);
     const [startRequest, setStartRequest] = useState<null | StartRequest>(null);
@@ -127,36 +118,9 @@ export const useRoomSetup = (): RoomSetupModel => {
         setCustomDeckError(null);
     };
 
-    const addStagedStory = () => {
+    const addStoriesFromBulk = (text: string): number => {
         setStartRequest(null);
-        const title = storyTitle.trim();
-        if (!title) {
-            return;
-        }
-        if (remainingCapacity === 0) {
-            setNotice({
-                kind: 'warning',
-                message: t('backlog.imported.skipped', {
-                    max: MAX_STORIES_PER_ROOM,
-                    skipped: 1,
-                }),
-            });
-            return;
-        }
-        const description = storyDescription.trim();
-        const key = `staged_${++stagedStorySeed}`;
-        setStagedStories((current) => [
-            ...current,
-            description ? { description, key, title } : { key, title },
-        ]);
-        setStoryTitle('');
-        setStoryDescription('');
-        setNotice(null);
-    };
-
-    const addStoriesFromBulk = () => {
-        setStartRequest(null);
-        const parsed = parseBulkStories(bulkText);
+        const parsed = parseBulkStories(text);
         const stories = parsed.slice(0, remainingCapacity);
         if (stories.length === 0) {
             // Nothing usable in the paste is a different problem from a full
@@ -171,13 +135,12 @@ export const useRoomSetup = (): RoomSetupModel => {
                               skipped: parsed.length,
                           }),
             });
-            return;
+            return 0;
         }
         setStagedStories((current) => [
             ...current,
             ...stories.map((story) => ({ ...story, key: `staged_${++stagedStorySeed}` })),
         ]);
-        setBulkText('');
         const skipped = parsed.length - stories.length;
         setNotice({
             kind: skipped > 0 ? 'warning' : 'success',
@@ -189,7 +152,10 @@ export const useRoomSetup = (): RoomSetupModel => {
                       })
                     : t('setup.bulk.added', { count: stories.length }),
         });
+        return stories.length;
     };
+
+    const clearNotice = (): void => setNotice(null);
 
     const removeStagedStory = (index: number) => {
         setStartRequest(null);
@@ -261,9 +227,8 @@ export const useRoomSetup = (): RoomSetupModel => {
     };
 
     return {
-        addStagedStory,
         addStoriesFromBulk,
-        bulkText,
+        clearNotice,
         customDeck,
         customDeckError,
         deckType,
@@ -272,15 +237,10 @@ export const useRoomSetup = (): RoomSetupModel => {
         notice,
         removeStagedStory,
         roomTitle,
-        setBulkText,
         setCustomDeck: changeCustomDeck,
         setDeckType: changeDeckType,
         setRoomTitle: setTitleDraft,
-        setStoryDescription,
-        setStoryTitle,
         stagedStories,
         startEstimating,
-        storyDescription,
-        storyTitle,
     };
 };

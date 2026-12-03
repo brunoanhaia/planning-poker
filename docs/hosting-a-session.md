@@ -4,7 +4,7 @@ title: Hosting a session
 
 # Hosting a Session
 
-> **Last verified:** 2026-11-29 against commit `58afd72`.
+> **Last verified:** 2026-12-03 against commit `94b1431`.
 
 From an empty browser to a running estimation session, as the host experiences it.
 
@@ -52,17 +52,18 @@ team does, not when the room is minted.
 
 A brand-new room has no stories, so it opens on the guided setup instead of a voting table.
 There you name the room, pick the deck (you can change it later too), and stage the first
-backlog:
+backlog through a single action: **Add Stories** opens one dialog, where each line is a
+story.
 
-- **One by one**: title + optional description.
-- **Pasted bulk import**: one story per line, with a `;` or `|` separating the title from the
-  description — commas stay inside the title, and blank or title-less lines are skipped. Up
-  to 50 stories per import; a larger import is split into frame-sized batches automatically,
-  and everything stops at the 200-story backlog quota.
+- A `;` or `|` separates the title from the description — commas stay inside the title, and
+  blank or title-less lines are skipped.
+- A large paste is sent in frame-sized batches and stops at the 200-story backlog quota.
 
-The **first story staged starts estimating immediately**; the rest wait as `pending`. Delete
-the last story and the room returns to the setup screen. Participants who join before you
-stage anything see a waiting card instead of an empty deck.
+Staged stories are listed with a remove button until you press **Start Estimating**; only
+then do they reach the room. The **first story in the backlog starts estimating
+immediately**; the rest wait as `pending`. Delete the last story and the room returns to the
+setup screen. Participants who join before you stage anything see a waiting card instead of
+an empty deck.
 
 ## Getting people in
 

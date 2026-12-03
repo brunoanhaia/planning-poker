@@ -13,7 +13,7 @@ test.describe('Room Setup', () => {
         try {
             await expect(adminPage.getByText('Set up your session')).toBeVisible();
             await expect(adminPage.locator('#setup-room-title')).toBeVisible();
-            await expect(adminPage.locator('#setup-story-title')).toBeVisible();
+            await expect(adminPage.getByRole('button', { name: 'Add Stories' })).toBeVisible();
             await expect(
                 adminPage.getByText('No story staged yet.', { exact: false })
             ).toBeVisible();
@@ -41,20 +41,23 @@ test.describe('Room Setup', () => {
             await adminPage.getByRole('option', { name: 'Powers of 2' }).click();
             await expect(adminPage.locator('#setup-deck')).toContainText('Powers of 2');
 
-            // First story through the single-story form, second through the bulk field.
-            await adminPage.locator('#setup-story-title').fill('Checkout flow');
-            await adminPage.locator('#setup-story-description').fill('Cart survives a refresh');
-            await adminPage.getByRole('button', { name: 'Add Story' }).click();
-            await expect(adminPage.getByText('Checkout flow')).toBeVisible();
-
-            await adminPage.locator('#setup-bulk-stories').fill('Search ranking');
+            // Both stories go through the bulk dialog, the first with a description.
             await adminPage.getByRole('button', { name: 'Add Stories' }).click();
+            const addDialog = adminPage.getByRole('dialog', { name: 'Add Stories' });
+            await expect(addDialog).toBeVisible();
+            await addDialog
+                .getByLabel('User Stories (One per line)')
+                .fill('Checkout flow; Cart survives a refresh\nSearch ranking');
+            await addDialog.getByRole('button', { name: 'Add' }).click();
+            await expect(addDialog).toBeHidden();
+
+            await expect(adminPage.getByText('Checkout flow')).toBeVisible();
             await expect(adminPage.getByText('Search ranking')).toBeVisible();
 
             await expect(adminPage.getByRole('button', { name: 'Start Estimating' })).toBeEnabled();
             await adminPage.getByRole('button', { name: 'Start Estimating' }).click();
 
-            await expect(adminPage.locator('#setup-story-title')).toBeHidden();
+            await expect(adminPage.getByText('Set up your session')).toBeHidden();
             await expect(adminPage.getByText('Voting Progress')).toBeVisible();
             await expect(adminPage.getByText('Sprint 42')).toBeVisible();
             // Each title is both the active story card and its backlog row.
@@ -117,7 +120,7 @@ test.describe('Room Setup', () => {
                 voterPage.getByText('Waiting for the host to set up the session')
             ).toBeVisible();
             // Only the admin gets the setup controls.
-            await expect(voterPage.locator('#setup-story-title')).toHaveCount(0);
+            await expect(voterPage.locator('#setup-room-title')).toHaveCount(0);
 
             await completeSetup(adminPage, ['First User Story']);
 
