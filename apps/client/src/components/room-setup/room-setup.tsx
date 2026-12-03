@@ -17,18 +17,13 @@ import { useTranslation } from '../../i18n/use-translation';
 import { DeckSelect } from '../deck-select/deck-select';
 import { useRoomSetup } from './room-setup.hooks';
 
-export interface RoomSetupProps {
-    /** Opens the shared admin settings modal. */
-    onOpenSettings: () => void;
-}
-
 /**
  * First-run screen for a room whose backlog is still empty.
  *
  * Admins pick the deck and stage the first stories; everyone else sees a
  * waiting card, because only an admin can create the opening story.
  */
-export const RoomSetup: React.FC<RoomSetupProps> = ({ onOpenSettings }) => {
+export const RoomSetup: React.FC = () => {
     const model = useRoomSetup();
     const { t } = useTranslation();
 
@@ -196,15 +191,7 @@ export const RoomSetup: React.FC<RoomSetupProps> = ({ onOpenSettings }) => {
                         <Alert severity={model.notice.kind}>{model.notice.message}</Alert>
                     )}
 
-                    <Stack
-                        direction="row"
-                        spacing={1}
-                        sx={{ flexWrap: 'wrap', justifyContent: 'space-between' }}
-                        useFlexGap
-                    >
-                        <Button onClick={onOpenSettings} variant="outlined">
-                            {t('setup.settings')}
-                        </Button>
+                    <Stack direction="row" sx={{ justifyContent: 'flex-end' }}>
                         <Button
                             disabled={model.stagedStories.length === 0 || model.isStarting}
                             onClick={model.startEstimating}

@@ -257,7 +257,6 @@
     "setup.customDeck": "Comma-Separated Custom Cards",
     "setup.deck": "Estimation Deck Type",
     "setup.room.title": "Room / Sprint Title",
-    "setup.settings": "Room Settings",
     "setup.staged": "Stories to estimate",
     "setup.staged.empty": "No story staged yet. Add one below to start estimating.",
     "setup.start": "Start Estimating",

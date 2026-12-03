@@ -27,7 +27,7 @@ const buildRoomState = (overrides: Partial<RoomState> = {}): RoomState => ({
 });
 
 /** Renders the setup screen against a mocked socket session. */
-const renderSetup = () => render(<RoomSetup onOpenSettings={vi.fn()} />);
+const renderSetup = () => render(<RoomSetup />);
 
 /** Fills the single-story fields and stages the story. */
 const stageStory = (title: string, description?: string) => {
@@ -164,7 +164,7 @@ describe('RoomSetup', () => {
             ...socket,
             roomState: buildRoomState({ title: 'Sprint 43' }),
         });
-        rerender(<RoomSetup onOpenSettings={vi.fn()} />);
+        rerender(<RoomSetup />);
 
         expect(screen.getByRole('button', { name: 'Start Estimating' })).toBeDisabled();
         fireEvent.click(screen.getByRole('button', { name: 'Start Estimating' }));
@@ -181,7 +181,7 @@ describe('RoomSetup', () => {
         expect(screen.getByRole('button', { name: 'Start Estimating' })).toBeDisabled();
 
         useSocket.mockReturnValue({ ...socket, error: 'Rejected' });
-        rerender(<RoomSetup onOpenSettings={vi.fn()} />);
+        rerender(<RoomSetup />);
 
         expect(screen.getByRole('button', { name: 'Start Estimating' })).toBeEnabled();
     });
@@ -216,7 +216,7 @@ describe('RoomSetup', () => {
             }),
         });
         useSocket.mockReturnValue(updatedSocket);
-        rerender(<RoomSetup onOpenSettings={vi.fn()} />);
+        rerender(<RoomSetup />);
 
         expect(screen.getByLabelText('Room / Sprint Title')).toHaveValue('Sprint 43');
         expect(screen.getByLabelText('Comma-Separated Custom Cards')).toHaveValue('2, 3, 5');

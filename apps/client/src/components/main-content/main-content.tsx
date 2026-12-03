@@ -60,7 +60,7 @@ export const MainContent: React.FC<MainContentProps> = ({ colorMode, onToggleCol
             return (
                 <Grid container spacing={PANEL_GUTTER}>
                     <Grid size={{ lg: 9, xs: 12 }}>
-                        <RoomSetup onOpenSettings={() => setSettingsOpen(true)} />
+                        <RoomSetup />
                     </Grid>
                     <Grid size={{ lg: 3, xs: 12 }}>
                         <ParticipantsPanel />
