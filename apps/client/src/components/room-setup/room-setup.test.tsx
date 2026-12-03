@@ -29,9 +29,20 @@ const buildRoomState = (overrides: Partial<RoomState> = {}): RoomState => ({
 /** Renders the setup screen against a mocked socket session. */
 const renderSetup = () => render(<RoomSetup />);
 
-/** Opens the add-stories dialog, pastes the lines and stages them. */
-const stageStory = async (paste: string) => {
-    fireEvent.click(screen.getByRole('button', { name: 'Add Stories' }));
+/** Stages one story through the default single-story form. */
+const stageStory = (title: string, description?: string) => {
+    fireEvent.change(screen.getByLabelText('Story Title'), { target: { value: title } });
+    if (description) {
+        fireEvent.change(screen.getByLabelText('Description / Acceptance Criteria'), {
+            target: { value: description },
+        });
+    }
+    fireEvent.click(screen.getByRole('button', { name: 'Add Story' }));
+};
+
+/** Stages several stories through the bulk dialog. */
+const stageStoriesInBulk = async (paste: string) => {
+    fireEvent.click(screen.getByRole('button', { name: 'Add Several' }));
     fireEvent.change(screen.getByLabelText('User Stories (One per line)'), {
         target: { value: paste },
     });
@@ -43,48 +54,63 @@ const stageStory = async (paste: string) => {
 
 /** Submits a paste that stages nothing; the dialog stays open with the reason. */
 const submitInvalidPaste = (paste: string) => {
-    fireEvent.click(screen.getByRole('button', { name: 'Add Stories' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Add Several' }));
     fireEvent.change(screen.getByLabelText('User Stories (One per line)'), {
         target: { value: paste },
     });
     fireEvent.click(screen.getByRole('button', { name: 'Add' }));
 };
 
-/** Picks a deck through the MUI select. */
-const pickDeck = async (label: string) => {
-    fireEvent.mouseDown(screen.getByRole('combobox', { name: 'Estimation Deck Type' }));
-    fireEvent.click(await screen.findByRole('option', { name: label }));
-};
-
 describe('RoomSetup', () => {
-    it('renders the setup with a disabled start while nothing is staged', () => {
+    it('renders the single-story form and leaves the room settings to the gear', () => {
         vi.spyOn(SocketContextModule, 'useSocket').mockReturnValue(
             createMockSocketValue({ roomState: buildRoomState() })
         );
 
         renderSetup();
 
-        expect(screen.getByLabelText('Room / Sprint Title')).toHaveValue('Sprint 42');
-        expect(screen.getByLabelText('Estimation Deck Type')).toBeInTheDocument();
+        expect(screen.getByText('Stage your stories')).toBeInTheDocument();
+        expect(screen.getByLabelText('Story Title')).toBeInTheDocument();
+        expect(screen.getByLabelText('Description / Acceptance Criteria')).toBeInTheDocument();
+        expect(screen.getByRole('button', { name: 'Add Story' })).toBeDisabled();
         expect(screen.getByRole('button', { name: 'Start Estimating' })).toBeDisabled();
+
+        // Title and deck are owned by the settings modal, not this screen.
+        expect(screen.queryByLabelText('Room / Sprint Title')).not.toBeInTheDocument();
+        expect(screen.queryByLabelText('Estimation Deck Type')).not.toBeInTheDocument();
     });
 
-    it('stages a story and removes it again', async () => {
+    it('stages one story at a time and removes it again', () => {
         vi.spyOn(SocketContextModule, 'useSocket').mockReturnValue(
             createMockSocketValue({ roomState: buildRoomState() })
         );
 
         renderSetup();
-        await stageStory('Checkout flow; Guest checkout works');
+        stageStory('Checkout flow', 'Guest checkout works');
 
         expect(screen.getByText('Checkout flow')).toBeInTheDocument();
         expect(screen.getByText('Guest checkout works')).toBeInTheDocument();
         expect(screen.getByRole('button', { name: 'Start Estimating' })).toBeEnabled();
+        // The form clears itself so the next story can be typed straight away.
+        expect(screen.getByLabelText('Story Title')).toHaveValue('');
 
         fireEvent.click(screen.getByRole('button', { name: 'Remove Checkout flow' }));
 
         expect(screen.queryByText('Checkout flow')).not.toBeInTheDocument();
         expect(screen.getByRole('button', { name: 'Start Estimating' })).toBeDisabled();
+    });
+
+    it('stages several stories through the bulk dialog', async () => {
+        vi.spyOn(SocketContextModule, 'useSocket').mockReturnValue(
+            createMockSocketValue({ roomState: buildRoomState() })
+        );
+
+        renderSetup();
+        await stageStoriesInBulk('Search ranking\nGuest checkout');
+
+        expect(screen.getByText('Search ranking')).toBeInTheDocument();
+        expect(screen.getByText('Guest checkout')).toBeInTheDocument();
+        expect(screen.getByRole('button', { name: 'Start Estimating' })).toBeEnabled();
     });
 
     it('caps a bulk paste at the room capacity and warns when nothing parses', async () => {
@@ -99,7 +125,7 @@ describe('RoomSetup', () => {
         );
 
         renderSetup();
-        await stageStory('A\nB\nC');
+        await stageStoriesInBulk('A\nB\nC');
 
         expect(screen.getByText('A')).toBeInTheDocument();
         expect(screen.queryByText('B')).not.toBeInTheDocument();
@@ -117,36 +143,26 @@ describe('RoomSetup', () => {
         ).toBeInTheDocument();
     });
 
-    it('sends the changed title, the changed deck and then the staged stories, in order', async () => {
+    it('sends the staged stories and leaves title and deck to the settings modal', () => {
         const socket = createMockSocketValue({ roomState: buildRoomState() });
         vi.spyOn(SocketContextModule, 'useSocket').mockReturnValue(socket);
 
         renderSetup();
-        fireEvent.change(screen.getByLabelText('Room / Sprint Title'), {
-            target: { value: 'Sprint 43' },
-        });
-        await pickDeck('T-Shirt Sizes');
-        await stageStory('Checkout flow');
+        stageStory('Checkout flow');
 
         fireEvent.click(screen.getByRole('button', { name: 'Start Estimating' }));
 
-        expect(socket.updateRoomTitle).toHaveBeenCalledWith('Sprint 43');
-        expect(socket.changeDeck).toHaveBeenCalledWith('tshirt');
         expect(socket.bulkAddStories).toHaveBeenCalledWith([{ title: 'Checkout flow' }]);
-        expect(vi.mocked(socket.updateRoomTitle).mock.invocationCallOrder[0]).toBeLessThan(
-            vi.mocked(socket.changeDeck).mock.invocationCallOrder[0]
-        );
-        expect(vi.mocked(socket.changeDeck).mock.invocationCallOrder[0]).toBeLessThan(
-            vi.mocked(socket.bulkAddStories).mock.invocationCallOrder[0]
-        );
+        expect(socket.updateRoomTitle).not.toHaveBeenCalled();
+        expect(socket.changeDeck).not.toHaveBeenCalled();
     });
 
-    it('disables Start while the first dispatch is pending', async () => {
+    it('disables Start while the first dispatch is pending', () => {
         const socket = createMockSocketValue({ roomState: buildRoomState() });
         vi.spyOn(SocketContextModule, 'useSocket').mockReturnValue(socket);
 
         renderSetup();
-        await stageStory('Checkout flow');
+        stageStory('Checkout flow');
 
         const start = screen.getByRole('button', { name: 'Start Estimating' });
         fireEvent.click(start);
@@ -156,18 +172,16 @@ describe('RoomSetup', () => {
         expect(socket.bulkAddStories).toHaveBeenCalledTimes(1);
     });
 
-    it('keeps Start disabled across the title broadcast before the stories arrive', async () => {
+    it('keeps Start disabled across a broadcast before the stories arrive', () => {
         const socket = createMockSocketValue({ roomState: buildRoomState() });
         const useSocket = vi.spyOn(SocketContextModule, 'useSocket').mockReturnValue(socket);
         const { rerender } = renderSetup();
-        fireEvent.change(screen.getByLabelText('Room / Sprint Title'), {
-            target: { value: 'Sprint 43' },
-        });
-        await stageStory('Checkout flow');
+        stageStory('Checkout flow');
 
         fireEvent.click(screen.getByRole('button', { name: 'Start Estimating' }));
 
-        // The title update broadcasts a new room object before the stories land.
+        // A co-host renames the room, so a new room object arrives before the
+        // stories do; the guard must survive it.
         useSocket.mockReturnValue({
             ...socket,
             roomState: buildRoomState({ title: 'Sprint 43' }),
@@ -179,11 +193,11 @@ describe('RoomSetup', () => {
         expect(socket.bulkAddStories).toHaveBeenCalledTimes(1);
     });
 
-    it('re-enables Start when the server rejects the dispatch', async () => {
+    it('re-enables Start when the server rejects the dispatch', () => {
         const socket = createMockSocketValue({ roomState: buildRoomState() });
         const useSocket = vi.spyOn(SocketContextModule, 'useSocket').mockReturnValue(socket);
         const { rerender } = renderSetup();
-        await stageStory('Checkout flow');
+        stageStory('Checkout flow');
 
         fireEvent.click(screen.getByRole('button', { name: 'Start Estimating' }));
         expect(screen.getByRole('button', { name: 'Start Estimating' })).toBeDisabled();
@@ -192,66 +206,6 @@ describe('RoomSetup', () => {
         rerender(<RoomSetup />);
 
         expect(screen.getByRole('button', { name: 'Start Estimating' })).toBeEnabled();
-    });
-
-    it('skips the title and deck messages when neither changed', async () => {
-        const socket = createMockSocketValue({ roomState: buildRoomState() });
-        vi.spyOn(SocketContextModule, 'useSocket').mockReturnValue(socket);
-
-        renderSetup();
-        await stageStory('Checkout flow');
-
-        fireEvent.click(screen.getByRole('button', { name: 'Start Estimating' }));
-
-        expect(socket.updateRoomTitle).not.toHaveBeenCalled();
-        expect(socket.changeDeck).not.toHaveBeenCalled();
-        expect(socket.bulkAddStories).toHaveBeenCalledWith([{ title: 'Checkout flow' }]);
-    });
-
-    it('picks up title and deck changes made elsewhere instead of reverting them', async () => {
-        const socket = createMockSocketValue({ roomState: buildRoomState() });
-        const useSocket = vi.spyOn(SocketContextModule, 'useSocket').mockReturnValue(socket);
-        const { rerender } = renderSetup();
-        await stageStory('Checkout flow');
-
-        // The settings modal, or a co-host, applies a new title and a custom
-        // deck while this screen is open. The setup drafts are still untouched.
-        const updatedSocket = createMockSocketValue({
-            roomState: buildRoomState({
-                customDeck: [2, 3, 5],
-                deckType: 'custom',
-                title: 'Sprint 43',
-            }),
-        });
-        useSocket.mockReturnValue(updatedSocket);
-        rerender(<RoomSetup />);
-
-        expect(screen.getByLabelText('Room / Sprint Title')).toHaveValue('Sprint 43');
-        expect(screen.getByLabelText('Comma-Separated Custom Cards')).toHaveValue('2, 3, 5');
-
-        fireEvent.click(screen.getByRole('button', { name: 'Start Estimating' }));
-
-        expect(updatedSocket.updateRoomTitle).not.toHaveBeenCalled();
-        expect(updatedSocket.changeDeck).not.toHaveBeenCalled();
-        expect(updatedSocket.bulkAddStories).toHaveBeenCalledWith([{ title: 'Checkout flow' }]);
-    });
-
-    it('blocks the dispatch when the custom deck is invalid', async () => {
-        const socket = createMockSocketValue({ roomState: buildRoomState() });
-        vi.spyOn(SocketContextModule, 'useSocket').mockReturnValue(socket);
-
-        renderSetup();
-        await pickDeck('Custom Deck');
-        fireEvent.change(screen.getByLabelText('Comma-Separated Custom Cards'), {
-            target: { value: '1' },
-        });
-        await stageStory('Checkout flow');
-
-        fireEvent.click(screen.getByRole('button', { name: 'Start Estimating' }));
-
-        expect(screen.getByText('Enter between 2 and 30 cards.')).toBeInTheDocument();
-        expect(socket.changeDeck).not.toHaveBeenCalled();
-        expect(socket.bulkAddStories).not.toHaveBeenCalled();
     });
 
     it('shows the waiting state to a non-admin instead of the form', () => {

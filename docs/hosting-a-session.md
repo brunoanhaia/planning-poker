@@ -4,7 +4,7 @@ title: Hosting a session
 
 # Hosting a Session
 
-> **Last verified:** 2026-12-03 against commit `94b1431`.
+> **Last verified:** 2026-12-03 against commit `7d7aba8`.
 
 From an empty browser to a running estimation session, as the host experiences it.
 
@@ -51,13 +51,14 @@ team does, not when the room is minted.
 ## The setup screen
 
 A brand-new room has no stories, so it opens on the guided setup instead of a voting table.
-There you name the room, pick the deck (you can change it later too), and stage the first
-backlog through a single action: **Add Stories** opens one dialog, where each line is a
-story.
+The room title and the deck are configured from the gear in the header — the settings modal
+is their only home — so the setup screen itself only prepares the backlog.
 
-- A `;` or `|` separates the title from the description — commas stay inside the title, and
-  blank or title-less lines are skipped.
-- A large paste is sent in frame-sized batches and stops at the 200-story backlog quota.
+Stories are added one at a time by default: type a title, optionally a description, and press
+**Add Story**. **Add Several** opens a dialog where each line is a story; a `;` or `|`
+separates the title from the description — commas stay inside the title, blank or title-less
+lines are skipped, and a large paste is sent in frame-sized batches up to the 200-story
+quota.
 
 Staged stories are listed with a remove button until you press **Start Estimating**; only
 then do they reach the room. The **first story in the backlog starts estimating
