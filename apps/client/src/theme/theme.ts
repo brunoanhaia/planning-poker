@@ -160,7 +160,7 @@ export const createAppTheme = (mode: ColorMode): Theme => {
                         flexWrap: 'wrap',
                         rowGap: 8,
                     },
-                    action: {
+                    action: ({ theme }) => ({
                         // Centred against the message when sharing its row,
                         // pushed right when wrapped onto the next one.
                         alignItems: 'center',
@@ -168,7 +168,35 @@ export const createAppTheme = (mode: ColorMode): Theme => {
                         marginLeft: 'auto',
                         marginRight: 0,
                         paddingTop: 0,
-                    },
+                        // A phone banner stacks its action on a full-width row
+                        // of its own, so the action button can fill it instead
+                        // of floating label-sized in the middle.
+                        [theme.breakpoints.down('sm')]: {
+                            alignSelf: 'stretch',
+                            flexBasis: '100%',
+                            marginLeft: 0,
+                            paddingLeft: 0,
+                        },
+                    }),
+                },
+            },
+            MuiDialogActions: {
+                styleOverrides: {
+                    // A phone dialog stacks its actions full width: two
+                    // half-width targets in a narrow footer are harder to hit
+                    // than two rows, and no label has to shrink to fit beside
+                    // its neighbour. MUI's default is a wrapped right-aligned
+                    // row, with the gutter as a left margin between siblings.
+                    root: ({ theme }) => ({
+                        [theme.breakpoints.down('sm')]: {
+                            '& > :not(style) ~ :not(style)': {
+                                marginLeft: 0,
+                                marginTop: 8,
+                            },
+                            alignItems: 'stretch',
+                            flexDirection: 'column',
+                        },
+                    }),
                 },
             },
             MuiButton: {

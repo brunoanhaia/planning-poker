@@ -404,6 +404,7 @@ export const StoryBacklog: React.FC = () => {
                         {isAdmin && !roomState.isEnded && (
                             <>
                                 <AppButton
+                                    fullWidthOnMobile
                                     onClick={() => setIsAdding((previous) => !previous)}
                                     startIcon={<PlusOutlined aria-hidden />}
                                     variant="contained"

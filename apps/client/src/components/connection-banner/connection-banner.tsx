@@ -61,7 +61,12 @@ export const ConnectionBanner: React.FC = () => {
                 <Alert
                     action={
                         connectionStatus !== 'connecting' ? (
-                            <AppButton onClick={retryConnection} size="small" variant="outlined">
+                            <AppButton
+                                fullWidthOnMobile
+                                onClick={retryConnection}
+                                size="small"
+                                variant="outlined"
+                            >
                                 {t('connection.retry')}
                             </AppButton>
                         ) : undefined
