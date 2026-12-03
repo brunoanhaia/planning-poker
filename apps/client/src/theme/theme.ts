@@ -149,6 +149,28 @@ export const createAppTheme = (mode: ColorMode): Theme => {
                     },
                 },
             },
+            MuiAlert: {
+                styleOverrides: {
+                    root: {
+                        // The action is one flex item in the banner's row, and
+                        // a fixed-height button cannot hold a wrapped label: on
+                        // a narrow panel it shrank to two lines and spilled out
+                        // of its own border. Let the action take a row of its
+                        // own instead of squeezing the label.
+                        flexWrap: 'wrap',
+                        rowGap: 8,
+                    },
+                    action: {
+                        // Centred against the message when sharing its row,
+                        // pushed right when wrapped onto the next one.
+                        alignItems: 'center',
+                        alignSelf: 'center',
+                        marginLeft: 'auto',
+                        marginRight: 0,
+                        paddingTop: 0,
+                    },
+                },
+            },
             MuiButton: {
                 // Material marks keyboard focus with a persistent ripple, a
                 // translucent disc sized to the button. On a full-width action

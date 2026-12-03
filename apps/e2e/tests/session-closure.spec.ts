@@ -121,4 +121,42 @@ test.describe('Session Closure', () => {
             await adminContext.close();
         }
     });
+
+    test('the ended banner keeps its summary action on one line', async ({ browser }) => {
+        // At this width the action no longer fits beside the message, which is
+        // where a wrapped label used to grow past the fixed button height.
+        const { adminContext, adminPage } = await createRoom(browser, 'Admin', undefined, {
+            viewport: { height: 800, width: 375 },
+        });
+
+        try {
+            await endSessionViaSettings(adminPage);
+
+            const summary = adminPage.getByRole('dialog', { name: /Session Summary/i });
+            await expect(summary).toBeVisible();
+            await summary.getByRole('button', { name: /Close/i }).click();
+            await expect(summary).toBeHidden();
+
+            const action = adminPage.getByRole('button', { name: /View Session Summary/i });
+            await expect(action).toBeVisible();
+
+            const metrics = await action.evaluate((element) => ({
+                clientHeight: element.clientHeight,
+                clientWidth: element.clientWidth,
+                height: Math.round(element.getBoundingClientRect().height),
+                scrollHeight: element.scrollHeight,
+                scrollWidth: element.scrollWidth,
+                whiteSpace: getComputedStyle(element).whiteSpace,
+            }));
+
+            expect(metrics.height).toBe(36);
+            expect(metrics.whiteSpace).toBe('nowrap');
+            // Nothing is clipped in either direction: the label neither wrapped
+            // under the border nor overflowed it sideways.
+            expect(metrics.scrollHeight).toBeLessThanOrEqual(metrics.clientHeight);
+            expect(metrics.scrollWidth).toBeLessThanOrEqual(metrics.clientWidth);
+        } finally {
+            await adminContext.close();
+        }
+    });
 });

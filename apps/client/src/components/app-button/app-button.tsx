@@ -15,10 +15,18 @@ export type AppButtonProps = ButtonProps;
  * is pinned here — after any `sx` the caller passes, so it always wins — and
  * ESLint rejects raw `@mui/material/Button` imports outside this file, which
  * keeps a second button family from appearing.
+ *
+ * The label stays on one line for the same reason: a wrapped label needs more
+ * room than the fixed height has, so it would spill out of the border. A
+ * container too narrow for the label has to yield the width — the alert action
+ * wraps onto its own row instead of squeezing the button.
  */
 export const AppButton: React.FC<AppButtonProps> = ({ sx, ...other }) => (
     <Button
-        sx={[...(Array.isArray(sx) ? sx : sx ? [sx] : []), { height: BUTTON_HEIGHT }]}
+        sx={[
+            ...(Array.isArray(sx) ? sx : sx ? [sx] : []),
+            { height: BUTTON_HEIGHT, whiteSpace: 'nowrap' },
+        ]}
         {...other}
     />
 );

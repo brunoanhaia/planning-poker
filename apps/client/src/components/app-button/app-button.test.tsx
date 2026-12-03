@@ -23,4 +23,10 @@ describe('AppButton', () => {
             overflow: 'hidden',
         });
     });
+
+    it('keeps the label on one line so it cannot outgrow the pinned height', () => {
+        render(<AppButton>View Session Summary</AppButton>);
+
+        expect(screen.getByRole('button')).toHaveStyle({ whiteSpace: 'nowrap' });
+    });
 });
