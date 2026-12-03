@@ -33,13 +33,9 @@ test.describe('Admin Management', () => {
         await adminPage.getByLabel(/Your Display Name/i).fill('Admin');
         await adminPage.getByRole('button', { name: /^Enter Room$/i }).click();
 
-        // Verify Settings is accessible
-        // Both the navbar icon and the setup screen expose this name; either
-        // opens the same modal.
-        await adminPage
-            .getByRole('button', { name: /Room Settings/i })
-            .first()
-            .click();
+        // Verify Settings is accessible: the navbar gear is the single entry
+        // point to the admin settings modal.
+        await adminPage.getByRole('button', { name: /Room Settings/i }).click();
 
         // Check if the dialog is open
         const dialog = adminPage.getByRole('dialog');

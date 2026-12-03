@@ -257,7 +257,6 @@
     "setup.customDeck": "Cartas personalizadas separadas por comas",
     "setup.deck": "Tipo de baraja de estimación",
     "setup.room.title": "Título de la sala / sprint",
-    "setup.settings": "Configuración de la sala",
     "setup.staged": "Historias para estimar",
     "setup.staged.empty": "Aún no hay historias preparadas. Añade una abajo para empezar.",
     "setup.start": "Iniciar estimación",
