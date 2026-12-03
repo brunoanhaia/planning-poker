@@ -23,6 +23,7 @@ import { ParticipantsPanel } from '../participants-panel/participants-panel';
 import { RoomSettingsModal } from '../room-settings-modal/room-settings-modal';
 import { RoomSetup } from '../room-setup/room-setup';
 import { StoryBacklog } from '../story-backlog/story-backlog';
+import { useRoomUrl } from './main-content.hooks';
 
 /** Horizontal rhythm between the room panels, in MUI spacing units. */
 const PANEL_GUTTER = 2;
@@ -49,6 +50,9 @@ export const MainContent: React.FC<MainContentProps> = ({ colorMode, onToggleCol
     const { t } = useTranslation();
     const theme = useTheme();
     const [settingsOpen, setSettingsOpen] = useState(false);
+
+    // The address bar mirrors the room while it is on screen.
+    useRoomUrl(roomState?.id ?? null);
 
     const closeSettings = () => setSettingsOpen(false);
 

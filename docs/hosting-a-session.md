@@ -4,7 +4,7 @@ title: Hosting a session
 
 # Hosting a Session
 
-> **Last verified:** 2026-12-03 against commit `7d7aba8`.
+> **Last verified:** 2026-12-03 against commit `9ed4d5f`.
 
 From an empty browser to a running estimation session, as the host experiences it.
 
@@ -68,7 +68,9 @@ an empty deck.
 
 ## Getting people in
 
-Click the room code in the top bar to copy the invite link (`https://your-host/#CODE`).
+The address bar mirrors the room: entering one rewrites the URL to `https://your-host/#CODE`,
+and leaving removes the code again, so copying the address is always the same as copying the
+invite. Clicking the room code in the top bar copies that same link.
 The code is 8 characters, case-insensitive, with `0`/`O` and `1`/`I` excluded so it can be
 read aloud without ambiguity.
 

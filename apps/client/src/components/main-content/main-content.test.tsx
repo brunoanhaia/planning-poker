@@ -244,6 +244,41 @@ describe('MainContent', () => {
         expect(screen.queryByRole('button', { name: 'Start Estimating' })).not.toBeInTheDocument();
     });
 
+    it('mirrors the room in the address bar and keeps the code of a room taken away', () => {
+        window.history.replaceState(null, '', '/');
+        const lobbySocket = createMockSocketValue({ roomState: null });
+        const useSocket = vi.spyOn(SocketContextModule, 'useSocket').mockReturnValue(lobbySocket);
+        const { rerender } = renderMainContent();
+
+        expect(window.location.hash).toBe('');
+
+        useSocket.mockReturnValue({ ...lobbySocket, roomState: mockRoomState });
+        rerender(<MainContent colorMode="dark" onToggleColorMode={vi.fn()} />);
+
+        expect(window.location.hash).toBe('#ROOM01');
+
+        // Leaving clears the code in leaveRoom, not here: a room taken away
+        // (kicked, superseded) keeps it, so the lobby offers the join form for
+        // that same room instead of the create tab.
+        useSocket.mockReturnValue(lobbySocket);
+        rerender(<MainContent colorMode="dark" onToggleColorMode={vi.fn()} />);
+
+        expect(window.location.hash).toBe('#ROOM01');
+        window.history.replaceState(null, '', '/');
+    });
+
+    it('keeps the deep link a fresh visit opened with', () => {
+        window.history.replaceState(null, '', '/#ABCDEFGH');
+        vi.spyOn(SocketContextModule, 'useSocket').mockReturnValue(
+            createMockSocketValue({ roomState: null })
+        );
+
+        renderMainContent();
+
+        expect(window.location.hash).toBe('#ABCDEFGH');
+        window.history.replaceState(null, '', '/');
+    });
+
     it('waits for the host instead of offering reveal to a plain voter', () => {
         vi.spyOn(SocketContextModule, 'useSocket').mockReturnValue(
             createMockSocketValue({
