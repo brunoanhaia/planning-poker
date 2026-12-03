@@ -4,7 +4,7 @@ title: Visual theme
 
 # Visual theme
 
-> **Last verified:** 2026-12-03 against commit `e96e10b`.
+> **Last verified:** 2026-12-03 against commit `e358687`.
 
 The client is rendered with **MUI 9** wearing the shadcn dark theme (direction A): primary is
 the light neutral, so the primary button is white with dark text, and colour lives only where
