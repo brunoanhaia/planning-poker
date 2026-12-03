@@ -88,6 +88,53 @@ test.describe('Content Stress', () => {
         }
     });
 
+    test('actions fill their row on a phone', async ({ browser }) => {
+        const { adminContext, adminPage } = await createRoom(browser, 'Admin', undefined, {
+            skipSetup: true,
+            viewport: { height: 640, width: 320 },
+        });
+
+        try {
+            // Panel actions own their row below `sm`, so each one fills it
+            // instead of floating label-sized in the middle of the card.
+            for (const name of [/^Add Story$/i, /^Add Several$/i, /^Start Estimating$/i]) {
+                const button = adminPage.getByRole('button', { name });
+                const metrics = await button.evaluate((element) => ({
+                    clientWidth: element.clientWidth,
+                    rowWidth: Math.round(element.parentElement?.getBoundingClientRect().width ?? 0),
+                    scrollWidth: element.scrollWidth,
+                    width: Math.round(element.getBoundingClientRect().width),
+                }));
+
+                expect(metrics.width).toBe(metrics.rowWidth);
+                expect(metrics.scrollWidth).toBeLessThanOrEqual(metrics.clientWidth + 1);
+            }
+
+            // A dialog footer stacks: the secondary and the primary action each
+            // fill it, one above the other, instead of sharing one row.
+            await adminPage
+                .getByRole('button', { name: /Room Settings/i })
+                .first()
+                .click();
+            const dialog = adminPage.getByRole('dialog', { name: /Room & Session Settings/i });
+            await expect(dialog).toBeVisible();
+
+            const cancel = await dialog.getByRole('button', { name: /^Cancel$/ }).boundingBox();
+            const apply = await dialog
+                .getByRole('button', { name: /Apply Settings/i })
+                .boundingBox();
+            expect(cancel).not.toBeNull();
+            expect(apply).not.toBeNull();
+            if (cancel && apply) {
+                expect(apply.width).toBeGreaterThanOrEqual(cancel.width - 1);
+                expect(Math.round(apply.x)).toBe(Math.round(cancel.x));
+                expect(apply.y).toBeGreaterThan(cancel.y + cancel.height - 1);
+            }
+        } finally {
+            await adminContext.close();
+        }
+    });
+
     test('long content stays inside a 320 px viewport', async ({ browser }) => {
         test.setTimeout(90_000);
 

@@ -115,6 +115,7 @@ export const SessionSummary: React.FC<SessionSummaryProps> = ({ onClose, open })
                         <Tooltip title={t('backlog.export')}>
                             <AppButton
                                 aria-label={t('backlog.export.aria')}
+                                fullWidthOnMobile
                                 onClick={() =>
                                     downloadSummaryCsv(roomState.title, buildSummaryCsv(summary))
                                 }

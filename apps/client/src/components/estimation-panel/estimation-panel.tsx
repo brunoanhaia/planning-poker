@@ -222,6 +222,7 @@ const renderVoteActions = ({
         return (
             <AppButton
                 disabled={activeVoterCount === 0}
+                fullWidthOnMobile
                 onClick={onRevealVotes}
                 startIcon={<EyeOutlined aria-hidden />}
                 variant="contained"
@@ -237,6 +238,7 @@ const renderVoteActions = ({
 
     return (
         <AppButton
+            fullWidthOnMobile
             onClick={onResetVotes}
             startIcon={<UndoOutlined aria-hidden />}
             variant="outlined"
@@ -289,7 +291,7 @@ const renderStoryCard = (
 const renderEndedBanner = (onOpenSummary: () => void, t: Translate): React.ReactNode => (
     <Alert
         action={
-            <AppButton onClick={onOpenSummary} size="small" variant="outlined">
+            <AppButton fullWidthOnMobile onClick={onOpenSummary} size="small" variant="outlined">
                 {t('estimation.viewSummary')}
             </AppButton>
         }

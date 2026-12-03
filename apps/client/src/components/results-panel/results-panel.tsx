@@ -214,6 +214,7 @@ export const ResultsPanel: React.FC = () => {
                                     useFlexGap
                                 >
                                     <AppButton
+                                        fullWidthOnMobile
                                         onClick={() => {
                                             setManualScore(String(suggestedEstimate));
                                             setIsManualEditOpen(true);
@@ -224,6 +225,7 @@ export const ResultsPanel: React.FC = () => {
                                         {t('results.customScore')}
                                     </AppButton>
                                     <AppButton
+                                        fullWidthOnMobile
                                         onClick={() => promptSaveEstimate()}
                                         startIcon={<SaveOutlined aria-hidden />}
                                         variant="contained"

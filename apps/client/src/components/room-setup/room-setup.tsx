@@ -94,12 +94,17 @@ export const RoomSetup: React.FC = () => {
                         <Stack direction="row" spacing={1} sx={{ flexWrap: 'wrap' }} useFlexGap>
                             <AppButton
                                 disabled={model.storyTitle.trim().length === 0}
+                                fullWidthOnMobile
                                 onClick={model.addStagedStory}
                                 variant="contained"
                             >
                                 {t('setup.story.add')}
                             </AppButton>
-                            <AppButton onClick={openAddStories} variant="outlined">
+                            <AppButton
+                                fullWidthOnMobile
+                                onClick={openAddStories}
+                                variant="outlined"
+                            >
                                 {t('setup.bulk.several')}
                             </AppButton>
                         </Stack>
@@ -171,6 +176,7 @@ export const RoomSetup: React.FC = () => {
                         <Stack direction="row" sx={{ justifyContent: 'flex-end' }}>
                             <AppButton
                                 disabled={model.stagedStories.length === 0 || model.isStarting}
+                                fullWidthOnMobile
                                 onClick={model.startEstimating}
                                 variant="contained"
                             >

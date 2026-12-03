@@ -40,6 +40,7 @@ export const CardDeck: React.FC = () => {
             <Alert
                 action={
                     <AppButton
+                        fullWidthOnMobile
                         onClick={toggleSpectator}
                         startIcon={<EyeOutlined aria-hidden />}
                         variant="contained"

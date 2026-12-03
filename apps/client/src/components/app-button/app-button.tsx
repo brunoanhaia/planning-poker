@@ -5,7 +5,17 @@ import React from 'react';
 export const BUTTON_HEIGHT = 36;
 
 /** The app's button: {@link Button} with the shared height pinned. */
-export type AppButtonProps = ButtonProps;
+export type AppButtonProps = ButtonProps & {
+    /**
+     * Stretches the button to the container's width below the `sm` breakpoint.
+     *
+     * For an action that owns its row on a phone — a dialog footer, a panel
+     * action, a banner — a label-sized button is a small target in a wide
+     * space. Inline controls (deck cards, chips, pickers, toolbar icons) keep
+     * their own width, which is why this is opt-in rather than the default.
+     */
+    fullWidthOnMobile?: boolean;
+};
 
 /**
  * The single button every action in the app derives from.
@@ -21,11 +31,12 @@ export type AppButtonProps = ButtonProps;
  * container too narrow for the label has to yield the width — the alert action
  * wraps onto its own row instead of squeezing the button.
  */
-export const AppButton: React.FC<AppButtonProps> = ({ sx, ...other }) => (
+export const AppButton: React.FC<AppButtonProps> = ({ fullWidthOnMobile, sx, ...other }) => (
     <Button
         sx={[
             ...(Array.isArray(sx) ? sx : sx ? [sx] : []),
             { height: BUTTON_HEIGHT, whiteSpace: 'nowrap' },
+            ...(fullWidthOnMobile ? [{ width: { sm: 'auto', xs: '100%' } }] : []),
         ]}
         {...other}
     />

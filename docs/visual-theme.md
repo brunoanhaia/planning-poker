@@ -4,7 +4,7 @@ title: Visual theme
 
 # Visual theme
 
-> **Last verified:** 2026-12-03 against commit `211b5e6`.
+> **Last verified:** 2026-12-03 against commit `e358687`.
 
 The client is rendered with **MUI 9** wearing the shadcn dark theme (direction A): primary is
 the light neutral, so the primary button is white with dark text, and colour lives only where
@@ -76,9 +76,15 @@ The rest of the contract is measured and pinned: the primary label is `#fafafa`/
   room than the fixed height has and spills out of the border. A container too narrow for the
   label yields the width instead — an alert's action button drops onto its own row
   (`MuiAlert`) rather than being squeezed.
-- Component overrides live in `createTheme` (`MuiButton` variants, `MuiAlert`, `MuiCard`,
-  `MuiChip`, `MuiSwitch`, `MuiTabs`, `MuiLinearProgress`, `MuiOutlinedInput`, `MuiPaper`),
-  each with a comment at the config site.
+- **On a phone, an action that owns its row fills that row** (below the `sm` breakpoint, 600px).
+  The opt-in is `fullWidthOnMobile` on `AppButton`; dialog footers stack their buttons full
+  width through `MuiDialogActions`, and an alert action stretches its row on the same
+  breakpoint. Inline controls — deck cards, chips, the avatar and colour pickers, toolbar icon
+  buttons, the navbar language switch — keep their label-sized target, which is why the rule is
+  opt-in rather than global.
+- Component overrides live in `createTheme` (`MuiButton` variants, `MuiAlert`, `MuiDialogActions`,
+  `MuiCard`, `MuiChip`, `MuiSwitch`, `MuiTabs`, `MuiLinearProgress`, `MuiOutlinedInput`,
+  `MuiPaper`), each with a comment at the config site.
 
 ## How the theme is verified
 

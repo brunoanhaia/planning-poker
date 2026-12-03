@@ -315,6 +315,7 @@ export const RoomSettingsModal: React.FC<RoomSettingsModalProps> = ({ onClose, o
                             <Stack direction="row">
                                 <AppButton
                                     color="error"
+                                    fullWidthOnMobile
                                     onClick={() => setIsEndConfirmOpen(true)}
                                     variant="outlined"
                                 >
