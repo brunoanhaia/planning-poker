@@ -1,4 +1,4 @@
-import { CloseOutlined, PlusOutlined } from '@ant-design/icons';
+import { CloseOutlined } from '@ant-design/icons';
 import Alert from '@mui/material/Alert';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
@@ -99,11 +99,7 @@ export const RoomSetup: React.FC = () => {
                             >
                                 {t('setup.story.add')}
                             </Button>
-                            <Button
-                                onClick={openAddStories}
-                                startIcon={<PlusOutlined aria-hidden />}
-                                variant="outlined"
-                            >
+                            <Button onClick={openAddStories} variant="outlined">
                                 {t('setup.bulk.several')}
                             </Button>
                         </Stack>

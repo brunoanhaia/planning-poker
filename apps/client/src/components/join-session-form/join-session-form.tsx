@@ -63,7 +63,6 @@ export const JoinSessionForm: React.FC<JoinSessionFormProps> = ({
                     disabled={!isComplete}
                     fullWidth
                     loading={loading}
-                    size="large"
                     type="submit"
                     variant="contained"
                 >
