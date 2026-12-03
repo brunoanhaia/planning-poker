@@ -1,13 +1,8 @@
-import { DeckType, MAX_STORIES_PER_ROOM, RoomState } from '@planitpoker/shared';
+import { MAX_STORIES_PER_ROOM, RoomState } from '@planitpoker/shared';
 import { useState } from 'react';
 
 import { useSocket } from '../../context/socket-context/use-socket';
 import { useTranslation } from '../../i18n/use-translation';
-import {
-    parseCustomDeck,
-    hasSameCards,
-    validateCustomDeck,
-} from '../deck-select/deck-select.utils';
 import { parseBulkStories } from '../story-backlog/story-backlog.utils';
 
 /** A story the admin staged locally, before the setup screen sends it. */
@@ -45,62 +40,50 @@ const isStartPending = (
 
 /** Everything the setup screen renders, plus the actions it dispatches. */
 export interface RoomSetupModel {
+    /** Stages the story currently typed into the single-story fields. */
+    addStagedStory: () => void;
     /** Parses the dialog's text and appends the stories that fit. */
     addStoriesFromBulk: (text: string) => number;
     /** Clears the last notice, so a reopened dialog starts clean. */
     clearNotice: () => void;
-    customDeck: string;
-    customDeckError: null | string;
-    deckType: DeckType;
     isAdmin: boolean;
     /** True while the start dispatch waits for the room to report the stories. */
     isStarting: boolean;
     /** Feedback about a paste or a full backlog, or `null` when there is none. */
     notice: null | SetupNotice;
     removeStagedStory: (index: number) => void;
-    roomTitle: string;
-    setCustomDeck: (value: string) => void;
-    setDeckType: (deckType: DeckType) => void;
-    setRoomTitle: (value: string) => void;
-    /** Sends the title, the deck and the staged stories, then lets the room take over. */
+    setStoryDescription: (value: string) => void;
+    setStoryTitle: (value: string) => void;
+    /** Sends the staged stories and lets the room take over. */
     startEstimating: () => void;
     stagedStories: StagedStory[];
+    storyDescription: string;
+    storyTitle: string;
 }
 
 /**
- * Binds the setup screen to the live room and owns its local drafts.
+ * Binds the setup screen to the live room and owns its staged stories.
  *
- * Title and deck are nullable drafts over the live room: an untouched field
- * follows changes made elsewhere, while an edit wins at Start. The staged
- * stories stay local until then, which keeps the backlog empty (and the setup
+ * The title and the deck belong to the settings modal, which applies them to
+ * the room directly, so this screen only prepares the backlog. The staged
+ * stories stay local until Start, which keeps the backlog empty (and the setup
  * screen visible) until the first one activates in the domain.
  */
 export const useRoomSetup = (): RoomSetupModel => {
-    const { bulkAddStories, changeDeck, clearError, error, isAdmin, roomState, updateRoomTitle } =
-        useSocket();
+    const { bulkAddStories, clearError, error, isAdmin, roomState } = useSocket();
     const { t } = useTranslation();
 
-    // Nullable drafts fall back to the live room for fields the admin has not
-    // edited. That keeps a title or a deck applied from the settings modal (or
-    // by a co-host) visible here, instead of Start reverting it to the values
-    // the room held when this screen mounted.
-    const [titleDraft, setTitleDraft] = useState<null | string>(null);
-    const [deckTypeDraft, setDeckTypeDraft] = useState<DeckType | null>(null);
-    const [customDeckDraft, setCustomDeckDraft] = useState<null | string>(null);
-    const [customDeckError, setCustomDeckError] = useState<null | string>(null);
+    const [storyTitle, setStoryTitle] = useState('');
+    const [storyDescription, setStoryDescription] = useState('');
     const [stagedStories, setStagedStories] = useState<StagedStory[]>([]);
     const [notice, setNotice] = useState<null | SetupNotice>(null);
     const [startRequest, setStartRequest] = useState<null | StartRequest>(null);
 
     // A start request stays active until the room reports every staged story or
     // the server answers with an error. The count, rather than the room
-    // reference, keeps the guard active across the title and deck broadcasts
-    // that arrive before the stories.
+    // reference, keeps the guard active across the broadcasts that arrive
+    // before the stories.
     const isStarting = isStartPending(startRequest, roomState, error);
-
-    const roomTitle = titleDraft ?? roomState?.title ?? '';
-    const deckType = deckTypeDraft ?? roomState?.deckType ?? 'fibonacci';
-    const customDeck = customDeckDraft ?? roomState?.customDeck?.join(', ') ?? '';
 
     const existingStories = roomState?.stories.length ?? 0;
     const remainingCapacity = Math.max(
@@ -108,14 +91,31 @@ export const useRoomSetup = (): RoomSetupModel => {
         MAX_STORIES_PER_ROOM - existingStories - stagedStories.length
     );
 
-    const changeCustomDeck = (value: string) => {
-        setCustomDeckDraft(value);
-        setCustomDeckError(null);
-    };
-
-    const changeDeckType = (nextDeckType: DeckType) => {
-        setDeckTypeDraft(nextDeckType);
-        setCustomDeckError(null);
+    const addStagedStory = () => {
+        setStartRequest(null);
+        const title = storyTitle.trim();
+        if (!title) {
+            return;
+        }
+        if (remainingCapacity === 0) {
+            setNotice({
+                kind: 'warning',
+                message: t('backlog.imported.skipped', {
+                    max: MAX_STORIES_PER_ROOM,
+                    skipped: 1,
+                }),
+            });
+            return;
+        }
+        const description = storyDescription.trim();
+        const key = `staged_${++stagedStorySeed}`;
+        setStagedStories((current) => [
+            ...current,
+            description ? { description, key, title } : { key, title },
+        ]);
+        setStoryTitle('');
+        setStoryDescription('');
+        setNotice(null);
     };
 
     const addStoriesFromBulk = (text: string): number => {
@@ -165,55 +165,14 @@ export const useRoomSetup = (): RoomSetupModel => {
         setNotice(null);
     };
 
-    const applyRoomTitle = (room: RoomState) => {
-        const title = roomTitle.trim();
-        if (title && title !== room.title) {
-            updateRoomTitle(title);
-        }
-    };
-
-    const applyDeck = (room: RoomState, cards: (number | string)[] | undefined) => {
-        if (deckType !== room.deckType) {
-            if (cards) {
-                changeDeck(deckType, cards);
-                return;
-            }
-            changeDeck(deckType);
-            return;
-        }
-        if (deckType === 'custom' && cards && !hasSameCards(cards, room.customDeck)) {
-            changeDeck('custom', cards);
-        }
-    };
-
-    const resolveDeckCards = (): { cards?: (number | string)[]; isValid: boolean } => {
-        if (deckType !== 'custom') {
-            return { isValid: true };
-        }
-        const cards = parseCustomDeck(customDeck);
-        const error = validateCustomDeck(cards);
-        if (!error) {
-            return { cards, isValid: true };
-        }
-        setCustomDeckError(t(error.key, error.params));
-        return { isValid: false };
-    };
-
     const startEstimating = () => {
         if (!roomState || stagedStories.length === 0 || isStarting) {
             return;
         }
-        const { cards, isValid } = resolveDeckCards();
-        if (!isValid) {
-            return;
-        }
-
         clearError();
         setStartRequest({
             storyCount: roomState.stories.length + stagedStories.length,
         });
-        applyRoomTitle(roomState);
-        applyDeck(roomState, cards);
 
         // The staged list is kept until the room reports the stories: the
         // server may still reject the import, and clearing early would hide
@@ -227,20 +186,18 @@ export const useRoomSetup = (): RoomSetupModel => {
     };
 
     return {
+        addStagedStory,
         addStoriesFromBulk,
         clearNotice,
-        customDeck,
-        customDeckError,
-        deckType,
         isAdmin,
         isStarting,
         notice,
         removeStagedStory,
-        roomTitle,
-        setCustomDeck: changeCustomDeck,
-        setDeckType: changeDeckType,
-        setRoomTitle: setTitleDraft,
+        setStoryDescription,
+        setStoryTitle,
         stagedStories,
         startEstimating,
+        storyDescription,
+        storyTitle,
     };
 };

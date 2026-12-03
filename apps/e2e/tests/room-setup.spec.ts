@@ -11,9 +11,13 @@ test.describe('Room Setup', () => {
         });
 
         try {
-            await expect(adminPage.getByText('Set up your session')).toBeVisible();
-            await expect(adminPage.locator('#setup-room-title')).toBeVisible();
-            await expect(adminPage.getByRole('button', { name: 'Add Stories' })).toBeVisible();
+            await expect(adminPage.getByText('Stage your stories')).toBeVisible();
+            await expect(adminPage.locator('#setup-story-title')).toBeVisible();
+            await expect(adminPage.getByRole('button', { name: 'Add Story' })).toBeDisabled();
+            // The session settings are owned by the gear; the setup card does
+            // not duplicate the title or the deck.
+            await expect(adminPage.locator('#setup-room-title')).toHaveCount(0);
+            await expect(adminPage.getByLabel('Estimation Deck Type')).toHaveCount(0);
             await expect(
                 adminPage.getByText('No story staged yet.', { exact: false })
             ).toBeVisible();
@@ -29,37 +33,48 @@ test.describe('Room Setup', () => {
         }
     });
 
-    test('staging stories with a title and deck starts the room', async ({ browser }) => {
+    test('stages one story at a time or several in bulk, with the deck from the gear', async ({
+        browser,
+    }) => {
         const { adminContext, adminPage } = await createRoom(browser, 'Admin', undefined, {
             skipSetup: true,
         });
 
         try {
-            await adminPage.locator('#setup-room-title').fill('Sprint 42');
-
-            await adminPage.locator('#setup-deck').click();
+            // The deck now lives in the settings modal, opened from the gear.
+            await adminPage.getByRole('button', { name: /Room Settings/i }).click();
+            const settings = adminPage.getByRole('dialog', { name: /Room & Session Settings/i });
+            await expect(settings).toBeVisible();
+            await settings.getByRole('combobox', { name: 'Estimation Deck Type' }).click();
             await adminPage.getByRole('option', { name: 'Powers of 2' }).click();
-            await expect(adminPage.locator('#setup-deck')).toContainText('Powers of 2');
+            await settings.getByRole('button', { name: 'Apply Settings' }).click();
+            await expect(settings).toBeHidden();
 
-            // Both stories go through the bulk dialog, the first with a description.
-            await adminPage.getByRole('button', { name: 'Add Stories' }).click();
+            // The default path: one story with a description.
+            await adminPage.locator('#setup-story-title').fill('Checkout flow');
+            await adminPage.locator('#setup-story-description').fill('Cart survives a refresh');
+            await adminPage.getByRole('button', { name: 'Add Story' }).click();
+            await expect(adminPage.getByText('Checkout flow')).toBeVisible();
+
+            // The optional path: several through the dialog.
+            await adminPage.getByRole('button', { name: 'Add Several' }).click();
             const addDialog = adminPage.getByRole('dialog', { name: 'Add Stories' });
             await expect(addDialog).toBeVisible();
             await addDialog
                 .getByLabel('User Stories (One per line)')
-                .fill('Checkout flow; Cart survives a refresh\nSearch ranking');
+                .fill('Search ranking\nGuest checkout');
             await addDialog.getByRole('button', { name: 'Add' }).click();
             await expect(addDialog).toBeHidden();
 
-            await expect(adminPage.getByText('Checkout flow')).toBeVisible();
             await expect(adminPage.getByText('Search ranking')).toBeVisible();
 
             await expect(adminPage.getByRole('button', { name: 'Start Estimating' })).toBeEnabled();
             await adminPage.getByRole('button', { name: 'Start Estimating' }).click();
 
-            await expect(adminPage.getByText('Set up your session')).toBeHidden();
+            await expect(adminPage.getByText('Stage your stories')).toBeHidden();
             await expect(adminPage.getByText('Voting Progress')).toBeVisible();
-            await expect(adminPage.getByText('Sprint 42')).toBeVisible();
+            // The title set in the lobby is untouched by the setup screen.
+            await expect(adminPage.getByText(/Admin's Planning Session/).first()).toBeVisible();
             // Each title is both the active story card and its backlog row.
             await expect(adminPage.getByText('Checkout flow').first()).toBeVisible();
             await expect(adminPage.getByText('Search ranking').first()).toBeVisible();
@@ -67,7 +82,7 @@ test.describe('Room Setup', () => {
             // The creator observes, so the deck only appears once it becomes a voter.
             await becomeVoter(adminPage);
 
-            // The deck chosen in the setup screen is the one the room now deals.
+            // The deck applied from the gear is the one the room now deals.
             await expect(
                 adminPage.getByRole('button', { name: 'Select estimate 4', exact: true })
             ).toBeVisible();
@@ -120,7 +135,7 @@ test.describe('Room Setup', () => {
                 voterPage.getByText('Waiting for the host to set up the session')
             ).toBeVisible();
             // Only the admin gets the setup controls.
-            await expect(voterPage.locator('#setup-room-title')).toHaveCount(0);
+            await expect(voterPage.locator('#setup-story-title')).toHaveCount(0);
 
             await completeSetup(adminPage, ['First User Story']);
 

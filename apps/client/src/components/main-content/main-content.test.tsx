@@ -193,7 +193,7 @@ describe('MainContent', () => {
 
         const screen = renderMainContent();
 
-        expect(screen.getByLabelText('Room / Sprint Title')).toBeInTheDocument();
+        expect(screen.getByLabelText('Story Title')).toBeInTheDocument();
         expect(screen.getByRole('button', { name: 'Start Estimating' })).toBeInTheDocument();
         expect(screen.getByText('Alice Host')).toBeInTheDocument();
         expect(screen.queryByRole('button', { name: /Reveal Votes/i })).not.toBeInTheDocument();
