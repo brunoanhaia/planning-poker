@@ -9,9 +9,6 @@ import { useTranslation } from '../../i18n/use-translation';
 import { DeckSelect } from '../deck-select/deck-select';
 import { parseCustomDeck, validateCustomDeck } from '../deck-select/deck-select.utils';
 
-/** Height of the primary action, in pixels. */
-const SUBMIT_HEIGHT = 44;
-
 export interface CreateSessionFormProps {
     /** Disables the submit button until a display name has been captured. */
     disabled: boolean;
@@ -88,13 +85,14 @@ export const CreateSessionForm: React.FC<CreateSessionFormProps> = ({
                 {/* The primary action always stays on one line. A label that
                     does not fit is ellipsized instead of growing the button or
                     spilling outside it; the full text remains the accessible
-                    name and is exposed through the native title. */}
+                    name and is exposed through the native title. The height
+                    matches every other button, so the wide entry action does
+                    not read as a banner. */}
                 <Button
                     disabled={disabled}
                     fullWidth
                     loading={loading}
-                    size="large"
-                    sx={{ height: SUBMIT_HEIGHT, overflow: 'hidden' }}
+                    sx={{ overflow: 'hidden' }}
                     title={t('create.submit')}
                     type="submit"
                     variant="contained"

@@ -87,7 +87,9 @@ These are the contracts the new suites must assert.
   wrapped or pushed outside it; the full text stays in the accessible name and the native
   title.
 - Tooltips never obscure the room code, title or primary action on touch-sized layouts.
-- Touch targets are at least 24×24 CSS px, ideally 44×44 for primary actions.
+- Touch targets are at least 24×24 CSS px. Every button shares the standard
+  ~35 px height, primary actions included, so the wide lobby entry does not read
+  as a banner.
 
 ### C6 — Accessibility
 
@@ -299,8 +301,9 @@ Rules:
 
 - [x] C5: the primary lobby action uses the same short label in every locale ("Enter Room" /
       "Entrar na Sala" / "Entrar en la Sala"), stays on one line, ellipsizes any longer label
-      and keeps a 44 px touch target; covered in `content-stress` at 320 px and in
-      `overlap-axe` across 320, 375, 768, 1024, 1280, 1920, 2560 and 3840 px in both schemes.
+      and keeps the standard button height shared with every other action; covered in
+      `content-stress` at 320 px and in `overlap-axe` across 320, 375, 768, 1024, 1280, 1920,
+      2560 and 3840 px in both schemes.
 - [x] C1/C2: connection lifecycle, action queue and cold-start feedback, covered by
       `connectivity.spec.ts` (queued create exactly once, waking/retry, offline recovery) and
       the provider unit tests.

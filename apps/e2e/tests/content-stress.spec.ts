@@ -25,9 +25,11 @@ test.describe('Content Stress', () => {
                     scrollWidth: element.scrollWidth,
                 }));
                 expect(metrics.scrollWidth).toBeLessThanOrEqual(metrics.clientWidth + 1);
-                // One line, never a second row, and a comfortable touch target.
-                expect(metrics.height).toBeGreaterThanOrEqual(44);
-                expect(metrics.height).toBeLessThanOrEqual(46);
+                // One line, never a second row, at the standard button height
+                // shared with every other action (34-36px is above the 24px
+                // WCAG 2.5.8 minimum and matches the rest of the app).
+                expect(metrics.height).toBeGreaterThanOrEqual(34);
+                expect(metrics.height).toBeLessThanOrEqual(36);
 
                 const content = submit
                     .locator('span')
