@@ -1,9 +1,9 @@
-import Button from '@mui/material/Button';
 import Stack from '@mui/material/Stack';
 import { CardValue } from '@planitpoker/shared';
 import React from 'react';
 
 import { useTranslation } from '../../i18n/use-translation';
+import { AppButton } from '../app-button/app-button';
 
 export interface DeckChipPickerProps {
     /** Value currently drafted in the surrounding form, as text. */
@@ -35,7 +35,7 @@ export const DeckChipPicker: React.FC<DeckChipPickerProps> = ({ activeValue, dec
             useFlexGap
         >
             {deck.map((value) => (
-                <Button
+                <AppButton
                     aria-label={t('deck.aria.select', { value })}
                     aria-pressed={activeValue === String(value)}
                     key={String(value)}
@@ -44,7 +44,7 @@ export const DeckChipPicker: React.FC<DeckChipPickerProps> = ({ activeValue, dec
                     variant={activeValue === String(value) ? 'contained' : 'outlined'}
                 >
                     {value}
-                </Button>
+                </AppButton>
             ))}
         </Stack>
     );

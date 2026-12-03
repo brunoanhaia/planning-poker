@@ -25,11 +25,10 @@ test.describe('Content Stress', () => {
                     scrollWidth: element.scrollWidth,
                 }));
                 expect(metrics.scrollWidth).toBeLessThanOrEqual(metrics.clientWidth + 1);
-                // One line, never a second row, at the standard button height
-                // shared with every other action (34-36px is above the 24px
-                // WCAG 2.5.8 minimum and matches the rest of the app).
-                expect(metrics.height).toBeGreaterThanOrEqual(34);
-                expect(metrics.height).toBeLessThanOrEqual(36);
+                // One line, never a second row, at the one height AppButton
+                // pins for every action in the app (36px is above the 24px
+                // WCAG 2.5.8 minimum).
+                expect(metrics.height).toBe(36);
 
                 const content = submit
                     .locator('span')

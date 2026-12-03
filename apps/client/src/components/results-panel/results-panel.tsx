@@ -1,7 +1,6 @@
 import { CloseOutlined, EditOutlined, SaveOutlined } from '@ant-design/icons';
 import Alert from '@mui/material/Alert';
 import Box from '@mui/material/Box';
-import Button from '@mui/material/Button';
 import Card from '@mui/material/Card';
 import CardContent from '@mui/material/CardContent';
 import CardHeader from '@mui/material/CardHeader';
@@ -22,6 +21,7 @@ import React, { useState } from 'react';
 
 import { useSocket } from '../../context/socket-context/use-socket';
 import { useTranslation } from '../../i18n/use-translation';
+import { AppButton } from '../app-button/app-button';
 import { DeckChipPicker } from '../deck-chip-picker/deck-chip-picker';
 import { useEstimationStats } from './results-panel.hooks';
 
@@ -213,7 +213,7 @@ export const ResultsPanel: React.FC = () => {
                                     sx={{ flexWrap: 'wrap', justifyContent: 'flex-end' }}
                                     useFlexGap
                                 >
-                                    <Button
+                                    <AppButton
                                         onClick={() => {
                                             setManualScore(String(suggestedEstimate));
                                             setIsManualEditOpen(true);
@@ -222,8 +222,8 @@ export const ResultsPanel: React.FC = () => {
                                         variant="outlined"
                                     >
                                         {t('results.customScore')}
-                                    </Button>
-                                    <Button
+                                    </AppButton>
+                                    <AppButton
                                         onClick={() => promptSaveEstimate()}
                                         startIcon={<SaveOutlined aria-hidden />}
                                         variant="contained"
@@ -234,7 +234,7 @@ export const ResultsPanel: React.FC = () => {
                                                 : t('results.accept.mode'),
                                             value: suggestedEstimate,
                                         })}
-                                    </Button>
+                                    </AppButton>
                                 </Stack>
                             )
                         )}
@@ -399,20 +399,20 @@ export const ResultsPanel: React.FC = () => {
                     </Stack>
                 </DialogContent>
                 <DialogActions sx={{ flexWrap: 'wrap', justifyContent: 'space-between' }}>
-                    <Button color="error" onClick={resetManualScore} variant="outlined">
+                    <AppButton color="error" onClick={resetManualScore} variant="outlined">
                         {t('results.resetScore')}
-                    </Button>
+                    </AppButton>
                     <Stack direction="row" spacing={1}>
-                        <Button onClick={() => setIsManualEditOpen(false)} variant="outlined">
+                        <AppButton onClick={() => setIsManualEditOpen(false)} variant="outlined">
                             {t('common.cancel')}
-                        </Button>
-                        <Button
+                        </AppButton>
+                        <AppButton
                             disabled={!manualScore.trim()}
                             onClick={() => promptSaveEstimate(manualScore.trim())}
                             variant="contained"
                         >
                             {t('results.saveNext')}
-                        </Button>
+                        </AppButton>
                     </Stack>
                 </DialogActions>
             </Dialog>
@@ -445,12 +445,12 @@ export const ResultsPanel: React.FC = () => {
                     <Typography>{t('results.confirm.body')}</Typography>
                 </DialogContent>
                 <DialogActions>
-                    <Button onClick={() => setIsConfirmOpen(false)} variant="outlined">
+                    <AppButton onClick={() => setIsConfirmOpen(false)} variant="outlined">
                         {t('common.cancel')}
-                    </Button>
-                    <Button onClick={confirmSaveEstimate} variant="contained">
+                    </AppButton>
+                    <AppButton onClick={confirmSaveEstimate} variant="contained">
                         {t('results.confirm.ok')}
-                    </Button>
+                    </AppButton>
                 </DialogActions>
             </Dialog>
 

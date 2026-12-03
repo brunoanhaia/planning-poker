@@ -2,7 +2,6 @@ import { CloseOutlined, DownloadOutlined, DownOutlined } from '@ant-design/icons
 import Accordion from '@mui/material/Accordion';
 import AccordionDetails from '@mui/material/AccordionDetails';
 import AccordionSummary from '@mui/material/AccordionSummary';
-import Button from '@mui/material/Button';
 import Chip from '@mui/material/Chip';
 import Dialog from '@mui/material/Dialog';
 import DialogContent from '@mui/material/DialogContent';
@@ -17,6 +16,7 @@ import React from 'react';
 import { useSocket } from '../../context/socket-context/use-socket';
 import { useTranslation } from '../../i18n/use-translation';
 import { buildSessionSummary } from '../../utils/estimation-stats';
+import { AppButton } from '../app-button/app-button';
 import { StoryBreakdown } from '../story-breakdown/story-breakdown';
 import {
     buildSessionSummaryCsvFilename,
@@ -113,7 +113,7 @@ export const SessionSummary: React.FC<SessionSummaryProps> = ({ onClose, open })
                             {t('summary.subtitle', { title: roomState.title })}
                         </Typography>
                         <Tooltip title={t('backlog.export')}>
-                            <Button
+                            <AppButton
                                 aria-label={t('backlog.export.aria')}
                                 onClick={() =>
                                     downloadSummaryCsv(roomState.title, buildSummaryCsv(summary))
@@ -122,7 +122,7 @@ export const SessionSummary: React.FC<SessionSummaryProps> = ({ onClose, open })
                                 variant="outlined"
                             >
                                 {t('backlog.export')}
-                            </Button>
+                            </AppButton>
                         </Tooltip>
                     </Stack>
 

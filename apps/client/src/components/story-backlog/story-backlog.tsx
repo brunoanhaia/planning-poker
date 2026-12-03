@@ -9,7 +9,6 @@ import {
 } from '@ant-design/icons';
 import Alert from '@mui/material/Alert';
 import Box from '@mui/material/Box';
-import Button from '@mui/material/Button';
 import Card from '@mui/material/Card';
 import CardContent from '@mui/material/CardContent';
 import CardHeader from '@mui/material/CardHeader';
@@ -31,6 +30,7 @@ import { useSocket } from '../../context/socket-context/use-socket';
 import { TranslationKey } from '../../i18n/dictionary';
 import { Translate } from '../../i18n/i18n-context';
 import { useTranslation } from '../../i18n/use-translation';
+import { AppButton } from '../app-button/app-button';
 import { DeckChipPicker } from '../deck-chip-picker/deck-chip-picker';
 import { StoryBreakdownModal } from '../story-breakdown-modal/story-breakdown-modal';
 import { buildBacklogCsvFilename, escapeCsvCell, parseBulkStories } from './story-backlog.utils';
@@ -403,13 +403,13 @@ export const StoryBacklog: React.FC = () => {
                     >
                         {isAdmin && !roomState.isEnded && (
                             <>
-                                <Button
+                                <AppButton
                                     onClick={() => setIsAdding((previous) => !previous)}
                                     startIcon={<PlusOutlined aria-hidden />}
                                     variant="contained"
                                 >
                                     {t('backlog.add')}
-                                </Button>
+                                </AppButton>
                                 <Tooltip title={t('backlog.bulk')}>
                                     <IconButton
                                         aria-label={t('backlog.bulk.aria')}
@@ -469,16 +469,16 @@ export const StoryBacklog: React.FC = () => {
                                     spacing={1}
                                     sx={{ justifyContent: 'flex-end' }}
                                 >
-                                    <Button onClick={closeAddForm} variant="outlined">
+                                    <AppButton onClick={closeAddForm} variant="outlined">
                                         {t('common.cancel')}
-                                    </Button>
-                                    <Button
+                                    </AppButton>
+                                    <AppButton
                                         disabled={!title.trim()}
                                         type="submit"
                                         variant="contained"
                                     >
                                         {t('backlog.save')}
-                                    </Button>
+                                    </AppButton>
                                 </Stack>
                             </Stack>
                         </form>
@@ -542,7 +542,7 @@ export const StoryBacklog: React.FC = () => {
                     </Stack>
                 </DialogContent>
                 <DialogActions sx={{ flexWrap: 'wrap', justifyContent: 'space-between' }}>
-                    <Button
+                    <AppButton
                         color="error"
                         disabled={scoreDraft?.currentScore == null || roomState.isEnded}
                         onClick={() => {
@@ -554,18 +554,18 @@ export const StoryBacklog: React.FC = () => {
                         variant="outlined"
                     >
                         {t('results.resetScore')}
-                    </Button>
+                    </AppButton>
                     <Stack direction="row" spacing={1}>
-                        <Button onClick={closeScoreDraft} variant="outlined">
+                        <AppButton onClick={closeScoreDraft} variant="outlined">
                             {t('common.cancel')}
-                        </Button>
-                        <Button
+                        </AppButton>
+                        <AppButton
                             disabled={!editScoreValue.trim()}
                             onClick={saveScoreDraft}
                             variant="contained"
                         >
                             {t('backlog.saveScore')}
-                        </Button>
+                        </AppButton>
                     </Stack>
                 </DialogActions>
             </Dialog>
@@ -598,16 +598,16 @@ export const StoryBacklog: React.FC = () => {
                     </Stack>
                 </DialogContent>
                 <DialogActions>
-                    <Button onClick={() => setIsBulkOpen(false)} variant="outlined">
+                    <AppButton onClick={() => setIsBulkOpen(false)} variant="outlined">
                         {t('common.cancel')}
-                    </Button>
-                    <Button
+                    </AppButton>
+                    <AppButton
                         disabled={!bulkText.trim()}
                         onClick={handleBulkImport}
                         variant="contained"
                     >
                         {t('backlog.import.button')}
-                    </Button>
+                    </AppButton>
                 </DialogActions>
             </Dialog>
 
@@ -622,10 +622,10 @@ export const StoryBacklog: React.FC = () => {
                     <Typography>{t('backlog.change.body')}</Typography>
                 </DialogContent>
                 <DialogActions>
-                    <Button onClick={() => setPendingStoryIndex(null)} variant="outlined">
+                    <AppButton onClick={() => setPendingStoryIndex(null)} variant="outlined">
                         {t('common.cancel')}
-                    </Button>
-                    <Button
+                    </AppButton>
+                    <AppButton
                         onClick={() => {
                             if (pendingStoryIndex !== null && !roomState.isEnded) {
                                 setCurrentStory(pendingStoryIndex);
@@ -635,7 +635,7 @@ export const StoryBacklog: React.FC = () => {
                         variant="contained"
                     >
                         {t('backlog.change.ok')}
-                    </Button>
+                    </AppButton>
                 </DialogActions>
             </Dialog>
 

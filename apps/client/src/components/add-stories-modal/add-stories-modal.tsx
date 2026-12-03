@@ -1,5 +1,4 @@
 import Alert from '@mui/material/Alert';
-import Button from '@mui/material/Button';
 import Dialog from '@mui/material/Dialog';
 import DialogActions from '@mui/material/DialogActions';
 import DialogContent from '@mui/material/DialogContent';
@@ -10,6 +9,7 @@ import Typography from '@mui/material/Typography';
 import React, { useState } from 'react';
 
 import { useTranslation } from '../../i18n/use-translation';
+import { AppButton } from '../app-button/app-button';
 
 /** Feedback shown inside the dialog after a submit that staged nothing. */
 export interface AddStoriesNotice {
@@ -86,12 +86,12 @@ export const AddStoriesModal: React.FC<AddStoriesModalProps> = ({
                 </Stack>
             </DialogContent>
             <DialogActions>
-                <Button onClick={close} variant="outlined">
+                <AppButton onClick={close} variant="outlined">
                     {t('common.cancel')}
-                </Button>
-                <Button disabled={!text.trim()} onClick={submit} variant="contained">
+                </AppButton>
+                <AppButton disabled={!text.trim()} onClick={submit} variant="contained">
                     {t('setup.bulk.confirm')}
-                </Button>
+                </AppButton>
             </DialogActions>
         </Dialog>
     );

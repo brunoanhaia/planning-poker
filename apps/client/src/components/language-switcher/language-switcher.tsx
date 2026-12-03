@@ -1,5 +1,4 @@
 import { GlobalOutlined } from '@ant-design/icons';
-import Button from '@mui/material/Button';
 import Menu from '@mui/material/Menu';
 import MenuItem from '@mui/material/MenuItem';
 import Tooltip from '@mui/material/Tooltip';
@@ -7,6 +6,7 @@ import React, { useState } from 'react';
 
 import { LANGUAGES, LANGUAGE_SHORT_LABELS, Language } from '../../i18n/languages';
 import { useTranslation } from '../../i18n/use-translation';
+import { AppButton } from '../app-button/app-button';
 
 /** Corner the language menu opens from, relative to its trigger. */
 const MENU_ANCHOR_ORIGIN = { horizontal: 'right', vertical: 'top' } as const;
@@ -36,7 +36,7 @@ export const LanguageSwitcher: React.FC = () => {
     return (
         <>
             <Tooltip title={t('nav.language')}>
-                <Button
+                <AppButton
                     aria-expanded={Boolean(menuAnchor)}
                     aria-haspopup="menu"
                     aria-label={t('nav.language.current', {
@@ -48,7 +48,7 @@ export const LanguageSwitcher: React.FC = () => {
                     variant="text"
                 >
                     {LANGUAGE_SHORT_LABELS[language]}
-                </Button>
+                </AppButton>
             </Tooltip>
 
             <Menu

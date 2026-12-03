@@ -1,11 +1,11 @@
 import Box from '@mui/material/Box';
-import Button from '@mui/material/Button';
 import Stack from '@mui/material/Stack';
 import TextField from '@mui/material/TextField';
 import { DeckType, MAX_TITLE_LENGTH } from '@planitpoker/shared';
 import React, { useState } from 'react';
 
 import { useTranslation } from '../../i18n/use-translation';
+import { AppButton } from '../app-button/app-button';
 import { DeckSelect } from '../deck-select/deck-select';
 import { parseCustomDeck, validateCustomDeck } from '../deck-select/deck-select.utils';
 
@@ -88,7 +88,7 @@ export const CreateSessionForm: React.FC<CreateSessionFormProps> = ({
                     name and is exposed through the native title. The height
                     matches every other button, so the wide entry action does
                     not read as a banner. */}
-                <Button
+                <AppButton
                     disabled={disabled}
                     fullWidth
                     loading={loading}
@@ -109,7 +109,7 @@ export const CreateSessionForm: React.FC<CreateSessionFormProps> = ({
                     >
                         {t('create.submit')}
                     </Box>
-                </Button>
+                </AppButton>
             </Stack>
         </form>
     );

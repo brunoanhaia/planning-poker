@@ -1,7 +1,6 @@
 import {
     Alert,
     Box,
-    Button,
     Dialog,
     DialogActions,
     DialogContent,
@@ -15,6 +14,7 @@ import React, { useState } from 'react';
 import { useSocket } from '../../context/socket-context/use-socket';
 import { useTranslation } from '../../i18n/use-translation';
 import { ColorMode } from '../../theme/theme';
+import { AppButton } from '../app-button/app-button';
 import { ConnectionBanner } from '../connection-banner/connection-banner';
 import { EstimationPanel } from '../estimation-panel/estimation-panel';
 import { Home } from '../home/home';
@@ -132,9 +132,9 @@ export const MainContent: React.FC<MainContentProps> = ({ colorMode, onToggleCol
                     </Typography>
                 </DialogContent>
                 <DialogActions>
-                    <Button onClick={clearKickedMessage} variant="contained">
+                    <AppButton onClick={clearKickedMessage} variant="contained">
                         {t('notice.ok')}
-                    </Button>
+                    </AppButton>
                 </DialogActions>
             </Dialog>
         </Box>

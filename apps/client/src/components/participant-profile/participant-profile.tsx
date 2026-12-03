@@ -1,5 +1,4 @@
 import Box from '@mui/material/Box';
-import Button from '@mui/material/Button';
 import Stack from '@mui/material/Stack';
 import { useTheme } from '@mui/material/styles';
 import TextField from '@mui/material/TextField';
@@ -9,10 +8,11 @@ import { AVATAR_COLORS, AVATARS, MAX_NAME_LENGTH } from '@planitpoker/shared';
 import React from 'react';
 
 import { useTranslation } from '../../i18n/use-translation';
+import { AppButton } from '../app-button/app-button';
 import { COLOR_NAME_KEYS } from './participant-profile.utils';
 
 /** Diameter of the round avatar and swatch controls, matching the previous 32 px button. */
-const PICKER_BUTTON_SIZE = 32;
+const PICKER_BUTTON_SIZE = 36;
 
 /** Diameter of the colour dot drawn inside a swatch button. */
 const COLOR_DOT_SIZE = 12;
@@ -95,7 +95,7 @@ export const ParticipantProfile: React.FC<ParticipantProfileProps> = ({
                     useFlexGap
                 >
                     {AVATARS.map((option) => (
-                        <Button
+                        <AppButton
                             aria-label={t('profile.avatar.aria', { avatar: option })}
                             aria-pressed={avatar === option}
                             key={option}
@@ -104,7 +104,7 @@ export const ParticipantProfile: React.FC<ParticipantProfileProps> = ({
                             variant={avatar === option ? 'contained' : 'outlined'}
                         >
                             {option}
-                        </Button>
+                        </AppButton>
                     ))}
                 </Stack>
             </Stack>
@@ -127,7 +127,7 @@ export const ParticipantProfile: React.FC<ParticipantProfileProps> = ({
 
                         return (
                             <Tooltip key={option} title={optionName}>
-                                <Button
+                                <AppButton
                                     aria-label={t('profile.color.aria', { color: optionName })}
                                     aria-pressed={isSelected}
                                     onClick={() => onColorChange(option)}
@@ -148,7 +148,7 @@ export const ParticipantProfile: React.FC<ParticipantProfileProps> = ({
                                             width: COLOR_DOT_SIZE,
                                         }}
                                     />
-                                </Button>
+                                </AppButton>
                             </Tooltip>
                         );
                     })}
@@ -156,14 +156,14 @@ export const ParticipantProfile: React.FC<ParticipantProfileProps> = ({
             </Stack>
 
             {onDone && (
-                <Button
+                <AppButton
                     disabled={displayName.trim().length === 0}
                     fullWidth
                     onClick={onDone}
                     variant="outlined"
                 >
                     {t('profile.compact.done')}
-                </Button>
+                </AppButton>
             )}
         </Stack>
     );

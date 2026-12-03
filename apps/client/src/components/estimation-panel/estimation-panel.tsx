@@ -9,7 +9,6 @@ import {
 } from '@ant-design/icons';
 import Alert from '@mui/material/Alert';
 import Box from '@mui/material/Box';
-import Button from '@mui/material/Button';
 import Card from '@mui/material/Card';
 import CardContent from '@mui/material/CardContent';
 import Chip from '@mui/material/Chip';
@@ -26,6 +25,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { useSocket } from '../../context/socket-context/use-socket';
 import { Translate } from '../../i18n/i18n-context';
 import { useTranslation } from '../../i18n/use-translation';
+import { AppButton } from '../app-button/app-button';
 import { CardDeck } from '../card-deck/card-deck';
 import { ResultsPanel } from '../results-panel/results-panel';
 import { SessionSummary } from '../session-summary/session-summary';
@@ -220,14 +220,14 @@ const renderVoteActions = ({
         const allVoted = activeVoterCount > 0 && votedCount === activeVoterCount;
 
         return (
-            <Button
+            <AppButton
                 disabled={activeVoterCount === 0}
                 onClick={onRevealVotes}
                 startIcon={<EyeOutlined aria-hidden />}
                 variant="contained"
             >
                 {allVoted ? t('estimation.reveal.all') : t('estimation.reveal')}
-            </Button>
+            </AppButton>
         );
     }
 
@@ -236,9 +236,13 @@ const renderVoteActions = ({
     }
 
     return (
-        <Button onClick={onResetVotes} startIcon={<UndoOutlined aria-hidden />} variant="outlined">
+        <AppButton
+            onClick={onResetVotes}
+            startIcon={<UndoOutlined aria-hidden />}
+            variant="outlined"
+        >
             {t('estimation.resetVotes')}
-        </Button>
+        </AppButton>
     );
 };
 
@@ -285,9 +289,9 @@ const renderStoryCard = (
 const renderEndedBanner = (onOpenSummary: () => void, t: Translate): React.ReactNode => (
     <Alert
         action={
-            <Button onClick={onOpenSummary} size="small" variant="outlined">
+            <AppButton onClick={onOpenSummary} size="small" variant="outlined">
                 {t('estimation.viewSummary')}
-            </Button>
+            </AppButton>
         }
         severity="success"
     >

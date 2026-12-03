@@ -90,6 +90,35 @@ export default tseslint.config(
         },
     },
     {
+        // One button family: every action derives from AppButton, which pins
+        // the shared height. Raw MUI Button imports are rejected so a second
+        // family with its own sizing cannot reappear; AppButton itself is
+        // exempt because it wraps that component.
+        name: 'planitpoker/client-single-button',
+        files: ['apps/client/src/**/*.{ts,tsx}'],
+        ignores: ['apps/client/src/components/app-button/**'],
+        rules: {
+            'no-restricted-imports': [
+                'error',
+                {
+                    paths: [
+                        {
+                            name: '@mui/material/Button',
+                            message:
+                                "Import AppButton from '../app-button/app-button' — every button shares its height.",
+                        },
+                        {
+                            name: '@mui/material',
+                            importNames: ['Button'],
+                            message:
+                                "Import AppButton from '../app-button/app-button' — every button shares its height.",
+                        },
+                    ],
+                },
+            ],
+        },
+    },
+    {
         name: 'planitpoker/e2e',
         files: ['apps/e2e/**/*.ts'],
         languageOptions: {
