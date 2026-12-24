@@ -1,0 +1,30 @@
+{
+    "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+    "extends": ["config:recommended"],
+    "labels": ["dependencies"],
+    "schedule": ["before 6am on monday"],
+    "packageRules": [
+        {
+            "description": "Group npm minor and patch bumps; majors stay in separate pull requests because TypeScript 6.x, ESLint 10 and antd 6 are pinned deliberately and need a human decision.",
+            "matchManagers": ["npm"],
+            "matchUpdateTypes": ["minor", "patch"],
+            "groupName": "npm minor and patch"
+        },
+        {
+            "description": "One pull request for the base images in the Dockerfiles and the devcontainer.",
+            "matchDatasources": ["docker"],
+            "groupName": "docker base images"
+        },
+        {
+            "description": "The devcontainer, Dockerfiles and CI pin the Node 24 LTS line, so a newer Node major is a deliberate change, not an update.",
+            "matchDatasources": ["docker"],
+            "matchPackageNames": ["node"],
+            "allowedVersions": "24.x"
+        },
+        {
+            "description": "One pull request for every GitHub Actions bump; the pinned SHAs and their version comments move together.",
+            "matchManagers": ["github-actions"],
+            "groupName": "github-actions"
+        }
+    ]
+}
