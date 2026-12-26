@@ -1,0 +1,24 @@
+{
+  "rules": [
+    {
+      "path": ".github/workflows/**",
+      "rule": "For comment-triggered workflows, explicitly resolve PR refs (head/base SHA or ref) before checking out or reviewing; do not rely on implicit event refs.",
+      "merge_system_rule": true
+    },
+    {
+      "path": ".github/workflows/**",
+      "rule": "When deduplicating workflow runs or comments, key the check to the current head SHA so later pushes are not skipped by stale duplicate detection.",
+      "merge_system_rule": true
+    },
+    {
+      "path": ".github/workflows/**",
+      "rule": "Pin third-party CLI/tool versions to an exact release in workflow inputs; never allow `latest` to resolve at runtime in jobs with secrets or tokens.",
+      "merge_system_rule": true
+    },
+    {
+      "path": "AGENTS.md",
+      "rule": "Update AGENTS.md whenever review workflows, commands, or automation handoffs change, documenting new commands and generated artifacts.",
+      "merge_system_rule": true
+    }
+  ]
+}
