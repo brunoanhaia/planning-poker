@@ -9,6 +9,10 @@ on:
 permissions:
     contents: read
 
+concurrency:
+    group: skills-lock-${{ github.ref }}
+    cancel-in-progress: true
+
 jobs:
     verify:
         name: Verify vendored skills
@@ -37,7 +41,13 @@ jobs:
                   npm exec -- skills list --json > "$RUNNER_TEMP/skills.json"
                   SKILLS_JSON="$RUNNER_TEMP/skills.json" node -e '
                     const fs = require("fs");
-                    const rows = JSON.parse(fs.readFileSync(process.env.SKILLS_JSON, "utf8"));
+                    let rows;
+                    try {
+                      rows = JSON.parse(fs.readFileSync(process.env.SKILLS_JSON, "utf8"));
+                    } catch (err) {
+                      console.error(`::error::skills list --json output could not be read: ${err.message}`);
+                      process.exit(1);
+                    }
                     if (!Array.isArray(rows)) {
                       console.error("::error::skills list --json did not return an array.");
                       process.exit(1);
