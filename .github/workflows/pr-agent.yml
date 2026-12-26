@@ -27,8 +27,8 @@ jobs:
       pull-requests: write
       contents: write
       id-token: write
-    uses: orih-labs/workflows/.github/workflows/pr-agent.yml@212e82923090ddb72fad3c7b984e7d3b9fae27cc # main
-    # Defaults to openai/deepseek-v4.1-flash via OpenCode Go (128000 tokens).
+    uses: orih-labs/workflows/.github/workflows/pr-agent.yml@7bc29037f87c9d4e8c7b19d8ff699ca1b3c3e95b # main
+    # Defaults to openai/deepseek-v4.1-flash-1214 via OpenCode Go (128000 tokens).
     # Optional override:
     # with:
     #   model: "openai/<opencode-model-id>"
