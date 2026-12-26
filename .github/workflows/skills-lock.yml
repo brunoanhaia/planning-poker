@@ -10,7 +10,7 @@ permissions:
     contents: read
 
 concurrency:
-    group: skills-lock-${{ github.ref }}
+    group: skills-lock-${{ github.workflow }}-${{ github.head_ref || github.ref }}
     cancel-in-progress: true
 
 jobs:
@@ -38,7 +38,10 @@ jobs:
             - name: Verify skills match the lockfile
               run: |
                   set -euo pipefail
-                  npm exec -- skills list --json > "$RUNNER_TEMP/skills.json"
+                  if ! npm exec -- skills list --json > "$RUNNER_TEMP/skills.json"; then
+                    echo "::error::npm exec -- skills list --json failed" >&2
+                    exit 1
+                  fi
                   SKILLS_JSON="$RUNNER_TEMP/skills.json" node -e '
                     const fs = require("fs");
                     let rows;
