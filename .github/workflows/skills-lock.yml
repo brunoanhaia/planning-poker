@@ -27,14 +27,24 @@ jobs:
             - name: Install dependencies
               run: npm ci --ignore-scripts --no-audit --no-fund
 
-            # `skills list` hashes every vendored skill folder locally, so this needs
-            # no network beyond the install above. A mismatch means a SKILL.md was
-            # edited without refreshing skills-lock.json.
+            # `skills list --json` hashes every vendored skill folder locally, so this
+            # needs no network beyond the install above. Project-authored skills are
+            # reported as `untracked` and are intentionally not in skills-lock.json;
+            # `modified` and `missing` mean the lockfile and the vendored files disagree.
             - name: Verify skills match the lockfile
               run: |
                   set -euo pipefail
-                  npm exec -- skills list | tee skills.txt
-                  if grep -q "differs from the lock" skills.txt; then
+                  npm exec -- skills list --json > skills.json
+                  if ! node -e '
+                    const rows = require("./skills.json");
+                    const bad = rows.filter(
+                      (row) => !["tracked", "untracked"].includes(row.status),
+                    );
+                    if (bad.length > 0) {
+                      for (const row of bad) console.error(`${row.name}: ${row.status}`);
+                      process.exit(1);
+                    }
+                  '; then
                     echo "::error::A vendored skill differs from skills-lock.json. Reinstall it with 'npm exec -- skills add' and commit the updated lockfile."
                     exit 1
                   fi
