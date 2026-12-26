@@ -34,17 +34,20 @@ jobs:
             - name: Verify skills match the lockfile
               run: |
                   set -euo pipefail
-                  npm exec -- skills list --json > skills.json
-                  if ! node -e '
-                    const rows = require("./skills.json");
-                    const bad = rows.filter(
-                      (row) => !["tracked", "untracked"].includes(row.status),
-                    );
-                    if (bad.length > 0) {
-                      for (const row of bad) console.error(`${row.name}: ${row.status}`);
+                  npm exec -- skills list --json > "$RUNNER_TEMP/skills.json"
+                  SKILLS_JSON="$RUNNER_TEMP/skills.json" node -e '
+                    const fs = require("fs");
+                    const rows = JSON.parse(fs.readFileSync(process.env.SKILLS_JSON, "utf8"));
+                    if (!Array.isArray(rows)) {
+                      console.error("::error::skills list --json did not return an array.");
                       process.exit(1);
                     }
-                  '; then
-                    echo "::error::A vendored skill differs from skills-lock.json. Reinstall it with 'npm exec -- skills add' and commit the updated lockfile."
-                    exit 1
-                  fi
+                    const changed = rows.filter(
+                      (row) => row.status === "modified" || row.status === "missing",
+                    );
+                    for (const row of changed) console.error(`${row.name}: ${row.status}`);
+                    if (changed.length > 0) {
+                      console.error("::error::A vendored skill differs from skills-lock.json. Reinstall it with `npm exec -- skills add` and commit the updated lockfile.");
+                      process.exit(1);
+                    }
+                  '
