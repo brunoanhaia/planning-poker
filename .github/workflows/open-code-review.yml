@@ -33,7 +33,7 @@ jobs:
       pull-requests: write
       id-token: write
     # Replace @main with a full 40-char commit SHA if the target repo enables sha_pinning_required.
-    uses: orih-labs/workflows/.github/workflows/open-code-review.yml@85429461af2e1cb94f902e2ceeccb3526209c64b # main
+    uses: orih-labs/workflows/.github/workflows/open-code-review.yml@a04f0aa52158e8cdfe5060658950f6821e47d3a8 # main
     # Optional overrides:
     # with:
     #   llm_model: "deepseek-v4.1-flash"
