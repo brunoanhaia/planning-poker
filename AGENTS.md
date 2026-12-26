@@ -61,7 +61,7 @@ The devcontainer pins a Node 24 LTS (Long Term Support) image, the same major as
 - **TypeScript is held at 6.x**: `typescript-eslint` 8.x peers on `>=4.8.4 <6.1.0`. Adoption of 7.x waits until the plugin widens that range.
 - **Vitest 5** for the unit suites and **Playwright 1.64** for e2e; the browser build is pinned per version.
 - **`release-please` 5** owns the release and changelog flow. It reads the Conventional Commit messages and keeps a release pull request; merging it writes the changelog, version and manifest, then publishes the tag and the GitHub release.
-- **`skills` 1.9** is a root devDependency, not an unpinned `npx` download. The CLI rewrites `skills-lock.json` on install, and running the latest release silently migrated the file from v1 to v2 once. Update it deliberately.
+- **`skills` 1.12** is a root devDependency, not an unpinned `npx` download. The CLI rewrites `skills-lock.json` on install, and running the latest release silently migrated the file from v1 to v2 once. Update it deliberately.
 
 ## Versioning & Commits
 

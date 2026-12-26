@@ -9,6 +9,10 @@ on:
 permissions:
     contents: read
 
+concurrency:
+    group: skills-lock-${{ github.workflow }}-${{ github.head_ref || github.ref }}
+    cancel-in-progress: true
+
 jobs:
     verify:
         name: Verify vendored skills
@@ -27,14 +31,36 @@ jobs:
             - name: Install dependencies
               run: npm ci --ignore-scripts --no-audit --no-fund
 
-            # `skills list` hashes every vendored skill folder locally, so this needs
-            # no network beyond the install above. A mismatch means a SKILL.md was
-            # edited without refreshing skills-lock.json.
+            # `skills list --json` hashes every vendored skill folder locally, so this
+            # needs no network beyond the install above. Project-authored skills are
+            # reported as `untracked` and are intentionally not in skills-lock.json;
+            # `modified` and `missing` mean the lockfile and the vendored files disagree.
             - name: Verify skills match the lockfile
               run: |
                   set -euo pipefail
-                  npm exec -- skills list | tee skills.txt
-                  if grep -q "differs from the lock" skills.txt; then
-                    echo "::error::A vendored skill differs from skills-lock.json. Reinstall it with 'npm exec -- skills add' and commit the updated lockfile."
+                  if ! npm exec -- skills list --json > "$RUNNER_TEMP/skills.json"; then
+                    echo "::error::npm exec -- skills list --json failed" >&2
                     exit 1
                   fi
+                  SKILLS_JSON="$RUNNER_TEMP/skills.json" node -e '
+                    const fs = require("fs");
+                    let rows;
+                    try {
+                      rows = JSON.parse(fs.readFileSync(process.env.SKILLS_JSON, "utf8"));
+                    } catch (err) {
+                      console.error(`::error::skills list --json output could not be read: ${err.message}`);
+                      process.exit(1);
+                    }
+                    if (!Array.isArray(rows)) {
+                      console.error("::error::skills list --json did not return an array.");
+                      process.exit(1);
+                    }
+                    const changed = rows.filter(
+                      (row) => row.status === "modified" || row.status === "missing",
+                    );
+                    for (const row of changed) console.error(`${row.name}: ${row.status}`);
+                    if (changed.length > 0) {
+                      console.error("::error::A vendored skill differs from skills-lock.json. Reinstall it with `npm exec -- skills add` and commit the updated lockfile.");
+                      process.exit(1);
+                    }
+                  '
